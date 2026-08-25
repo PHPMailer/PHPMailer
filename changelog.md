@@ -2,6 +2,7 @@
 
 ## WIP
 * XOAUTH authentication with long tokens could report success when it had failed.
+* **SECURITY**: apply quoting consistently to prevent address injection when in SMTPUTF8 mode with non-SMTP mailers.
 
 ## Version 7.1.1 (May 18th, 2026)
 * Make encoding validator case-insensitive

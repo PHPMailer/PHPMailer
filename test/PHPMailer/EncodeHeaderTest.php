@@ -1,0 +1,206 @@
+<?php
+
+/**
+ * PHPMailer - PHP email transport unit tests.
+ * PHP version 5.5.
+ *
+ * @author    Marcus Bointon <phpmailer@synchromedia.co.uk>
+ * @author    Andy Prevost
+ * @copyright 2012 - 2020 Marcus Bointon
+ * @copyright 2004 - 2009 Andy Prevost
+ * @license   https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html GNU Lesser General Public License
+ */
+
+namespace PHPMailer\Test\PHPMailer;
+
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\Test\PreSendTestCase;
+
+/**
+ * Test header encoding, in particular phrase (display name) quoting in SMTPUTF8 mode.
+ *
+ * @covers \PHPMailer\PHPMailer\PHPMailer::encodeHeader
+ */
+final class EncodeHeaderTest extends PreSendTestCase
+{
+    /**
+     * Test that a display name is quoted and escaped correctly, in both SMTPUTF8 and non-SMTPUTF8 mode.
+     *
+     * @dataProvider dataEncodeHeaderPhrase
+     *
+     * @param string      $input         Input display name.
+     * @param string      $expectedAscii Expected header value with UseSMTPUTF8 = false.
+     * @param string|null $expectedUtf8  Expected header value with UseSMTPUTF8 = true,
+     *                                   or null if the same as $expectedAscii.
+     */
+    public function testEncodeHeaderPhrase($input, $expectedAscii, $expectedUtf8 = null)
+    {
+        if ($expectedUtf8 === null) {
+            $expectedUtf8 = $expectedAscii;
+        }
+
+        $this->Mail->CharSet = PHPMailer::CHARSET_UTF8;
+
+        $this->Mail->UseSMTPUTF8 = false;
+        self::assertSame(
+            $expectedAscii,
+            $this->Mail->encodeHeader($input, 'phrase'),
+            'Phrase encoding mismatch with UseSMTPUTF8 = false'
+        );
+
+        $this->Mail->UseSMTPUTF8 = true;
+        self::assertSame(
+            $expectedUtf8,
+            $this->Mail->encodeHeader($input, 'phrase'),
+            'Phrase encoding mismatch with UseSMTPUTF8 = true'
+        );
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataEncodeHeaderPhrase()
+    {
+        return [
+            'Atom-safe name is not quoted' => [
+                'input'         => 'Plain Name',
+                'expectedAscii' => 'Plain Name',
+            ],
+            'Empty name' => [
+                'input'         => '',
+                'expectedAscii' => '',
+            ],
+            'Single atom char' => [
+                'input'         => 'a',
+                'expectedAscii' => 'a',
+            ],
+            'All atom chars unquoted' => [
+                'input'         => "Z9!#\$%&'*+/=?^_`{|}~ ABCxyz0189",
+                'expectedAscii' => "Z9!#\$%&'*+/=?^_`{|}~ ABCxyz0189",
+            ],
+            'Leading and trailing spaces are preserved, no quoting needed (space is an atom char)' => [
+                'input'         => '  Padded Name  ',
+                'expectedAscii' => '  Padded Name  ',
+            ],
+            'Name with specials is quoted: address-list injection payload' => [
+                'input'         => 'Alice <evil@attacker.test>, Bob',
+                'expectedAscii' => '"Alice <evil@attacker.test>, Bob"',
+            ],
+            'Unbalanced quote payload stays inert' => [
+                'input'         => 'Alice "evil@attacker.test>, Bob',
+                'expectedAscii' => '"Alice \"evil@attacker.test>, Bob"',
+            ],
+            'Name with double quote is escaped' => [
+                'input'         => 'He said "hi"',
+                'expectedAscii' => '"He said \"hi\""',
+            ],
+            'Name with trailing backslash is escaped' => [
+                'input'         => 'Bob \\',
+                'expectedAscii' => '"Bob \\\\"',
+            ],
+            'Name with embedded backslash is escaped' => [
+                'input'         => 'a\\b',
+                'expectedAscii' => '"a\\\\b"',
+            ],
+            'Backslash before quote cannot escape the closing quote' => [
+                'input'         => 'Alice \" <x@y>, Bob',
+                'expectedAscii' => '"Alice \\\\\\" <x@y>, Bob"',
+            ],
+            'Name with control chars is quoted with escapes' => [
+                'input'         => "a\tb",
+                'expectedAscii' => '"a\\tb"',
+            ],
+            'Name with CRLF cannot break out of the quoted string' => [
+                'input'         => "Alice\r\nBob <x@y.test>",
+                'expectedAscii' => '"Alice\r\nBob <x@y.test>"',
+            ],
+            'Unicode name is Q-encoded without SMTPUTF8, raw and quoted with it (RFC 6532)' => [
+                'input'         => "\u{00DC}nal \u{00C7}elik",
+                'expectedAscii' => '=?utf-8?Q?=C3=9Cnal_=C3=87elik?=',
+                'expectedUtf8'  => "\"\u{00DC}nal \u{00C7}elik\"",
+            ],
+            'Unicode name with injection payload is quoted with the payload inert' => [
+                'input'         => "\u{00DC}nal <evil@x.test>, \u{00C7}elik",
+                'expectedAscii' => '=?utf-8?Q?=C3=9Cnal_=3Cevil=40x=2Etest=3E=2C_=C3=87elik?=',
+                'expectedUtf8'  => "\"\u{00DC}nal <evil@x.test>, \u{00C7}elik\"",
+            ],
+            'Unicode name with double quote is escaped' => [
+                'input'         => "He said \"h\u{00ED}\"",
+                'expectedAscii' => '=?utf-8?Q?He_said_=22h=C3=AD=22?=',
+                'expectedUtf8'  => "\"He said \\\"h\u{00ED}\\\"\"",
+            ],
+            'Unicode name with backslash is escaped' => [
+                'input'         => "Bob\\ \u{00DC}nal",
+                'expectedAscii' => '=?utf-8?Q?Bob=5C_=C3=9Cnal?=',
+                'expectedUtf8'  => "\"Bob\\\\ \u{00DC}nal\"",
+            ],
+        ];
+    }
+
+    /**
+     * Test that the text position still returns raw unencoded UTF-8 under SMTPUTF8
+     * (e.g. for subjects), and is Q-encoded otherwise.
+     */
+    public function testEncodeHeaderTextSMTPUTF8PassThrough()
+    {
+        $this->Mail->CharSet = PHPMailer::CHARSET_UTF8;
+
+        $this->Mail->UseSMTPUTF8 = true;
+        self::assertSame(
+            "\u{00DC}nal \u{00C7}elik",
+            $this->Mail->encodeHeader("\u{00DC}nal \u{00C7}elik")
+        );
+
+        $this->Mail->UseSMTPUTF8 = false;
+        self::assertSame(
+            '=?utf-8?Q?=C3=9Cnal_=C3=87elik?=',
+            $this->Mail->encodeHeader("\u{00DC}nal \u{00C7}elik")
+        );
+    }
+
+    /**
+     * Test the exact scenario from the security report: an attacker-controlled display
+     * name containing an address-list payload, combined with a recipient address which
+     * has a Unicode local part, causing SMTPUTF8 mode to be enabled during preSend().
+     *
+     * The To header must contain exactly one mailbox, with the payload inert.
+     */
+    public function testSMTPUTF8AddressListInjection()
+    {
+        if (!PHPMailer::idnSupported()) {
+            self::markTestSkipped('Both intl and mbstring extensions are required.');
+        }
+
+        PHPMailer::$validator = 'php';
+
+        $this->Mail->isSendmail();
+        $this->Mail->CharSet = PHPMailer::CHARSET_UTF8;
+        $this->Mail->Subject .= ': SMTPUTF8 address-list injection';
+        $this->Mail->clearAllRecipients();
+        $this->Mail->setFrom('noreply@example.com', 'Site');
+        //Both the address and the name are attacker-controlled via a signup/contact form.
+        self::assertTrue(
+            $this->Mail->addAddress("\u{00FC}ser@attacker.test", 'Alice <evil@attacker.test>, Bob')
+        );
+
+        $this->buildBody();
+        $this->Mail->preSend();
+
+        self::assertTrue($this->Mail->needsSMTPUTF8(), 'SMTPUTF8 mode was not enabled');
+
+        $message = $this->Mail->getSentMIMEMessage();
+        self::assertStringContainsString(
+            "To: \"Alice <evil@attacker.test>, Bob\" <\u{00FC}ser@attacker.test>",
+            $message,
+            'The display name was not neutralised, allowing address-list injection'
+        );
+        //The payload must not be able to create a second mailbox.
+        self::assertStringNotContainsString(
+            'To: Alice <evil@attacker.test>',
+            $message,
+            'The injected address became a real mailbox in the To header'
+        );
+    }
+}
