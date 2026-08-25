@@ -3,6 +3,7 @@
 ## WIP
 * **SECURITY**: Fixes CVE-2026- : quoting of address names is now applied consistently to prevent address injection when in SMTPUTF8 mode with non-SMTP mailers, reported by @priyankn.
 * XOAUTH authentication with long tokens could report success when it had failed.
+* **SECURITY**: apply quoting consistently to prevent address injection when in SMTPUTF8 mode with non-SMTP mailers.
 * S/MIME signed messages no longer contain bare LF line breaks.
 * `PHPMailer::parseAddresses()` is deprecated, and will be removed in 8.0; it's too difficult to maintain consistently with the removal of the PHP IMAP extension, and it is the only part of PHPMailer that handles existing messages.
 * Long address lines are now folded correctly.
