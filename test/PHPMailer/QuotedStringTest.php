@@ -54,8 +54,8 @@ final class QuotedStringTest extends TestCase
                 'expected' => '"phpmailer_mini\".png"',
             ],
             'Text containing pre-escaped double quote char' => [
-                'input'    => 'phpmailer_mini\".png',
-                'expected' => '"phpmailer_mini\\\".png"',
+                'input'    => 'phpmailer_mini\\".png',
+                'expected' => '"phpmailer_mini\\\\\".png"',
             ],
             'Text containing spaces' => [
                 'input'    => 'PHPMailer card logo.png',
@@ -64,6 +64,18 @@ final class QuotedStringTest extends TestCase
             'Text containing variety of "special" chars' => [
                 'input'    => 'php@ma;ler=m:ni,p<g>?q=[foo]',
                 'expected' => '"php@ma;ler=m:ni,p<g>?q=[foo]"',
+            ],
+            'Text containing only a backslash as special char' => [
+                'input'    => 'phpmailer_mini\.png',
+                'expected' => '"phpmailer_mini\\\\.png"',
+            ],
+            'Text ending in a backslash escapes the closing quote' => [
+                'input'    => 'phpmailer.png\\',
+                'expected' => '"phpmailer.png\\\\"',
+            ],
+            'Injection attempt via escaped quote and second parameter' => [
+                'input'    => 'a\\"; filename=evil.exe',
+                'expected' => '"a\\\\\\"; filename=evil.exe"',
             ],
         ];
     }

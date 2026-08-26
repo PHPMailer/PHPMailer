@@ -2,6 +2,9 @@
 
 ## WIP
 * XOAUTH authentication with long tokens could report success when it had failed.
+* **SECURITY**: backslashes in attachment filenames are now escaped in addition to double quotes.
+
+See SECURITY.md for details.
 
 ## Version 7.1.1 (May 18th, 2026)
 * Make encoding validator case-insensitive
