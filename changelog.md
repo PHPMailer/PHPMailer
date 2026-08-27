@@ -2,7 +2,7 @@
 
 ## WIP
 * XOAUTH authentication with long tokens could report success when it had failed.
-* **SECURITY**: backslashes in attachment filenames are now escaped in addition to double quotes.
+* **SECURITY**: Fixes CVE-2026- : backslashes in attachment filenames are now escaped in addition to double quotes.
 
 See SECURITY.md for details.
 
