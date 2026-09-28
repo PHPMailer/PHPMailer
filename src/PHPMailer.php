@@ -62,8 +62,11 @@ class PHPMailer
     const RFC822_DATE_FORMAT = 'D, j M Y H:i:s O';
 
     /**
-     * Email priority.
-     * Options: null (default), 1 = High, 3 = Normal, 5 = low.
+     * Message priority.
+     * This is mapped to the non-standard X-Priority header.
+     * @see https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxcmail/2bb19f1b-b35e-4966-b1cb-1afd044e83ab
+     * Options: null (default), integer 1–5 where 1 = Highest, 3 = Normal, 5 = lowest.
+     * Any other value will result in the header being omitted.
      * When null, the header is not set at all.
      *
      * @var int|null
@@ -2913,6 +2916,7 @@ class PHPMailer
             $this->lastMessageID = sprintf('<%s@%s>', $this->uniqueid, $this->serverHostname());
         }
         $result .= $this->headerLine('Message-ID', $this->lastMessageID);
+        $this->Priority = self::cleanPriority($this->Priority);
         if (null !== $this->Priority) {
             $result .= $this->headerLine('X-Priority', $this->Priority);
         }
@@ -4500,6 +4504,23 @@ class PHPMailer
         } catch (\Exception $e) {
             return self::rfcDate();
         }
+    }
+
+    /**
+     * Clean and validate an X-Priority header value.
+     * @see https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxcmail/2bb19f1b-b35e-4966-b1cb-1afd044e83ab
+     *
+     * @param $priority
+     *
+     * @return int|null
+     */
+    private static function cleanPriority($priority)
+    {
+        if ($priority === null || (is_int($priority) && $priority >= 1 && $priority <= 5)) {
+            return $priority;
+        }
+
+        return null;
     }
 
     /**
