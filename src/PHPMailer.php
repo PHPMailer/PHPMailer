@@ -2916,7 +2916,7 @@ class PHPMailer
             $this->lastMessageID = sprintf('<%s@%s>', $this->uniqueid, $this->serverHostname());
         }
         $result .= $this->headerLine('Message-ID', $this->lastMessageID);
-        $this->Priority = self::cleanPriority($this->Priority);
+        $this->Priority = self::sanitisePriority($this->Priority);
         if (null !== $this->Priority) {
             $result .= $this->headerLine('X-Priority', $this->Priority);
         }
@@ -4507,14 +4507,14 @@ class PHPMailer
     }
 
     /**
-     * Clean and validate an X-Priority header value.
+     * Sanitise and validate an X-Priority header value.
      * @see https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxcmail/2bb19f1b-b35e-4966-b1cb-1afd044e83ab
      *
      * @param $priority
      *
      * @return int|null
      */
-    private static function cleanPriority($priority)
+    private static function sanitisePriority($priority)
     {
         if ($priority === null || (is_int($priority) && $priority >= 1 && $priority <= 5)) {
             return $priority;
