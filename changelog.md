@@ -2,6 +2,8 @@
 
 ## WIP
 * XOAUTH authentication with long tokens could report success when it had failed.
+* Security fix: `html2text()` no longer uses a regex vulnerable to quadratic-time regular expression backtracking ([GHSA-8pm4-gwh7-hq8h](https://github.com/PHPMailer/PHPMailer/security-advisories/GHSA-8pm4-gwh7-hq8h)); instead, the entire `head` section of an HTML document is now dropped, along with anything after a `</body>` tag.
+* This also fixes `html2text()` silently returning an empty string for large inputs containing an unclosed `head`, `title`, `style`, or `script` tag. Note: content within invalid `script` and `style` tags inside the `body` is now retained rather than stripped. Use the `$advanced` option if you want more control.
 * S/MIME signed messages no longer contain bare LF line breaks.
 * `PHPMailer::parseAddresses()` is deprecated, and will be removed in 8.0; it's too difficult to maintain consistently with the removal of the PHP IMAP extension, and is the only part of PHPMailer that handles existing messages.
 * Long address lines are now folded correctly.

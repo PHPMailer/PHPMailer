@@ -112,17 +112,19 @@ EOT
                 'input'    => '<?= \'<?= 1 ?>\' ?>2',
                 'expected' => '2',
             ],
+            // Script and style tags in the body are invalid HTML; since the head section
+            // is now dropped wholesale, their content is no longer stripped (see GHSA-8pm4-gwh7-hq8h).
             'HTML with script tag' => [
                 'input'    => 'lorem<script>alert("xss")</script>ipsum',
-                'expected' => 'loremipsum',
+                'expected' => 'loremalert("xss")ipsum',
             ],
             'HTML with style tag with content. uppercase HTML tags' => [
                 'input'    => "lorem<STYLE>* { display: 'none' }</STYLE>ipsum",
-                'expected' => 'loremipsum',
+                'expected' => "lorem* { display: 'none' }ipsum",
             ],
             'HTML with script tag nested in style tag' => [
                 'input'    => "lorem<style>* { display: 'none' }<script>alert('xss')</script></style>ipsum",
-                'expected' => 'loremipsum',
+                'expected' => "lorem* { display: 'none' }alert('xss')ipsum",
             ],
 
             'Plain text which will turn into HTML script tag on decoding' => [
@@ -144,6 +146,124 @@ EOT
                 'expected' => 'Complex text <50%  with tags',
             ],
         ];
+    }
+
+    /**
+     * Test that the head section of an HTML document is dropped in its entirety,
+     * irrespective of tag case, and that only the body content survives.
+     *
+     * @dataProvider dataHtml2TextHeadSection
+     *
+     * @param string $input    Arbitrary string, potentially containing HTML.
+     * @param string $expected The expected function return value.
+     */
+    public function testHtml2TextHeadSection($input, $expected)
+    {
+        $result = $this->Mail->html2text($input);
+        self::assertSame($expected, $result);
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataHtml2TextHeadSection()
+    {
+        return [
+            'Lowercase </head>' => [
+                'input'    => '<html><head><title>Title</title><script>alert(1)</script></head>'
+                    . '<body><p>Body</p></body></html>',
+                'expected' => 'Body',
+            ],
+            'Uppercase </HEAD>' => [
+                'input'    => '<HTML><HEAD><TITLE>Title</TITLE></HEAD><BODY>B</BODY></HTML>',
+                'expected' => 'B',
+            ],
+            'Mixed case </Head>' => [
+                'input'    => '<head><title>Title</title></Head><p>Body</p>',
+                'expected' => 'Body',
+            ],
+            'Style and script in head are dropped along with it' => [
+                'input'    => '<head><style>p { color: red; }</style><script>alert(1)</script>'
+                    . '<title>Title</title></head><p>Body</p>',
+                'expected' => 'Body',
+            ],
+        ];
+    }
+
+    /**
+     * Test that anything after the end of the body section is dropped,
+     * irrespective of tag case, so trailing script tags are not included.
+     *
+     * @dataProvider dataHtml2TextBodyEnd
+     *
+     * @param string $input    Arbitrary string, potentially containing HTML.
+     * @param string $expected The expected function return value.
+     */
+    public function testHtml2TextBodyEnd($input, $expected)
+    {
+        $result = $this->Mail->html2text($input);
+        self::assertSame($expected, $result);
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataHtml2TextBodyEnd()
+    {
+        return [
+            'Trailing script after </body> is dropped' => [
+                'input'    => '<body>Visible text</body><script>alert(1)</script>',
+                'expected' => 'Visible text',
+            ],
+            'Uppercase </BODY>' => [
+                'input'    => '<body>Visible text</BODY><script>alert(1)</script>',
+                'expected' => 'Visible text',
+            ],
+            'Text after </body> is dropped' => [
+                'input'    => '<body>Visible text</body>Trailing junk',
+                'expected' => 'Visible text',
+            ],
+            'No </body>, trailing script kept (invalid HTML)' => [
+                'input'    => 'Visible text<script>alert(1)</script>',
+                'expected' => 'Visible textalert(1)',
+            ],
+        ];
+    }
+
+    /**
+     * Test that large inputs which would previously exhaust the PCRE backtrack limit
+     * (causing preg_replace() to return null and this method to return an empty string,
+     * and providing a quadratic-time DoS vector, see GHSA-8pm4-gwh7-hq8h) are now handled
+     * in linear time, retaining their content.
+     */
+    public function testHtml2TextLargeUnbalancedInput()
+    {
+        $input = '<script>' . str_repeat('A', 1200000) . 'rest of body';
+
+        $result = $this->Mail->html2text($input);
+
+        self::assertSame(str_repeat('A', 1200000) . 'rest of body', $result);
+    }
+
+    /**
+     * Test that a document with a head section generates the same text as the
+     * equivalent document without the head section.
+     */
+    public function testHtml2TextHeadEquivalence()
+    {
+        $withHead = '<html><head><title>Title</title>'
+            . "<style>body { font-family: sans-serif; }</style></head><body>\r\n"
+            . '<p>Some body text</p></body></html>';
+        $withoutHead = "\r\n<p>Some body text</p>";
+
+        self::assertSame(
+            $this->Mail->html2text($withoutHead),
+            $this->Mail->html2text($withHead)
+        );
     }
 
     /**
@@ -206,19 +326,19 @@ EOT
                 'input'    => 'Lorem <div>ipsum</div> dolor sit amet<br/>,'
                     . ' consectetur <script>adipiscing()</script> elit.',
                 'callback' => true,
-                'expected' => 'Lorem ipsum dolor sit amet, consectetur  elit.',
+                'expected' => 'Lorem ipsum dolor sit amet, consectetur adipiscing() elit.',
             ],
             'Has HTML, use internal converter due to passing invalid callback (function)' => [
                 'input'    => 'Lorem <div>ipsum</div> dolor sit amet<br/>,'
                     . ' consectetur <script>adipiscing()</script> elit.',
                 'callback' => 'functionwhichdoesnotexist',
-                'expected' => 'Lorem ipsum dolor sit amet, consectetur  elit.',
+                'expected' => 'Lorem ipsum dolor sit amet, consectetur adipiscing() elit.',
             ],
             'Has HTML, use internal converter due to passing invalid callback (static method)' => [
                 'input'    => 'Lorem <div>ipsum</div> dolor sit amet<br/>,'
                     . ' consectetur <script>adipiscing()</script> elit.',
                 'callback' => ['claswhichdoesnotexist', 'foo'],
-                'expected' => 'Lorem ipsum dolor sit amet, consectetur  elit.',
+                'expected' => 'Lorem ipsum dolor sit amet, consectetur adipiscing() elit.',
             ],
         ];
     }
