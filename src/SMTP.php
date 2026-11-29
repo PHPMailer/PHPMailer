@@ -36,7 +36,7 @@ class SMTP
      * @var string
      * @deprecated This constant will be removed in PHPMailer 8.0. Use `PHPMailer::VERSION` instead.
      */
-    const VERSION = '7.1.1';
+    const VERSION = '7.2.0';
 
     /**
      * SMTP line break constant.
@@ -212,6 +212,7 @@ class SMTP
     /**
      * Allowed SMTP XCLIENT attributes.
      * Must be allowed by the SMTP server. EHLO response is not checked.
+     * This is a static rather than a constant because PHP 5.5 doesn't allow constant arrays.
      *
      * @see https://www.postfix.org/XCLIENT_README.html
      *
@@ -336,8 +337,9 @@ class SMTP
                     str_replace(
                         "\n",
                         "\n                   \t                  ",
-                        trim($str)
-                    )
+                        trim($str, PHPMailer::TRIM_CHARACTERS)
+                    ),
+                    PHPMailer::TRIM_CHARACTERS
                 ),
                 "\n";
         }
@@ -423,10 +425,14 @@ class SMTP
 
         $errno = 0;
         $errstr = '';
+        //Warnings raised while connecting, e.g. TLS certificate verification failures,
+        //which often explain a failure better than $errstr does
+        $warnings = [];
         if ($streamok) {
             $socket_context = stream_context_create($options);
-            set_error_handler(function () {
-                call_user_func_array([$this, 'errorHandler'], func_get_args());
+            set_error_handler(function ($errno, $errmsg, $errfile = '', $errline = 0) use (&$warnings) {
+                $warnings[] = $errmsg;
+                $this->errorHandler($errno, $errmsg, $errfile, $errline);
             });
             $connection = stream_socket_client(
                 $host . ':' . $port,
@@ -442,8 +448,9 @@ class SMTP
                 'Connection: stream_socket_client not available, falling back to fsockopen',
                 self::DEBUG_CONNECTION
             );
-            set_error_handler(function () {
-                call_user_func_array([$this, 'errorHandler'], func_get_args());
+            set_error_handler(function ($errno, $errmsg, $errfile = '', $errline = 0) use (&$warnings) {
+                $warnings[] = $errmsg;
+                $this->errorHandler($errno, $errmsg, $errfile, $errline);
             });
             $connection = fsockopen(
                 $host,
@@ -457,9 +464,17 @@ class SMTP
 
         //Verify we connected properly
         if (!is_resource($connection)) {
+            $detail = trim(
+                (string) preg_replace(
+                    '/\s+/',
+                    ' ',
+                    implode(' ', array_unique(array_filter(array_merge($warnings, [$errstr]))))
+                ),
+                PHPMailer::TRIM_CHARACTERS
+            );
             $this->setError(
                 'Failed to connect to server',
-                '',
+                $detail,
                 (string) $errno,
                 $errstr
             );
@@ -958,7 +973,7 @@ class SMTP
 
         foreach ($lines as $n => $s) {
             //First 4 chars contain response code followed by - or space
-            $s = trim(substr($s, 4));
+            $s = trim(substr($s, 4), PHPMailer::TRIM_CHARACTERS);
             if (empty($s)) {
                 continue;
             }
@@ -1086,7 +1101,38 @@ class SMTP
     }
 
     /**
+     * Encode a string using xtext encoding as defined in RFC 1891 & 3461,
+     * as required for XCLIENT attribute values: any octet outside
+     * printable US-ASCII (33-126), including '+', whitespace, and control
+     * characters, is encoded as '+' followed by two uppercase hexadecimal
+     * digits. Values encoded this way cannot inject additional attributes.
+     *
+     * @param string $value The string to encode
+     *
+     * @return string The xtext-encoded string
+     */
+    public static function xtext($value)
+    {
+        return preg_replace_callback(
+            '/[^\x21-\x7E]|\+/',
+            static function ($matches) {
+                return sprintf('+%02X', ord($matches[0]));
+            },
+            $value
+        );
+    }
+
+    /**
      * Send SMTP XCLIENT command to server and check its return code.
+     * On success the server resets the session to the initial greeting
+     * protocol stage and responds with 220, so a new EHLO is required
+     * before any MAIL command.
+     *
+     * Attribute values are xtext-encoded (RFC 1891 & 3461) before being
+     * sent.
+     *
+     * @see https://www.postfix.org/XCLIENT_README.html
+     * @see https://www.rfc-editor.org/info/rfc3461/#section-4
      *
      * @return bool True on success
      */
@@ -1094,14 +1140,20 @@ class SMTP
     {
         $xclient_options = "";
         foreach ($vars as $key => $value) {
-            if (in_array($key, SMTP::$xclient_allowed_attributes)) {
-                $xclient_options .= " {$key}={$value}";
+            if (!in_array($key, SMTP::$xclient_allowed_attributes)) {
+                $this->setError("Invalid XCLIENT attribute name: $key");
+                return false;
             }
+            if (!is_string($value)) {
+                $this->setError("XCLIENT attribute value for $key must be a string");
+                return false;
+            }
+            $xclient_options .= " {$key}=" . static::xtext($value);
         }
         if (!$xclient_options) {
             return true;
         }
-        return $this->sendCommand('XCLIENT', 'XCLIENT' . $xclient_options, 250);
+        return $this->sendCommand('XCLIENT', 'XCLIENT' . $xclient_options, 220);
     }
 
     /**
@@ -1417,7 +1469,7 @@ class SMTP
 
             //Deliberate noise suppression - errors are handled afterwards
             $str = @fgets($this->smtp_conn, self::MAX_REPLY_LENGTH);
-            $this->edebug('SMTP INBOUND: "' . trim($str) . '"', self::DEBUG_LOWLEVEL);
+            $this->edebug('SMTP INBOUND: "' . trim($str, PHPMailer::TRIM_CHARACTERS) . '"', self::DEBUG_LOWLEVEL);
             $data .= $str;
             //If response is only 3 chars (not valid, but RFC5321 S4.2 says it must be handled),
             //or 4th character is a space or a line break char, we are done reading, break the loop.
@@ -1608,7 +1660,7 @@ class SMTP
             foreach ($this->smtp_transaction_id_patterns as $smtp_transaction_id_pattern) {
                 $matches = [];
                 if (preg_match($smtp_transaction_id_pattern, $reply, $matches)) {
-                    $this->last_smtp_transaction_id = trim($matches[1]);
+                    $this->last_smtp_transaction_id = trim($matches[1], PHPMailer::TRIM_CHARACTERS);
                     break;
                 }
             }
