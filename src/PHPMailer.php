@@ -2700,8 +2700,12 @@ class PHPMailer
             return $this->secureHeader($addr[0]);
         }
 
-        return $this->encodeHeader($this->secureHeader($addr[1]), 'phrase') .
-            ' <' . $this->secureHeader($addr[0]) . '>';
+        $name = $this->encodeHeader($this->secureHeader($addr[1]), 'phrase');
+        if ('' === $name) { //Nothing left after removing control characters
+            return $this->secureHeader($addr[0]);
+        }
+
+        return $name . ' <' . $this->secureHeader($addr[0]) . '>';
     }
 
     /**
@@ -3761,6 +3765,16 @@ class PHPMailer
     public function encodeHeader($str, $position = 'text')
     {
         $position = strtolower($position);
+        if ('phrase' === $position) {
+            //RFC 5322 only allows control characters in a display name in its obsolete syntax, which must not be
+            //generated, so strip them; tab is allowed. ESC is kept for 7-bit charsets such as ISO-2022-JP,
+            //which use it in their escape sequences.
+            $str = preg_replace(
+                $this->is7bitStatefulCharset() ? '/[\000-\010\012-\032\034-\037\177]/' : '/[\000-\010\012-\037\177]/',
+                '',
+                $str
+            );
+        }
         if ($this->UseSMTPUTF8 && !("comment" === $position)) {
             return trim(static::normalizeBreaks($str), self::TRIM_CHARACTERS);
         }
@@ -3768,8 +3782,8 @@ class PHPMailer
         $matchcount = 0;
         switch (strtolower($position)) {
             case 'phrase':
-                //Control characters can't be backslash-escaped in a quoted-string, so encode them
-                if (!preg_match('/[\000-\037\177-\377]/', $str)) {
+                //A tab can stay in a quoted-string; ESC is only left for 7-bit stateful charsets, which need encoding
+                if (!preg_match('/[\033\200-\377]/', $str)) {
                     //Can't use addslashes as we don't know the value of magic_quotes_sybase
                     $encoded = addcslashes($str, "\\\"");
                     if (($str === $encoded) && !preg_match('/[^A-Za-z0-9!#$%&\'*+\/=?^_`{|}~ -]/', $str)) {
@@ -3792,7 +3806,7 @@ class PHPMailer
 
         //7-bit charsets such as ISO-2022-JP or UTF-7 write non-ASCII text with ASCII bytes,
         //so only an ASCII-compatible charset can be relabelled as us-ascii
-        if ($this->has8bitChars($str) || preg_match('/^(iso-2022-|utf-7|hz-gb-2312)/i', $this->CharSet)) {
+        if ($this->has8bitChars($str) || $this->is7bitStatefulCharset()) {
             $charset = $this->CharSet;
         } else {
             $charset = static::CHARSET_ASCII;
@@ -3899,6 +3913,17 @@ class PHPMailer
 
         //Assume no multibytes (we can't handle without mbstring functions anyway)
         return false;
+    }
+
+    /**
+     * Is the message charset a 7-bit charset such as ISO-2022-JP or UTF-7, which writes non-ASCII text
+     * with ASCII bytes and so can't be relabelled as us-ascii?
+     *
+     * @return bool
+     */
+    protected function is7bitStatefulCharset()
+    {
+        return (bool) preg_match('/^(iso-2022-|utf-7|hz-gb-2312)/i', $this->CharSet);
     }
 
     /**
