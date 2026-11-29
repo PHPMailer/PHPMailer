@@ -1,14 +1,14 @@
 # PHPMailer Change Log
 
 ## WIP
-* Completed the German, French, Spanish, Italian, Portuguese, Brazilian Portuguese, Swedish and Catalan translations. See #24.
 * When an SMTP connection fails, the error detail now includes the underlying reason, such as a TLS certificate verification failure, instead of only "Failed to connect to server". See #1405.
 * `getToAddresses()`, `getCcAddresses()`, `getBccAddresses()`, `getReplyToAddresses()` and `getAllRecipientAddresses()` now accept an optional `$includeQueued` boolean argument to also return addresses with IDN that are queued until `send()` is called, and are thus otherwise invisible until that happens. See #2565.
 * Ensure that all `trim` calls have a consistent, explicit character list to avoid different behaviour in PHP 8.6.
 * OAuth requests that receive a refresh token will only update the stored refresh token if one is present in the response.
-* Added Kazakh language translation, thanks to @rgusseinov.
-* Make use of BadSMTP's message saving to apply DKIM tests to received messages.
 * Further to the deprecation of `parseAddresses()` in 7.2.0, calling `parseSimplerAddresses()` when the IMAP extension is not available will no longer trigger a runtime notice. Plan to stop relying on PHPMailer for this function! See #3359.
+* Make use of BadSMTP's message saving to apply DKIM tests to received messages.
+* Added Kazakh language translation, thanks to @rgusseinov.
+* Completed the German, French, Spanish, Italian, Portuguese, Brazilian Portuguese, Swedish and Catalan translations. See #24.
 
 ## Version 7.2.0 (November 7th, 2026)
 * XOAUTH authentication with long tokens could report success when it had failed.
