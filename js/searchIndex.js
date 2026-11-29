@@ -756,6 +756,11 @@ Search.appendIndex(
             "summary": "Allows\u0020for\u0020public\u0020read\u0020access\u0020to\u0020\u0027all_recipients\u0027\u0020property.",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_getAllRecipientAddresses"
         },                {
+            "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AmergeQueuedAddresses\u0028\u0029",
+            "name": "mergeQueuedAddresses",
+            "summary": "Append\u0020the\u0020queued\u0020addresses\u0020of\u0020one\u0020kind\u0020to\u0020a\u0020list\u0020of\u0020\u005Baddress,\u0020name\u005D\u0020pairs.",
+            "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_mergeQueuedAddresses"
+        },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AdoCallback\u0028\u0029",
             "name": "doCallback",
             "summary": "Perform\u0020a\u0020callback.",
