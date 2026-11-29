@@ -1,7 +1,8 @@
 # PHPMailer Change Log
 
 ## WIP
-* `getToAddresses()`, `getCcAddresses()`, `getBccAddresses()`, `getReplyToAddresses()` and `getAllRecipientAddresses()` accept an optional `$includeQueued` argument to also return addresses with IDN that are queued until `send()`. See #2565.
+* When an SMTP connection fails, the error detail now includes the underlying reason, such as a TLS certificate verification failure, instead of only "Failed to connect to server". See #1405.
+* `getToAddresses()`, `getCcAddresses()`, `getBccAddresses()`, `getReplyToAddresses()` and `getAllRecipientAddresses()` now accept an optional `$includeQueued` boolean argument to also return addresses with IDN that are queued until `send()` is called, and are thus otherwise invisible until that happens. See #2565.
 * Ensure that all `trim` calls have a consistent, explicit character list to avoid different behaviour in PHP 8.6.
 * OAuth requests that receive a refresh token will only update the stored refresh token if one is present in the response.
 * Added Kazakh language translation, thanks to @rgusseinov.
