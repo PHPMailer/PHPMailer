@@ -425,10 +425,14 @@ class SMTP
 
         $errno = 0;
         $errstr = '';
+        //Warnings raised while connecting, e.g. TLS certificate verification failures,
+        //which often explain a failure better than $errstr does
+        $warnings = [];
         if ($streamok) {
             $socket_context = stream_context_create($options);
-            set_error_handler(function () {
-                call_user_func_array([$this, 'errorHandler'], func_get_args());
+            set_error_handler(function ($errno, $errmsg, $errfile = '', $errline = 0) use (&$warnings) {
+                $warnings[] = $errmsg;
+                $this->errorHandler($errno, $errmsg, $errfile, $errline);
             });
             $connection = stream_socket_client(
                 $host . ':' . $port,
@@ -444,8 +448,9 @@ class SMTP
                 'Connection: stream_socket_client not available, falling back to fsockopen',
                 self::DEBUG_CONNECTION
             );
-            set_error_handler(function () {
-                call_user_func_array([$this, 'errorHandler'], func_get_args());
+            set_error_handler(function ($errno, $errmsg, $errfile = '', $errline = 0) use (&$warnings) {
+                $warnings[] = $errmsg;
+                $this->errorHandler($errno, $errmsg, $errfile, $errline);
             });
             $connection = fsockopen(
                 $host,
@@ -459,9 +464,17 @@ class SMTP
 
         //Verify we connected properly
         if (!is_resource($connection)) {
+            $detail = trim(
+                (string) preg_replace(
+                    '/\s+/',
+                    ' ',
+                    implode(' ', array_unique(array_filter(array_merge($warnings, [$errstr]))))
+                ),
+                PHPMailer::TRIM_CHARACTERS
+            );
             $this->setError(
                 'Failed to connect to server',
-                '',
+                $detail,
                 (string) $errno,
                 $errstr
             );

@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* When an SMTP connection fails, the error detail now includes the underlying reason, such as a TLS certificate verification failure, instead of only "Failed to connect to server". See #1405.
 * Ensure that all `trim` calls have a consistent, explicit character list to avoid different behaviour in PHP 8.6.
 * OAuth requests that receive a refresh token will only update the stored refresh token if one is present in the response.
 * Added Kazakh language translation, thanks to @rgusseinov.
