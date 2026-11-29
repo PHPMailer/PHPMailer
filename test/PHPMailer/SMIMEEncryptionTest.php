@@ -255,13 +255,13 @@ final class SMIMEEncryptionTest extends PreSendTestCase
     }
 
     /**
-     * Expired and not yet valid certificates are rejected.
+     * Expired certificates are rejected.
+     * The fixture expired on 2 January 2020; recent PHP versions refuse to make one with negative days.
      */
     public function testExpiredCertificateIsRejected()
     {
-        $expired = $this->makeCertificate('somebody@example.com', -1);
         $this->Mail->Body = 'Secret content';
-        $this->Mail->encrypt($expired['cert']);
+        $this->Mail->encrypt(dirname(__DIR__) . '/Fixtures/smime_expired_cert.pem');
 
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('Invalid, expired or unusable encryption certificate');
@@ -373,7 +373,7 @@ final class SMIMEEncryptionTest extends PreSendTestCase
      * Make a self-signed certificate and its key.
      *
      * @param string|null $email   The emailAddress in the subject, or null for none.
-     * @param int         $days    Validity in days; negative for an expired certificate.
+     * @param int         $days    Validity in days.
      * @param string|null $section Extensions section in the test openssl.cnf.
      * @param bool        $ec      Whether to make an EC (P-256) key instead of RSA.
      *
