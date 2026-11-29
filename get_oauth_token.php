@@ -161,7 +161,8 @@ if (!isset($_GET['code'])) {
     $authUrl = $provider->getAuthorizationUrl($options);
     $_SESSION['oauth2state'] = $provider->getState();
     //Providers that use PKCE need the code verifier again when the code is redeemed
-    $_SESSION['oauth2pkce'] = $provider->getPkceCode();
+    //getPkceCode() needs league/oauth2-client 2.7.0 or later
+    $_SESSION['oauth2pkce'] = method_exists($provider, 'getPkceCode') ? $provider->getPkceCode() : null;
     header('Location: ' . $authUrl);
     exit;
     //Check given state against previously stored one to mitigate CSRF attack
@@ -173,7 +174,9 @@ if (!isset($_GET['code'])) {
 } else {
     unset($_SESSION['provider']);
     //Restore the PKCE code verifier before redeeming the code (no effect for providers without PKCE)
-    $provider->setPkceCode(isset($_SESSION['oauth2pkce']) ? $_SESSION['oauth2pkce'] : null);
+    if (method_exists($provider, 'setPkceCode')) {
+        $provider->setPkceCode(isset($_SESSION['oauth2pkce']) ? $_SESSION['oauth2pkce'] : null);
+    }
     unset($_SESSION['oauth2pkce']);
     //Try to get an access token (using the authorization code grant)
     $token = $provider->getAccessToken(

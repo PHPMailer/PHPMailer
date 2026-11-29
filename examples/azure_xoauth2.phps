@@ -5,6 +5,7 @@
  * using the league/oauth2-client to provide the OAuth2 token.
  * To use a different OAuth2 library create a wrapper class that implements OAuthTokenProvider and
  * pass that wrapper class to PHPMailer::setOAuth().
+ * The ipwsystems/oauth2-entraid-provider package used here requires PHP 8.2 or later.
  */
 
 //Import PHPMailer classes into the global namespace
