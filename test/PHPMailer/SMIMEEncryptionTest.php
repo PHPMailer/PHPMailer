@@ -23,6 +23,7 @@ use PHPMailer\Test\PreSendTestCase;
  *
  * @group smime
  *
+ * @requires PHP 8.0
  * @requires extension openssl
  *
  * @covers \PHPMailer\PHPMailer\PHPMailer::encrypt
@@ -320,6 +321,25 @@ final class SMIMEEncryptionTest extends PreSendTestCase
     }
 
     /**
+     * EC certificates work (key agreement, which needs CMS); an EC certificate without key agreement is rejected.
+     */
+    public function testECCertificate()
+    {
+        $ec = $this->makeCertificate('somebody@example.com', 1, 'smime_ec', true);
+        $this->Mail->Body = 'Secret content';
+        $this->Mail->encrypt($ec['cert']);
+
+        self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
+        $message = $this->Mail->getSentMIMEMessage();
+        self::assertStringContainsString('Secret content', $this->decrypt($message, $ec));
+
+        $this->Mail->encrypt($this->makeCertificate('somebody@example.com', 1, 'smime_ec_no_agreement', true)['cert']);
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid, expired or unusable encryption certificate');
+        $this->Mail->preSend();
+    }
+
+    /**
      * The cipher can be chosen.
      */
     public function testCipherCanBeChosen()
@@ -355,10 +375,11 @@ final class SMIMEEncryptionTest extends PreSendTestCase
      * @param string|null $email   The emailAddress in the subject, or null for none.
      * @param int         $days    Validity in days; negative for an expired certificate.
      * @param string|null $section Extensions section in the test openssl.cnf.
+     * @param bool        $ec      Whether to make an EC (P-256) key instead of RSA.
      *
      * @return array cert, key (PEM strings), certfile, keyfile (paths)
      */
-    private function makeCertificate($email, $days = 1, $section = null)
+    private function makeCertificate($email, $days = 1, $section = null, $ec = false)
     {
         $dn = ['commonName' => 'PHPMailer S/MIME test'];
         if (null !== $email) {
@@ -368,8 +389,15 @@ final class SMIMEEncryptionTest extends PreSendTestCase
         if (null !== $section) {
             $config['x509_extensions'] = $section;
         }
-        $key = $this->makeKey();
-        $csr = $this->makeCsr($dn, $key);
+        if ($ec) {
+            $config['private_key_type'] = OPENSSL_KEYTYPE_EC;
+            $config['curve_name'] = 'prime256v1';
+            $key = openssl_pkey_new($config);
+            $csr = openssl_csr_new($dn, $key, $config);
+        } else {
+            $key = $this->makeKey();
+            $csr = $this->makeCsr($dn, $key);
+        }
         //A unique serial number: decryption finds its recipient info by issuer and serial number
         $x509 = openssl_csr_sign($csr, null, $key, $days, $config, mt_rand(1, 2147483647));
         openssl_x509_export($x509, $cert);
@@ -412,7 +440,8 @@ final class SMIMEEncryptionTest extends PreSendTestCase
         $in = $this->tempFile($message);
         $out = $this->tempFile('');
         self::assertTrue(
-            openssl_pkcs7_decrypt($in, $out, $recipient['cert'], $recipient['key']),
+            // phpcs:ignore PHPCompatibility.FunctionUse.NewFunctions, PHPCompatibility.Constants.NewConstants -- PHP 8.0+ test.
+            openssl_cms_decrypt($in, $out, $recipient['cert'], $recipient['key'], OPENSSL_ENCODING_SMIME),
             'Decryption failed: ' . openssl_error_string()
         );
 

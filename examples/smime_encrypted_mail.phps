@@ -14,6 +14,9 @@
  * Certificates are matched to recipients by the email addresses they contain.
  * To match one explicitly, use the address as the array key.
  *
+ * Encryption uses CMS through openssl_cms_encrypt(), so it needs PHP 8.0 or later.
+ * RSA and EC (elliptic curve) certificates are both supported.
+ *
  * S/MIME encrypts the content and attachments, not the headers:
  * the subject, sender and recipients remain visible.
  */

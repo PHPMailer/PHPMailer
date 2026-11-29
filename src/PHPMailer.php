@@ -3410,8 +3410,9 @@ class PHPMailer
     }
 
     /**
-     * Encrypt an assembled MIME entity with S/MIME for all recipients.
+     * Encrypt an assembled MIME entity with S/MIME (CMS, RFC 5652) for all recipients.
      * The S/MIME headers from openssl are added to the message headers.
+     * Needs PHP 8.0 or later for openssl_cms_encrypt(), which also supports EC certificates.
      *
      * @param string $body The MIME entity to encrypt, including its own MIME headers
      *
@@ -3421,8 +3422,8 @@ class PHPMailer
      */
     protected function encryptBody($body)
     {
-        if (!defined('PKCS7_TEXT')) {
-            throw new Exception(self::lang('extension_missing') . 'openssl', self::STOP_CRITICAL);
+        if (!function_exists('openssl_cms_encrypt')) {
+            throw new Exception(self::lang('extension_missing') . 'openssl (PHP 8.0+)', self::STOP_CRITICAL);
         }
         if ('' === $body) {
             //Assembling or signing the body failed; never fall back to sending something else
@@ -3437,7 +3438,9 @@ class PHPMailer
             if (false === $file || false === $encrypted || false === file_put_contents($file, $body)) {
                 throw new Exception(self::lang('encrypting') . self::lang('file_access') . sys_get_temp_dir());
             }
-            if (!@openssl_pkcs7_encrypt($file, $encrypted, $certificates, [], 0, $cipher)) {
+            // phpcs:ignore PHPCompatibility.FunctionUse.NewFunctions, PHPCompatibility.Constants.NewConstants -- Checked above.
+            $ok = @openssl_cms_encrypt($file, $encrypted, $certificates, [], 0, OPENSSL_ENCODING_SMIME, $cipher);
+            if (!$ok) {
                 throw new Exception(self::lang('encrypting') . openssl_error_string(), self::STOP_CRITICAL);
             }
             $result = (string) file_get_contents($encrypted);
@@ -3465,7 +3468,7 @@ class PHPMailer
      * Load and check the encryption certificates, and make sure every recipient has one.
      *
      * A certificate is rejected if openssl cannot read it, if it is expired or not yet valid,
-     * or if its key usage does not allow key encipherment.
+     * or if its key usage does not allow encryption (key encipherment for RSA, key agreement for EC).
      * A recipient (To, Cc or Bcc) without a certificate is an error.
      *
      * @throws Exception
@@ -3486,13 +3489,18 @@ class PHPMailer
             }
             $x509 = '' === $pem ? false : @openssl_x509_read($pem);
             $info = false === $x509 ? false : openssl_x509_parse($x509);
+            $publicKey = false === $x509 ? false : openssl_pkey_get_public($x509);
+            $keyDetails = false === $publicKey ? false : openssl_pkey_get_details($publicKey);
+            $requiredUsage = (false !== $keyDetails && OPENSSL_KEYTYPE_EC === $keyDetails['type'])
+                ? 'Key Agreement' : 'Key Encipherment';
             if (
                 false === $info
+                || false === $keyDetails
                 || !isset($info['validFrom_time_t'], $info['validTo_time_t'])
                 || $info['validFrom_time_t'] > time()
                 || $info['validTo_time_t'] < time()
                 || (isset($info['extensions']['keyUsage'])
-                    && stripos($info['extensions']['keyUsage'], 'Key Encipherment') === false)
+                    && stripos($info['extensions']['keyUsage'], $requiredUsage) === false)
             ) {
                 throw new Exception(self::lang('encrypt_invalid_cert') . $label, self::STOP_CRITICAL);
             }
@@ -5383,6 +5391,8 @@ class PHPMailer
      * expired or not usable for encryption, or if encryption fails.
      * If the message is also signed with sign(), it is signed first and then encrypted.
      * DKIM signatures cover the encrypted message.
+     * Uses CMS (RFC 5652) through openssl_cms_encrypt(), so it needs PHP 8.0 or later;
+     * RSA and EC certificates are supported.
      * Pass an empty array to stop encrypting.
      *
      * @param string|string[] $certificates Recipient certificates, as file paths or PEM strings
