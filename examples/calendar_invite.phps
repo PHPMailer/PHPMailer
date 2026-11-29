@@ -148,9 +148,9 @@ try {
     $mail->Subject = 'Invitation: ' . $event['summary'];
     //The HTML and plain-text bodies are shown by clients that don't understand invitations
     $mail->msgHTML(
-        '<p>You are invited to <strong>' . htmlspecialchars($event['summary']) . '</strong>'
+        '<p>You are invited to <strong>' . htmlspecialchars($event['summary'], ENT_QUOTES, 'UTF-8') . '</strong>'
         . ' on 14 December 2026, 14:00-15:00 (Amsterdam time),'
-        . ' in ' . htmlspecialchars($event['location']) . '.</p>'
+        . ' in ' . htmlspecialchars($event['location'], ENT_QUOTES, 'UTF-8') . '.</p>'
     );
     //The invitation itself; PHPMailer adds it as a text/calendar part with method=REQUEST
     $mail->Ical = icalInvitation($event);
