@@ -1110,6 +1110,7 @@ EOT;
         $mail->setSMTPInstance($smtp);
 
         $method = new \ReflectionMethod($mail, 'getSmtpErrorMessage');
+        (\PHP_VERSION_ID < 80100) && $method->setAccessible(true);
 
         self::assertSame(
             'SMTP Error: Could not authenticate. 535 5.7.139 SmtpClientAuthentication is disabled for the Tenant.',
