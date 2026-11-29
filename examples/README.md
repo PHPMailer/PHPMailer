@@ -76,6 +76,10 @@ Back in the stone age, before effective SMTP authentication mechanisms were avai
 
 This is a somewhat naïve, but reasonably efficient example of sending similar emails to a list of different addresses. It sets up a PHPMailer instance using SMTP, then connects to a MySQL database to retrieve a list of recipients. The code loops over this list, sending email to each person using their info and marks them as sent in the database. It makes use of SMTP keepalive which saves reconnecting and re-authenticating between each message.
 
+## [calendar_invite.phps](calendar_invite.phps)
+
+Sending a meeting invitation that mail clients show as an invitation with Accept / Tentative / Decline (RSVP) buttons, rather than as a plain `.ics` attachment. It explains what the calendar data needs (method, organizer, attendees, UID, sequence), and how to send updates and cancellations.
+
 ## [ssl_options.phps](ssl_options.phps)
 
 PHP 5.6 introduced SSL certificate verification by default, and this applies to mail servers exactly as it does to web servers. Unfortunately, SSL misconfiguration in mail servers is quite common, so this caused a common problem: those that were previously using servers with bad configs suddenly found they stopped working when they upgraded PHP. PHPMailer provides a mechanism to disable SSL certificate verification as a workaround and this example shows how to do it. Bear in mind that this is **not** a good approach - the right way is to fix your mail server config!
