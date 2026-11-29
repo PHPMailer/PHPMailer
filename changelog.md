@@ -10,7 +10,7 @@
 * Make use of BadSMTP's message saving to apply DKIM tests to received messages.
 * Further to the deprecation of `parseAddresses()` in 7.2.0, calling `parseSimplerAddresses()` when the IMAP extension is not available will no longer trigger a runtime notice. Plan to stop relying on PHPMailer for this function! See #3359.
 
-## 7.2.0
+## Version 7.2.0 (November 7th, 2026)
 * XOAUTH authentication with long tokens could report success when it had failed.
 * S/MIME signed messages no longer contain bare LF line breaks.
 * `PHPMailer::parseAddresses()` is deprecated, and will be removed in 8.0; it's too difficult to maintain consistently with the removal of the PHP IMAP extension, and it is the only part of PHPMailer that handles existing messages.
