@@ -751,6 +751,24 @@ class PHPMailer
     protected $sign_key_pass = '';
 
     /**
+     * The S/MIME certificates to encrypt messages for, as file paths or PEM strings.
+     * String keys are the addresses the certificates belong to.
+     *
+     * @see PHPMailer::encrypt()
+     *
+     * @var array
+     */
+    protected $encrypt_certs = [];
+
+    /**
+     * The cipher for S/MIME encryption, as an OPENSSL_CIPHER_* constant.
+     * Null means AES-256-CBC.
+     *
+     * @var int|null
+     */
+    protected $encrypt_cipher;
+
+    /**
      * Whether to throw exceptions for errors.
      *
      * @var bool
@@ -2541,6 +2559,9 @@ class PHPMailer
             'data_not_accepted' => 'SMTP Error: data not accepted.',
             'empty_message' => 'Message body empty',
             'encoding' => 'Unknown encoding: ',
+            'encrypting' => 'Encryption Error: ',
+            'encrypt_invalid_cert' => 'Invalid, expired or unusable encryption certificate: ',
+            'encrypt_no_cert' => 'No encryption certificate for recipient: ',
             'execute' => 'Could not execute: ',
             'extension_missing' => 'Extension missing: ',
             'file_access' => 'Could not access file: ',
@@ -2974,7 +2995,8 @@ class PHPMailer
                 $this->encodeHeader(trim($header[1], self::TRIM_CHARACTERS))
             );
         }
-        if (!$this->sign_key_file) {
+        //Signed and encrypted messages get their MIME headers from openssl
+        if (!$this->sign_key_file && empty($this->encrypt_certs)) {
             $result .= $this->headerLine('MIME-Version', '1.0');
             $result .= $this->getMailMIME();
         }
@@ -3131,7 +3153,7 @@ class PHPMailer
             $altBodyEncoding = static::ENCODING_QUOTED_PRINTABLE;
         }
 
-        if ($this->sign_key_file) {
+        if ($this->sign_key_file || !empty($this->encrypt_certs)) {
             $this->Encoding = $bodyEncoding;
             $body .= $this->getMailMIME() . static::$LE;
         }
@@ -3357,8 +3379,15 @@ class PHPMailer
                     //The message returned by openssl contains both headers and body, so need to split them up
                     $parts = explode("\n\n", $body, 2);
                     //openssl emits bare LF breaks, which SMTP servers may reject
-                    $this->MIMEHeader .= static::normalizeBreaks($parts[0]) . static::$LE . static::$LE;
-                    $body = static::normalizeBreaks($parts[1]);
+                    if (empty($this->encrypt_certs)) {
+                        $this->MIMEHeader .= static::normalizeBreaks($parts[0]) . static::$LE . static::$LE;
+                        $body = static::normalizeBreaks($parts[1]);
+                    } else {
+                        //Sign, then encrypt (RFC 8551 section 3.7): the whole signed entity,
+                        //including its MIME headers, becomes the content to encrypt
+                        $body = static::normalizeBreaks($parts[0]) . static::$LE . static::$LE .
+                            static::normalizeBreaks($parts[1]);
+                    }
                 } else {
                     @unlink($signed);
                     throw new Exception(self::lang('signing') . openssl_error_string());
@@ -3371,7 +3400,133 @@ class PHPMailer
             }
         }
 
+        if (!empty($this->encrypt_certs)) {
+            //Encryption failures always throw, also without exceptions enabled:
+            //preSend() turns that into an error, so a message is never sent unencrypted
+            $body = $this->encryptBody($body);
+        }
+
         return $body;
+    }
+
+    /**
+     * Encrypt an assembled MIME entity with S/MIME for all recipients.
+     * The S/MIME headers from openssl are added to the message headers.
+     *
+     * @param string $body The MIME entity to encrypt, including its own MIME headers
+     *
+     * @throws Exception
+     *
+     * @return string The encrypted message body
+     */
+    protected function encryptBody($body)
+    {
+        if (!defined('PKCS7_TEXT')) {
+            throw new Exception(self::lang('extension_missing') . 'openssl', self::STOP_CRITICAL);
+        }
+        if ('' === $body) {
+            //Assembling or signing the body failed; never fall back to sending something else
+            throw new Exception(self::lang('encrypting') . self::lang('empty_message'), self::STOP_CRITICAL);
+        }
+        $certificates = $this->getEncryptionCertificates();
+        $cipher = null === $this->encrypt_cipher ? OPENSSL_CIPHER_AES_256_CBC : $this->encrypt_cipher;
+
+        $file = tempnam(sys_get_temp_dir(), 'srcencrypt');
+        $encrypted = tempnam(sys_get_temp_dir(), 'mailencrypt');
+        try {
+            if (false === $file || false === $encrypted || false === file_put_contents($file, $body)) {
+                throw new Exception(self::lang('encrypting') . self::lang('file_access') . sys_get_temp_dir());
+            }
+            if (!@openssl_pkcs7_encrypt($file, $encrypted, $certificates, [], 0, $cipher)) {
+                throw new Exception(self::lang('encrypting') . openssl_error_string(), self::STOP_CRITICAL);
+            }
+            $result = (string) file_get_contents($encrypted);
+        } finally {
+            if (false !== $file) {
+                @unlink($file);
+            }
+            if (false !== $encrypted) {
+                @unlink($encrypted);
+            }
+        }
+
+        //The message returned by openssl contains both headers and body, so need to split them up
+        $parts = explode("\n\n", $result, 2);
+        if (count($parts) !== 2 || '' === trim($parts[1], self::TRIM_CHARACTERS)) {
+            throw new Exception(self::lang('encrypting') . openssl_error_string(), self::STOP_CRITICAL);
+        }
+        //openssl emits bare LF breaks, which SMTP servers may reject
+        $this->MIMEHeader .= static::normalizeBreaks($parts[0]) . static::$LE . static::$LE;
+
+        return static::normalizeBreaks($parts[1]);
+    }
+
+    /**
+     * Load and check the encryption certificates, and make sure every recipient has one.
+     *
+     * A certificate is rejected if openssl cannot read it, if it is expired or not yet valid,
+     * or if its key usage does not allow key encipherment.
+     * A recipient (To, Cc or Bcc) without a certificate is an error.
+     *
+     * @throws Exception
+     *
+     * @return array The certificates, as returned by openssl_x509_read()
+     */
+    protected function getEncryptionCertificates()
+    {
+        $certificates = [];
+        $covered = [];
+        foreach ($this->encrypt_certs as $key => $certificate) {
+            $label = (string) $key;
+            $pem = (string) $certificate;
+            if (strpos($pem, '-----BEGIN') === false) {
+                //Not a PEM string, so a file path
+                $label = $pem;
+                $pem = static::fileIsAccessible($pem) ? (string) file_get_contents($pem) : '';
+            }
+            $x509 = '' === $pem ? false : @openssl_x509_read($pem);
+            $info = false === $x509 ? false : openssl_x509_parse($x509);
+            if (
+                false === $info
+                || !isset($info['validFrom_time_t'], $info['validTo_time_t'])
+                || $info['validFrom_time_t'] > time()
+                || $info['validTo_time_t'] < time()
+                || (isset($info['extensions']['keyUsage'])
+                    && stripos($info['extensions']['keyUsage'], 'Key Encipherment') === false)
+            ) {
+                throw new Exception(self::lang('encrypt_invalid_cert') . $label, self::STOP_CRITICAL);
+            }
+            $certificates[] = $x509;
+
+            //Which addresses this certificate belongs to: the key if given, otherwise the certificate's own
+            $addresses = [];
+            if (is_string($key)) {
+                $addresses[] = $key;
+            } else {
+                if (isset($info['subject']['emailAddress'])) {
+                    $addresses = array_merge($addresses, (array) $info['subject']['emailAddress']);
+                }
+                if (
+                    isset($info['extensions']['subjectAltName'])
+                    && preg_match_all('/(?:^|,)\s*email:([^,\s]+)/i', $info['extensions']['subjectAltName'], $matches)
+                ) {
+                    $addresses = array_merge($addresses, $matches[1]);
+                }
+            }
+            foreach ($addresses as $address) {
+                $address = trim($address, self::TRIM_CHARACTERS);
+                $covered[strtolower($address)] = true;
+                $covered[strtolower($this->punyencodeAddress($address))] = true;
+            }
+        }
+
+        foreach (array_merge($this->to, $this->cc, $this->bcc) as $recipient) {
+            if (!isset($covered[strtolower($recipient[0])])) {
+                throw new Exception(self::lang('encrypt_no_cert') . $recipient[0], self::STOP_CRITICAL);
+            }
+        }
+
+        return $certificates;
     }
 
     /**
@@ -5216,6 +5371,27 @@ class PHPMailer
         $this->sign_key_file = $key_filename;
         $this->sign_key_pass = $key_pass;
         $this->sign_extracerts_file = $extracerts_filename;
+    }
+
+    /**
+     * Encrypt messages with S/MIME for their recipients.
+     *
+     * Every recipient (To, Cc and Bcc) needs a certificate. Certificates in a list are matched to
+     * recipients by the email addresses they contain; use the address as the array key to match it explicitly.
+     * Add your own certificate as well if you want to be able to read the sent message.
+     * Sending fails, and nothing is sent, if a recipient has no certificate, if a certificate is invalid,
+     * expired or not usable for encryption, or if encryption fails.
+     * If the message is also signed with sign(), it is signed first and then encrypted.
+     * DKIM signatures cover the encrypted message.
+     * Pass an empty array to stop encrypting.
+     *
+     * @param string|string[] $certificates Recipient certificates, as file paths or PEM strings
+     * @param int|null        $cipher       An OPENSSL_CIPHER_* constant; null for AES-256-CBC
+     */
+    public function encrypt($certificates, $cipher = null)
+    {
+        $this->encrypt_certs = (array) $certificates;
+        $this->encrypt_cipher = $cipher;
     }
 
     /**
