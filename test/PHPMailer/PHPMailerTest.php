@@ -1098,6 +1098,26 @@ EOT;
         $this->Mail->createHeader();
     }
 
+    public function testSmtpAuthenticationErrorIncludesServerResponse()
+    {
+        $mail = new PHPMailer();
+        $smtp = $this->getMockBuilder(SMTP::class)->getMock();
+        $smtp->method('getError')
+             ->willReturn([
+                 'error' => '535 5.7.139',
+                 'detail' => 'SmtpClientAuthentication is disabled for the Tenant.',
+             ]);
+        $mail->setSMTPInstance($smtp);
+
+        $method = new \ReflectionMethod($mail, 'getSmtpErrorMessage');
+        (\PHP_VERSION_ID < 80100) && $method->setAccessible(true);
+
+        self::assertSame(
+            'SMTP Error: Could not authenticate. 535 5.7.139 SmtpClientAuthentication is disabled for the Tenant.',
+            $method->invoke($mail, 'authenticate')
+        );
+    }
+
     public function testBadSMTP()
     {
         $this->Mail->smtpConnect();
