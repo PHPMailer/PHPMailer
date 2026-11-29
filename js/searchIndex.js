@@ -456,6 +456,11 @@ Search.appendIndex(
             "summary": "Check\u0020if\u0020a\u0020string\u0020contains\u0020multi\u002Dbyte\u0020characters.",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_hasMultiBytes"
         },                {
+            "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003Ais7bitStatefulCharset\u0028\u0029",
+            "name": "is7bitStatefulCharset",
+            "summary": "Is\u0020the\u0020message\u0020charset\u0020a\u00207\u002Dbit\u0020charset\u0020such\u0020as\u0020ISO\u002D2022\u002DJP\u0020or\u0020UTF\u002D7,\u0020which\u0020writes\u0020non\u002DASCII\u0020text\nwith\u0020ASCII\u0020bytes\u0020and\u0020so\u0020can\u0027t\u0020be\u0020relabelled\u0020as\u0020us\u002Dascii\u003F",
+            "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_is7bitStatefulCharset"
+        },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003Ahas8bitChars\u0028\u0029",
             "name": "has8bitChars",
             "summary": "Does\u0020a\u0020string\u0020contain\u0020any\u00208\u002Dbit\u0020chars\u0020\u0028in\u0020any\u0020charset\u0029\u003F",
