@@ -1101,15 +1101,12 @@ EOT;
     public function testSmtpAuthenticationErrorIncludesServerResponse()
     {
         $mail = new PHPMailer();
-        $smtp = new class extends SMTP {
-            public function getError(): array
-            {
-                return [
-                    'error' => '535 5.7.139',
-                    'detail' => 'SmtpClientAuthentication is disabled for the Tenant.',
-                ];
-            }
-        };
+        $smtp = $this->getMockBuilder(SMTP::class)->getMock();
+        $smtp->method('getError')
+             ->willReturn([
+                 'error' => '535 5.7.139',
+                 'detail' => 'SmtpClientAuthentication is disabled for the Tenant.',
+             ]);
         $mail->setSMTPInstance($smtp);
 
         $method = new \ReflectionMethod($mail, 'getSmtpErrorMessage');
