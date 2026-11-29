@@ -1,13 +1,28 @@
 # PHPMailer Change Log
 
 ## WIP
-* XOAUTH authentication with long tokens could report success when it had failed.
-* S/MIME signed messages no longer contain bare LF line breaks.
-* `PHPMailer::parseAddresses()` is deprecated, and will be removed in 8.0; it's too difficult to maintain consistently with the removal of the PHP IMAP extension, and is the only part of PHPMailer that handles existing messages.
+* Completed the German, French, Spanish, Italian, Portuguese, Brazilian Portuguese, Swedish and Catalan translations. See #24.
+* When an SMTP connection fails, the error detail now includes the underlying reason, such as a TLS certificate verification failure, instead of only "Failed to connect to server". See #1405.
+* `getToAddresses()`, `getCcAddresses()`, `getBccAddresses()`, `getReplyToAddresses()` and `getAllRecipientAddresses()` now accept an optional `$includeQueued` boolean argument to also return addresses with IDN that are queued until `send()` is called, and are thus otherwise invisible until that happens. See #2565.
+* Ensure that all `trim` calls have a consistent, explicit character list to avoid different behaviour in PHP 8.6.
+* OAuth requests that receive a refresh token will only update the stored refresh token if one is present in the response.
+* Added Kazakh language translation, thanks to @rgusseinov.
+* Make use of BadSMTP's message saving to apply DKIM tests to received messages.
+* Further to the deprecation of `parseAddresses()` in 7.2.0, calling `parseSimplerAddresses()` when the IMAP extension is not available will no longer trigger a runtime notice. Plan to stop relying on PHPMailer for this function! See #3359.
 * `DSNConfigurator` now URL-decodes the username and password, so credentials containing characters such as `@`, `:` or `/` work when percent-encoded in the DSN.
 * `DSNConfigurator` boolean options now honour `false`, `off`, `no` and `0` instead of treating any non-empty string as true.
+
+## Version 7.2.0 (November 7th, 2026)
+* XOAUTH authentication with long tokens could report success when it had failed.
+* S/MIME signed messages no longer contain bare LF line breaks.
+* `PHPMailer::parseAddresses()` is deprecated, and will be removed in 8.0; it's too difficult to maintain consistently with the removal of the PHP IMAP extension, and it is the only part of PHPMailer that handles existing messages.
+* The `pcre8` validation pattern is deprecated. The default PHP validator is fine, and the pattern has some distant possibilities for ReDoS problems, so it's going.
 * Long address lines are now folded correctly.
 * Don't send `QUIT` if the connection is closed while `DATA` is in progress. Thanks to @dualfroz.
+* XCLIENT commands should expect a 220 response, not 250, and reset to a pre-HELO state.
+* XCLIENT properties are now expected to be raw values, and are `xtext`-encoded at send time. Strictly speaking this is a BC break, but the above issue meant that XCLIENT was broken anyway, so the break is academic.
+* Switch tests to use [BadSMTP](https://badsmtp.com) instead of postfix's smtp-sink for more reliable CI.
+* Enable PHP 8.7 in CI, don't allow PHP 8.6 to fail any more.
 
 ## Version 7.1.1 (May 18th, 2026)
 * Make encoding validator case-insensitive
