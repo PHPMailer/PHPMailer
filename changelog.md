@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* S/MIME encryption (CMS, PHP 8.0+, RSA and EC certificates) with the new `encrypt()` method, optionally combined with `sign()` (signed first, then encrypted) and DKIM (which signs the encrypted message). Every recipient needs a valid certificate; otherwise nothing is sent. Without `encrypt()`, messages are unchanged. Builds on #1611 by @ratatine. See #127.
 * When an SMTP connection fails, the error detail now includes the underlying reason, such as a TLS certificate verification failure, instead of only "Failed to connect to server". See #1405.
 * `getToAddresses()`, `getCcAddresses()`, `getBccAddresses()`, `getReplyToAddresses()` and `getAllRecipientAddresses()` now accept an optional `$includeQueued` boolean argument to also return addresses with IDN that are queued until `send()` is called, and are thus otherwise invisible until that happens. See #2565.
 * Ensure that all `trim` calls have a consistent, explicit character list to avoid different behaviour in PHP 8.6.

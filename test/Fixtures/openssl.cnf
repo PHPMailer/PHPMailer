@@ -13,3 +13,17 @@ distinguished_name = req_distinguished_name
 
 [req_distinguished_name]
 # Empty is fine; the DN is supplied by the caller.
+
+# Certificate extensions for the S/MIME encryption tests.
+[smime_signing_only]
+keyUsage = critical, digitalSignature
+
+[smime_san_email]
+keyUsage = critical, digitalSignature, keyEncipherment
+subjectAltName = email:san@example.com
+
+[smime_ec]
+keyUsage = critical, digitalSignature, keyAgreement
+
+[smime_ec_no_agreement]
+keyUsage = critical, digitalSignature

@@ -86,6 +86,12 @@ An example of how to sign messages using [S/MIME](https://en.wikipedia.org/wiki/
 
 * * *
 
+## [smime_encrypted_mail.phps](smime_encrypted_mail.phps)
+
+An example of how to encrypt messages using S/MIME, so that only the recipients can read them, optionally combined with S/MIME signing and DKIM. If a recipient has no usable certificate, nothing is sent.
+
+* * *
+
 ## [smtp_check.phps](smtp_check.phps)
 
 This is an example showing how to use the SMTP class by itself (without PHPMailer) to check an SMTP connection.
