@@ -769,7 +769,7 @@ class PHPMailer
      *
      * @var string
      */
-    const VERSION = '7.2.0';
+    const VERSION = '7.3.0';
 
     /**
      * Error severity: message only, continue processing.
