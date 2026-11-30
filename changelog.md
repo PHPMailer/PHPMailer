@@ -1,7 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
-* **SECURITY** Fixes CVE-2026-xxxx that may permit MIME sub-part header injection through attachment MIME-type values, reported by @saiharsha0546-dot.
+* **SECURITY** Fixes CVE-2026-xxxx, [GHSA-6p6c-7gc2-3mpg](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-6p6c-7gc2-3mpg) that may permit MIME sub-part header injection through attachment MIME-type values, reported by @saiharsha0546-dot.
 * `msgHTML()` now accepts a callable instead of a base directory, to load embedded images from somewhere other than the local filesystem. Based on #1799 by @conrallendale.
 
 ## Version 7.3.0 (November 30th, 2026)
