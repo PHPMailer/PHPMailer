@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* DKIM signatures now verify when a header in `DKIM_extraHeaders` appears more than once with different values; repeated fields are signed from the bottom up, as RFC 6376 requires.
 * `DKIM_BodyC()` no longer canonicalizes a body of `"0"` as an empty body, which made the DKIM body hash wrong for such messages.
 
 ## Version 7.4.1 (December 4th, 2026)
