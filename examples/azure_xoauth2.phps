@@ -5,14 +5,15 @@
  * using the league/oauth2-client to provide the OAuth2 token.
  * To use a different OAuth2 library create a wrapper class that implements OAuthTokenProvider and
  * pass that wrapper class to PHPMailer::setOAuth().
+ * The ipwsystems/oauth2-entraid-provider package used here requires PHP 8.2 or later.
  */
 
 //Import PHPMailer classes into the global namespace
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
 use PHPMailer\PHPMailer\OAuth;
-//Alias the League Google OAuth2 provider class
-use Greew\OAuth2\Client\Provider\Azure;
+//Alias the Microsoft Entra ID OAuth2 provider class
+use IpwSystems\OAuth2\Client\Provider\EntraID;
 
 //SMTP needs accurate times, and the PHP time zone MUST be set
 //This should be done in your php.ini, but this is how to do it if you don't have access to that
@@ -62,11 +63,11 @@ $clientSecret = 'RANDOMCHARS-----lGyjPcRtvP';
 $tenantId = 'RANDOMCHARS-----HSFTAOIlagss';
 
 //Obtained by configuring and running get_oauth_token.php
-//after setting up an app in Google Developer Console.
+//after setting up an app in the Microsoft Entra admin center.
 $refreshToken = 'RANDOMCHARS-----DWxgOvPT003r-yFUV49TQYag7_Aod7y0';
 
 //Create a new OAuth2 provider instance
-$provider = new Azure(
+$provider = new EntraID(
     [
         'clientId' => $clientId,
         'clientSecret' => $clientSecret,
@@ -75,17 +76,17 @@ $provider = new Azure(
 );
 
 //Pass the OAuth provider instance to PHPMailer
-$mail->setOAuth(
-    new OAuth(
-        [
-            'provider' => $provider,
-            'clientId' => $clientId,
-            'clientSecret' => $clientSecret,
-            'refreshToken' => $refreshToken,
-            'userName' => $email,
-        ]
-    )
+
+$oauth = new OAuth(
+    [
+        'provider' => $provider,
+        'clientId' => $clientId,
+        'clientSecret' => $clientSecret,
+        'refreshToken' => $refreshToken,
+        'userName' => $email,
+    ]
 );
+$mail->setOAuth($oauth);
 //End Option 1
 
 //Option 2: Another OAuth library as OAuth2 token provider
@@ -123,4 +124,9 @@ if (!$mail->send()) {
     echo 'Mailer Error: ' . $mail->ErrorInfo;
 } else {
     echo 'Message sent!';
+}
+//check to see if a new refresh token has been issued
+$newRefreshToken = $oauth->getRefreshToken();
+if ($newRefreshToken !== $refreshToken && newRefreshToken !== "") {
+//save the new refresh token
 }

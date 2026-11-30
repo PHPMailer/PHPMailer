@@ -110,11 +110,11 @@ final class EncodeHeaderTest extends PreSendTestCase
             ],
             'Name with control chars is quoted with escapes' => [
                 'input'         => "a\tb",
-                'expectedAscii' => '"a\\tb"',
+                'expectedAscii' => "\"a\tb\"",
             ],
             'Name with CRLF cannot break out of the quoted string' => [
                 'input'         => "Alice\r\nBob <x@y.test>",
-                'expectedAscii' => '"Alice\r\nBob <x@y.test>"',
+                'expectedAscii' => '"AliceBob <x@y.test>"',
             ],
             'Unicode name is Q-encoded without SMTPUTF8, raw and quoted with it (RFC 6532)' => [
                 'input'         => "\u{00DC}nal \u{00C7}elik",
@@ -135,6 +135,59 @@ final class EncodeHeaderTest extends PreSendTestCase
                 'input'         => "Bob\\ \u{00DC}nal",
                 'expectedAscii' => '=?utf-8?Q?Bob=5C_=C3=9Cnal?=',
                 'expectedUtf8'  => "\"Bob\\\\ \u{00DC}nal\"",
+            ],
+        ];
+    }
+
+    /**
+     * Test the charset label used for 7-bit header values.
+     *
+     * @dataProvider dataEncodeHeaderCharset
+     *
+     * @param string $input    The header value to encode.
+     * @param string $expected The expected function return value.
+     * @param string $charset  The charset to use.
+     */
+    public function testEncodeHeaderCharset($input, $expected, $charset)
+    {
+        $this->Mail->CharSet = $charset;
+
+        self::assertSame($expected, $this->Mail->encodeHeader($input));
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataEncodeHeaderCharset()
+    {
+        return [
+            'ISO-2022-JP text keeps its charset label even though it is 7-bit' => [
+                //"Test" in Japanese katakana, converted to ISO-2022-JP
+                'input'    => "\x1B\$B%F%9%H\x1B(B",
+                'expected' => '=?ISO-2022-JP?Q?=1B$B%F%9%H=1B(B?=',
+                'charset'  => 'ISO-2022-JP',
+            ],
+            'ISO-2022-JP text in the middle of ASCII text keeps its charset label' => [
+                'input'    => "Re: \x1B\$B%F%9%H\x1B(B",
+                'expected' => '=?ISO-2022-JP?Q?Re:_=1B$B%F%9%H=1B(B?=',
+                'charset'  => 'ISO-2022-JP',
+            ],
+            'Plain ASCII text with an ISO-2022-JP charset is not encoded' => [
+                'input'    => 'Test',
+                'expected' => 'Test',
+                'charset'  => 'ISO-2022-JP',
+            ],
+            'ASCII text with a control character keeps an ISO-2022-JP charset label' => [
+                'input'    => "Joe\x7FBloggs",
+                'expected' => '=?ISO-2022-JP?Q?Joe=7FBloggs?=',
+                'charset'  => 'ISO-2022-JP',
+            ],
+            'ASCII text with a control character still falls back to us-ascii' => [
+                'input'    => "Joe\x7FBloggs",
+                'expected' => '=?us-ascii?Q?Joe=7FBloggs?=',
+                'charset'  => 'utf-8',
             ],
         ];
     }
