@@ -2,6 +2,7 @@
 
 ## WIP
 * `msgHTML()` now accepts a callable instead of a base directory, to load embedded images from somewhere other than the local filesystem. Based on #1799 by @conrallendale.
+* DKIM signatures now verify when a header in `DKIM_extraHeaders` appears more than once with different values; repeated fields are signed from the bottom up, as RFC 6376 requires.
 
 ## Version 7.3.0 (November 30th, 2026)
 * The Azure OAuth example now uses `ipwsystems/oauth2-entraid-provider` instead of the abandoned `greew/oauth2-azure-provider` package, and also raises the minimum PHP version to 8.2 for that feature.
