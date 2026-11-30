@@ -94,6 +94,10 @@ An example of how to sign messages using [S/MIME](https://en.wikipedia.org/wiki/
 
 This is an example showing how to use the SMTP class by itself (without PHPMailer) to check an SMTP connection.
 
+## [parse_addresses.phps](parse_addresses.phps)
+
+A replacement for the deprecated `parseAddresses()` method, using [zbateson/mail-mime-parser](https://github.com/zbateson/mail-mime-parser).
+
 ## [smtp_low_memory.phps](smtp_low_memory.phps)
 
 This demonstrates how to extend the SMTP class and make PHPMailer use it. In this case it's an effort to make the SMTP class use less memory when sending large attachments.

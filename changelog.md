@@ -2,6 +2,7 @@
 
 ## WIP
 * `msgHTML()` now accepts a callable instead of a base directory, to load embedded images from somewhere other than the local filesystem. Based on #1799 by @conrallendale.
+* Added an example showing how to replace the deprecated `parseAddresses()` with zbateson/mail-mime-parser. See #3359.
 
 ## Version 7.3.0 (November 30th, 2026)
 * The Azure OAuth example now uses `ipwsystems/oauth2-entraid-provider` instead of the abandoned `greew/oauth2-azure-provider` package, and also raises the minimum PHP version to 8.2 for that feature.
