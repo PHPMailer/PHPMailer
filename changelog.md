@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* `msgHTML()` now accepts a callable instead of a base directory, to load embedded images from somewhere other than the local filesystem. Based on #1799 by @conrallendale.
 * The Azure OAuth example now uses `ipwsystems/oauth2-entraid-provider` instead of the abandoned `greew/oauth2-azure-provider` package, and also raises the minimum PHP version to 8.2 for that feature.
 * With `SingleTo` enabled, the sendmail and qmail transports no longer re-send to recipients of earlier messages (or duplicate recipients of the same message) when a `PHPMailer` instance is reused or `preSend()` is called more than once.
 * The `Ical` part is now also included in messages with embedded images. Added a calendar invitation example. See #175.
