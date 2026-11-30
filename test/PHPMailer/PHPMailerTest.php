@@ -18,6 +18,17 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
 use PHPMailer\Test\SendTestCase;
 
+class AuthenticationErrorSMTP extends SMTP
+{
+    public function getError()
+    {
+        return [
+            'error' => '535 5.7.139',
+            'detail' => 'SmtpClientAuthentication is disabled for the Tenant.',
+        ];
+    }
+}
+
 /**
  * PHPMailer - PHP email transport unit test class.
  */
@@ -1101,18 +1112,10 @@ EOT;
     public function testSmtpAuthenticationErrorIncludesServerResponse()
     {
         $mail = new PHPMailer();
-        $smtp = new class extends SMTP {
-            public function getError(): array
-            {
-                return [
-                    'error' => '535 5.7.139',
-                    'detail' => 'SmtpClientAuthentication is disabled for the Tenant.',
-                ];
-            }
-        };
-        $mail->setSMTPInstance($smtp);
+        $mail->setSMTPInstance(new AuthenticationErrorSMTP());
 
         $method = new \ReflectionMethod($mail, 'getSmtpErrorMessage');
+        (\PHP_VERSION_ID < 80100) && $method->setAccessible(true);
 
         self::assertSame(
             'SMTP Error: Could not authenticate. 535 5.7.139 SmtpClientAuthentication is disabled for the Tenant.',
