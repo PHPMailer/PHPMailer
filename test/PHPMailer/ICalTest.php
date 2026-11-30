@@ -123,4 +123,58 @@ final class ICalTest extends PreSendTestCase
             ],
         ];
     }
+
+    /**
+     * The iCal part is included in every message type with an alternative part,
+     * as the last part of the multipart/alternative, also when the HTML body has embedded images.
+     *
+     * @dataProvider dataICalInEveryAlternativeMessageType
+     * @covers       \PHPMailer\PHPMailer\PHPMailer::createBody
+     * @covers       \PHPMailer\PHPMailer\PHPMailer::getIcalPart
+     *
+     * @param bool $embedded   Whether to embed an image in the HTML body.
+     * @param bool $attachment Whether to add an attachment.
+     * @param int  $boundary   Index of the multipart/alternative boundary for this message type.
+     */
+    public function testICalInEveryAlternativeMessageType($embedded, $attachment, $boundary)
+    {
+        $this->Mail->isHTML(true);
+        $this->Mail->Body = '<p>Invitation</p><img src="cid:logo" alt="">';
+        $this->Mail->AltBody = 'Invitation';
+        if ($embedded) {
+            $this->Mail->addStringEmbeddedImage('GIF89a', 'logo', 'logo.gif');
+        }
+        if ($attachment) {
+            $this->Mail->addStringAttachment('Agenda', 'agenda.txt');
+        }
+        $this->Mail->Ical = file_get_contents(dirname(__DIR__) . '/Fixtures/ICalTest/invitation.ics');
+
+        self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
+        $message = $this->Mail->getSentMIMEMessage();
+        $boundaries = $this->Mail->getBoundaries();
+        $alternative = preg_quote($boundaries[$boundary], '/');
+
+        self::assertSame(1, substr_count($message, 'Content-Type: text/calendar; method=REQUEST;'));
+        self::assertMatchesRegularExpression(
+            '/--' . $alternative . '\r\nContent-Type: text\/calendar; method=REQUEST;.*?BEGIN:VCALENDAR.*?\r\n--'
+                . $alternative . '--/s',
+            $message,
+            'The iCal part must be the last part of the multipart/alternative'
+        );
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataICalInEveryAlternativeMessageType()
+    {
+        return [
+            'alt'               => [false, false, 1],
+            'alt_attach'        => [false, true, 2],
+            'alt_inline'        => [true, false, 1],
+            'alt_inline_attach' => [true, true, 2],
+        ];
+    }
 }

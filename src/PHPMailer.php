@@ -150,10 +150,10 @@ class PHPMailer
 
     /**
      * An iCal message part body.
-     * Only supported in simple alt or alt_inline message types
-     * To generate iCal event structures, use classes like EasyPeasyICS or iCalcreator.
+     * Only included in messages that have an AltBody.
+     * To generate iCal event structures, use a library such as spatie/icalendar-generator.
      *
-     * @see https://kigkonsult.se/iCalcreator/
+     * @see https://github.com/spatie/icalendar-generator
      *
      * @var string
      */
@@ -3194,20 +3194,7 @@ class PHPMailer
                 $body .= $this->encodeString($this->Body, $bodyEncoding);
                 $body .= static::$LE;
                 if (!empty($this->Ical)) {
-                    $method = static::ICAL_METHOD_REQUEST;
-                    foreach (static::$IcalMethods as $imethod) {
-                        if (stripos($this->Ical, 'METHOD:' . $imethod) !== false) {
-                            $method = $imethod;
-                            break;
-                        }
-                    }
-                    $body .= $this->getBoundary(
-                        $this->boundary[1],
-                        '',
-                        static::CONTENT_TYPE_TEXT_CALENDAR . '; method=' . $method,
-                        ''
-                    );
-                    $body .= $this->encodeString($this->Ical, $this->Encoding);
+                    $body .= $this->getIcalPart($this->boundary[1]);
                     $body .= static::$LE;
                 }
                 $body .= $this->endBoundary($this->boundary[1]);
@@ -3237,6 +3224,10 @@ class PHPMailer
                 $body .= static::$LE;
                 $body .= $this->attachAll('inline', $this->boundary[2]);
                 $body .= static::$LE;
+                if (!empty($this->Ical)) {
+                    $body .= $this->getIcalPart($this->boundary[1]);
+                    $body .= static::$LE;
+                }
                 $body .= $this->endBoundary($this->boundary[1]);
                 break;
             case 'alt_attach':
@@ -3262,20 +3253,7 @@ class PHPMailer
                 $body .= $this->encodeString($this->Body, $bodyEncoding);
                 $body .= static::$LE;
                 if (!empty($this->Ical)) {
-                    $method = static::ICAL_METHOD_REQUEST;
-                    foreach (static::$IcalMethods as $imethod) {
-                        if (stripos($this->Ical, 'METHOD:' . $imethod) !== false) {
-                            $method = $imethod;
-                            break;
-                        }
-                    }
-                    $body .= $this->getBoundary(
-                        $this->boundary[2],
-                        '',
-                        static::CONTENT_TYPE_TEXT_CALENDAR . '; method=' . $method,
-                        ''
-                    );
-                    $body .= $this->encodeString($this->Ical, $this->Encoding);
+                    $body .= $this->getIcalPart($this->boundary[2]);
                 }
                 $body .= $this->endBoundary($this->boundary[2]);
                 $body .= static::$LE;
@@ -3310,6 +3288,10 @@ class PHPMailer
                 $body .= static::$LE;
                 $body .= $this->attachAll('inline', $this->boundary[3]);
                 $body .= static::$LE;
+                if (!empty($this->Ical)) {
+                    $body .= $this->getIcalPart($this->boundary[2]);
+                    $body .= static::$LE;
+                }
                 $body .= $this->endBoundary($this->boundary[2]);
                 $body .= static::$LE;
                 $body .= $this->attachAll('attachment', $this->boundary[1]);
@@ -3426,6 +3408,32 @@ class PHPMailer
         $result .= static::$LE;
 
         return $result;
+    }
+
+    /**
+     * Return the iCal part of a multipart/alternative message: its boundary, headers and encoded body.
+     * The method in the Content-Type header is taken from the METHOD property of the iCal body.
+     *
+     * @param string $boundary
+     *
+     * @return string
+     */
+    protected function getIcalPart($boundary)
+    {
+        $method = static::ICAL_METHOD_REQUEST;
+        foreach (static::$IcalMethods as $imethod) {
+            if (stripos($this->Ical, 'METHOD:' . $imethod) !== false) {
+                $method = $imethod;
+                break;
+            }
+        }
+
+        return $this->getBoundary(
+            $boundary,
+            '',
+            static::CONTENT_TYPE_TEXT_CALENDAR . '; method=' . $method,
+            ''
+        ) . $this->encodeString($this->Ical, $this->Encoding);
     }
 
     /**
