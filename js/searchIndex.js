@@ -396,6 +396,11 @@ Search.appendIndex(
             "summary": "Return\u0020the\u0020start\u0020of\u0020a\u0020message\u0020boundary.",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_getBoundary"
         },                {
+            "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AgetIcalPart\u0028\u0029",
+            "name": "getIcalPart",
+            "summary": "Return\u0020the\u0020iCal\u0020part\u0020of\u0020a\u0020multipart\/alternative\u0020message\u003A\u0020its\u0020boundary,\u0020headers\u0020and\u0020encoded\u0020body.",
+            "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_getIcalPart"
+        },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AendBoundary\u0028\u0029",
             "name": "endBoundary",
             "summary": "Return\u0020the\u0020end\u0020of\u0020a\u0020message\u0020boundary.",
