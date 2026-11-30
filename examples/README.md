@@ -78,7 +78,7 @@ This is a somewhat naïve, but reasonably efficient example of sending similar e
 
 ## [calendar_invite.phps](calendar_invite.phps)
 
-Sending a meeting invitation that mail clients show as an invitation with Accept / Tentative / Decline (RSVP) buttons, rather than as a plain `.ics` attachment. It explains what the calendar data needs (method, organizer, attendees, UID, sequence), and how to send updates and cancellations.
+Sending a meeting invitation with RSVP buttons, using [spatie/icalendar-generator](https://packagist.org/packages/spatie/icalendar-generator) to generate the calendar data.
 
 ## [ssl_options.phps](ssl_options.phps)
 

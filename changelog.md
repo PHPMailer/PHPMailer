@@ -3,7 +3,7 @@
 ## WIP
 * The Azure OAuth example now uses `ipwsystems/oauth2-entraid-provider` instead of the abandoned `greew/oauth2-azure-provider` package, and also raises the minimum PHP version to 8.2 for that feature.
 * With `SingleTo` enabled, the sendmail and qmail transports no longer re-send to recipients of earlier messages (or duplicate recipients of the same message) when a `PHPMailer` instance is reused or `preSend()` is called more than once.
-* The `Ical` part was silently left out of messages whose HTML body has embedded images; it is now included in every message type with an `AltBody`. New example `calendar_invite.phps` shows how to send an invitation that clients display with RSVP buttons. See #175.
+* The `Ical` part is now also included in messages with embedded images. Added a calendar invitation example. See #175.
 * When an SMTP connection fails, the error detail now includes the underlying reason, such as a TLS certificate verification failure, instead of only "Failed to connect to server". See #1405.
 * `getToAddresses()`, `getCcAddresses()`, `getBccAddresses()`, `getReplyToAddresses()` and `getAllRecipientAddresses()` now accept an optional `$includeQueued` boolean argument to also return addresses with IDN that are queued until `send()` is called, and are thus otherwise invisible until that happens. See #2565.
 * Ensure that all `trim` calls have a consistent, explicit character list to avoid different behaviour in PHP 8.6.

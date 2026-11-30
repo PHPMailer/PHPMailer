@@ -150,12 +150,10 @@ class PHPMailer
 
     /**
      * An iCal message part body.
-     * It is sent as a text/calendar part alongside the HTML and plain-text bodies,
-     * so it is only included when the message has an AltBody (msgHTML() sets one).
-     * See examples/calendar_invite.phps for an invitation that shows RSVP buttons.
-     * To generate iCal event structures, use classes like EasyPeasyICS or iCalcreator.
+     * Only included in messages that have an AltBody.
+     * To generate iCal event structures, use a library such as spatie/icalendar-generator.
      *
-     * @see https://kigkonsult.se/iCalcreator/
+     * @see https://github.com/spatie/icalendar-generator
      *
      * @var string
      */

@@ -147,7 +147,7 @@ final class ICalTest extends PreSendTestCase
         if ($attachment) {
             $this->Mail->addStringAttachment('Agenda', 'agenda.txt');
         }
-        $this->Mail->Ical = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nMETHOD:REQUEST\r\nEND:VCALENDAR";
+        $this->Mail->Ical = file_get_contents(dirname(__DIR__) . '/Fixtures/ICalTest/invitation.ics');
 
         self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
         $message = $this->Mail->getSentMIMEMessage();
