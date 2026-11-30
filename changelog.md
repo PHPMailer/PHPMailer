@@ -1,7 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
-* **SECURITY** Fixes CVE-2026-xxxx that may permit header injection through DKIM parameters, reported by @farisv.
+* **SECURITY** Fixes CVE-2026-xxxx, [GHSA-69mx-xjj2-3m35](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-69mx-xjj2-3m35) that may permit header injection through DKIM parameters, reported by @farisv.
 * `msgHTML()` now accepts a callable instead of a base directory, to load embedded images from somewhere other than the local filesystem. Based on #1799 by @conrallendale.
 
 ## Version 7.3.0 (November 30th, 2026)
