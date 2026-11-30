@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* Added an example showing how to replace the deprecated `parseAddresses()` with zbateson/mail-mime-parser. See #3359.
 * `DKIM_BodyC()` no longer canonicalizes a body of `"0"` as an empty body, which made the DKIM body hash wrong for such messages.
 
 ## Version 7.4.1 (December 4th, 2026)
