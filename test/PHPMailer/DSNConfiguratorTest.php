@@ -250,4 +250,54 @@ final class DSNConfiguratorTest extends TestCase
         self::assertTrue($this->Mail->AllowEmpty);
         self::assertTrue($this->Mail->do_verp);
     }
+
+    /**
+     * Test that an invalid value for a boolean option is rejected instead of silently becoming false,
+     * also when the PHPMailer instance doesn't throw exceptions itself, like the other DSN errors.
+     *
+     * @dataProvider dataInvalidBooleanOption
+     *
+     * @param bool $exceptions Whether the PHPMailer instance throws exceptions.
+     */
+    public function testInvalidBooleanOptionValue($exceptions)
+    {
+        $configurator = new DSNConfigurator();
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid value for option "SMTPKeepAlive": "ture"');
+
+        $configurator->configure(new PHPMailer($exceptions), 'smtp://localhost?SMTPKeepAlive=ture');
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataInvalidBooleanOption()
+    {
+        return [
+            'With exceptions'    => [true],
+            'Without exceptions' => [false],
+        ];
+    }
+
+    /**
+     * Test that every textual boolean value is accepted, case-insensitively.
+     */
+    public function testBooleanOptionTextualValues()
+    {
+        $configurator = new DSNConfigurator();
+
+        $configurator->configure(
+            $this->Mail,
+            'smtp://localhost?SMTPKeepAlive=Yes&SMTPAutoTLS=OFF&SingleTo=on&AllowEmpty=no&do_verp='
+        );
+
+        self::assertTrue($this->Mail->SMTPKeepAlive);
+        self::assertFalse($this->Mail->SMTPAutoTLS);
+        self::assertTrue($this->Mail->SingleTo);
+        self::assertFalse($this->Mail->AllowEmpty);
+        self::assertFalse($this->Mail->do_verp);
+    }
 }

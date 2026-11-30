@@ -9,7 +9,7 @@
 * OAuth requests that receive a refresh token will only update the stored refresh token if one is present in the response.
 * Further to the deprecation of `parseAddresses()` in 7.2.0, calling `parseSimplerAddresses()` when the IMAP extension is not available will no longer trigger a runtime notice. Plan to stop relying on PHPMailer for this function! See #3359.
 * `DSNConfigurator` now URL-decodes the username and password, so credentials containing characters such as `@`, `:` or `/` work when percent-encoded in the DSN.
-* `DSNConfigurator` boolean options now honour `false`, `off`, `no` and `0` instead of treating any non-empty string as true.
+* `DSNConfigurator` boolean options now honour `false`, `off`, `no` and `0` instead of treating any non-empty string as true, and any other value throws an exception, like an unknown option does.
 * Make use of BadSMTP's message saving to apply DKIM tests to received messages.
 * Added Kazakh language translation, thanks to @rgusseinov.
 * Completed the German, French, Spanish, Italian, Portuguese, Brazilian Portuguese, Swedish and Catalan translations. See #24.
