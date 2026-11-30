@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* New `dsnRet` and `dsnEnvid` properties add the DSN `RET` and `ENVID` parameters (RFC 3461) to the SMTP `MAIL` command, if the server supports DSN. Based on #2157 by @vjardin.
 * `msgHTML()` now accepts a callable instead of a base directory, to load embedded images from somewhere other than the local filesystem. Based on #1799 by @conrallendale.
 
 ## Version 7.3.0 (November 30th, 2026)
