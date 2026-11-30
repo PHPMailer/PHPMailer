@@ -32,3 +32,6 @@ $PHPMAILER_LANG['smtp_connect_failed']  = 'Falha na função SMTP connect().';
 $PHPMAILER_LANG['smtp_detail']          = 'Detalhes: ';
 $PHPMAILER_LANG['smtp_error']           = 'Erro do servidor SMTP: ';
 $PHPMAILER_LANG['variable_set']         = 'Não foi possível definir ou redefinir a variável: ';
+$PHPMAILER_LANG['no_smtputf8']          = 'O servidor não suporta SMTPUTF8, necessário para enviar para endereços Unicode.';
+$PHPMAILER_LANG['imap_recommended']     = 'Não é recomendado utilizar o analisador de endereços simplificado. Instale a extensão IMAP do PHP para uma análise RFC822 completa.';
+$PHPMAILER_LANG['deprecated_argument']  = 'Argumento obsoleto: ';

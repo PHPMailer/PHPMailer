@@ -36,7 +36,7 @@ class SMTP
      * @var string
      * @deprecated This constant will be removed in PHPMailer 8.0. Use `PHPMailer::VERSION` instead.
      */
-    const VERSION = '7.1.1';
+    const VERSION = '7.3.0';
 
     /**
      * SMTP line break constant.
@@ -337,8 +337,9 @@ class SMTP
                     str_replace(
                         "\n",
                         "\n                   \t                  ",
-                        trim($str)
-                    )
+                        trim($str, PHPMailer::TRIM_CHARACTERS)
+                    ),
+                    PHPMailer::TRIM_CHARACTERS
                 ),
                 "\n";
         }
@@ -424,10 +425,14 @@ class SMTP
 
         $errno = 0;
         $errstr = '';
+        //Warnings raised while connecting, e.g. TLS certificate verification failures,
+        //which often explain a failure better than $errstr does
+        $warnings = [];
         if ($streamok) {
             $socket_context = stream_context_create($options);
-            set_error_handler(function () {
-                call_user_func_array([$this, 'errorHandler'], func_get_args());
+            set_error_handler(function ($errno, $errmsg, $errfile = '', $errline = 0) use (&$warnings) {
+                $warnings[] = $errmsg;
+                $this->errorHandler($errno, $errmsg, $errfile, $errline);
             });
             $connection = stream_socket_client(
                 $host . ':' . $port,
@@ -443,8 +448,9 @@ class SMTP
                 'Connection: stream_socket_client not available, falling back to fsockopen',
                 self::DEBUG_CONNECTION
             );
-            set_error_handler(function () {
-                call_user_func_array([$this, 'errorHandler'], func_get_args());
+            set_error_handler(function ($errno, $errmsg, $errfile = '', $errline = 0) use (&$warnings) {
+                $warnings[] = $errmsg;
+                $this->errorHandler($errno, $errmsg, $errfile, $errline);
             });
             $connection = fsockopen(
                 $host,
@@ -458,9 +464,17 @@ class SMTP
 
         //Verify we connected properly
         if (!is_resource($connection)) {
+            $detail = trim(
+                (string) preg_replace(
+                    '/\s+/',
+                    ' ',
+                    implode(' ', array_unique(array_filter(array_merge($warnings, [$errstr]))))
+                ),
+                PHPMailer::TRIM_CHARACTERS
+            );
             $this->setError(
                 'Failed to connect to server',
-                '',
+                $detail,
                 (string) $errno,
                 $errstr
             );
@@ -959,7 +973,7 @@ class SMTP
 
         foreach ($lines as $n => $s) {
             //First 4 chars contain response code followed by - or space
-            $s = trim(substr($s, 4));
+            $s = trim(substr($s, 4), PHPMailer::TRIM_CHARACTERS);
             if (empty($s)) {
                 continue;
             }
@@ -1455,7 +1469,7 @@ class SMTP
 
             //Deliberate noise suppression - errors are handled afterwards
             $str = @fgets($this->smtp_conn, self::MAX_REPLY_LENGTH);
-            $this->edebug('SMTP INBOUND: "' . trim($str) . '"', self::DEBUG_LOWLEVEL);
+            $this->edebug('SMTP INBOUND: "' . trim($str, PHPMailer::TRIM_CHARACTERS) . '"', self::DEBUG_LOWLEVEL);
             $data .= $str;
             //If response is only 3 chars (not valid, but RFC5321 S4.2 says it must be handled),
             //or 4th character is a space or a line break char, we are done reading, break the loop.
@@ -1646,7 +1660,7 @@ class SMTP
             foreach ($this->smtp_transaction_id_patterns as $smtp_transaction_id_pattern) {
                 $matches = [];
                 if (preg_match($smtp_transaction_id_pattern, $reply, $matches)) {
-                    $this->last_smtp_transaction_id = trim($matches[1]);
+                    $this->last_smtp_transaction_id = trim($matches[1], PHPMailer::TRIM_CHARACTERS);
                     break;
                 }
             }

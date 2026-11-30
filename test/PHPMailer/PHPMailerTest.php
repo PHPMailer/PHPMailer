@@ -880,7 +880,6 @@ EOT;
         $mail->addAttachment(__DIR__, 'test.txt');
     }
 
-
     /**
      * Expect exceptions on sending after deleting a previously successfully attached file
      */
@@ -1097,6 +1096,26 @@ EOT;
         $this->Mail->Sender = '';
         self::assertEmpty($this->Mail->Sender);
         $this->Mail->createHeader();
+    }
+
+    public function testSmtpAuthenticationErrorIncludesServerResponse()
+    {
+        $mail = new PHPMailer();
+        $smtp = $this->getMockBuilder(SMTP::class)->getMock();
+        $smtp->method('getError')
+             ->willReturn([
+                 'error' => '535 5.7.139',
+                 'detail' => 'SmtpClientAuthentication is disabled for the Tenant.',
+             ]);
+        $mail->setSMTPInstance($smtp);
+
+        $method = new \ReflectionMethod($mail, 'getSmtpErrorMessage');
+        (\PHP_VERSION_ID < 80100) && $method->setAccessible(true);
+
+        self::assertSame(
+            'SMTP Error: Could not authenticate. 535 5.7.139 SmtpClientAuthentication is disabled for the Tenant.',
+            $method->invoke($mail, 'authenticate')
+        );
     }
 
     public function testBadSMTP()
@@ -1366,8 +1385,8 @@ EOT;
          * Skip if the server's XCLIENT implementation is not spec-conformant:
          * per the Postfix XCLIENT spec the server must respond with 220 and
          * reset to the greeting stage, so a probe must succeed. Some test
-         * servers (e.g. smtp-sink) acknowledge all commands with 250, which
-         * a spec-conformant client must reject.
+         * servers acknowledge all commands with 250, which a
+         * spec-conformant client must reject.
          */
         if (!$this->Mail->getSMTPInstance()->xclient(['ADDR' => '127.0.0.1'])) {
             $this->Mail->smtpClose();
@@ -1380,7 +1399,6 @@ EOT;
         $this->Mail->preSend();
         self::assertTrue($this->Mail->send(), 'send failed');
     }
-
 
     /**
      * Test SMTP host connections.
