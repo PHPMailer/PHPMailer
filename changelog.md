@@ -1,16 +1,21 @@
 # PHPMailer Change Log
 
 ## WIP
+* The Azure OAuth example now uses `ipwsystems/oauth2-entraid-provider` instead of the abandoned `greew/oauth2-azure-provider` package, and also raises the minimum PHP version to 8.2 for that feature.
+* With `SingleTo` enabled, the sendmail and qmail transports no longer re-send to recipients of earlier messages (or duplicate recipients of the same message) when a `PHPMailer` instance is reused or `preSend()` is called more than once.
 * The `Ical` part was silently left out of messages whose HTML body has embedded images; it is now included in every message type with an `AltBody`. New example `calendar_invite.phps` shows how to send an invitation that clients display with RSVP buttons. See #175.
 * When an SMTP connection fails, the error detail now includes the underlying reason, such as a TLS certificate verification failure, instead of only "Failed to connect to server". See #1405.
 * `getToAddresses()`, `getCcAddresses()`, `getBccAddresses()`, `getReplyToAddresses()` and `getAllRecipientAddresses()` now accept an optional `$includeQueued` boolean argument to also return addresses with IDN that are queued until `send()` is called, and are thus otherwise invisible until that happens. See #2565.
 * Ensure that all `trim` calls have a consistent, explicit character list to avoid different behaviour in PHP 8.6.
 * OAuth requests that receive a refresh token will only update the stored refresh token if one is present in the response.
-* Added Kazakh language translation, thanks to @rgusseinov.
-* Make use of BadSMTP's message saving to apply DKIM tests to received messages.
 * Further to the deprecation of `parseAddresses()` in 7.2.0, calling `parseSimplerAddresses()` when the IMAP extension is not available will no longer trigger a runtime notice. Plan to stop relying on PHPMailer for this function! See #3359.
+* `DSNConfigurator` now URL-decodes the username and password, so credentials containing characters such as `@`, `:` or `/` work when percent-encoded in the DSN.
+* `DSNConfigurator` boolean options now honour `false`, `off`, `no` and `0` instead of treating any non-empty string as true, and any other value throws an exception, like an unknown option does.
+* Make use of BadSMTP's message saving to apply DKIM tests to received messages.
+* Added Kazakh language translation, thanks to @rgusseinov.
+* Completed the German, French, Spanish, Italian, Portuguese, Brazilian Portuguese, Swedish and Catalan translations. See #24.
 
-## 7.2.0
+## Version 7.2.0 (November 7th, 2026)
 * XOAUTH authentication with long tokens could report success when it had failed.
 * S/MIME signed messages no longer contain bare LF line breaks.
 * `PHPMailer::parseAddresses()` is deprecated, and will be removed in 8.0; it's too difficult to maintain consistently with the removal of the PHP IMAP extension, and it is the only part of PHPMailer that handles existing messages.
