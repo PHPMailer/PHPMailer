@@ -196,6 +196,36 @@ final class DKIMTest extends SendTestCase
     }
 
     /**
+     * Repeated header fields must be signed from the bottom up.
+     *
+     * @see https://www.rfc-editor.org/rfc/rfc6376#section-5.4.2
+     *
+     * @requires extension openssl
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::DKIM_Add
+     */
+    public function testDKIMRepeatedExtraHeaders()
+    {
+        $pk = $this->makeKey();
+        $this->exportKeyToFile($pk, self::PRIVATE_KEY_FILE);
+        $this->Mail->DKIM_private = self::PRIVATE_KEY_FILE;
+
+        $this->Mail->addCustomHeader('X-Tag', 'first');
+        $this->Mail->addCustomHeader('X-Tag', 'second');
+        $this->Mail->DKIM_extraHeaders = ['X-Tag'];
+
+        $result = $this->Mail->DKIM_Add("From:from@example.com\r\nX-Tag:first\r\nX-Tag:second\r\n", 'example', '');
+
+        self::assertStringContainsString('h=From:X-Tag:X-Tag:Subject', $result);
+        //The copied fields in the z tag are in the order they were signed
+        self::assertLessThan(
+            strpos($result, 'X-Tag:first'),
+            strpos($result, 'X-Tag:second'),
+            'Repeated header fields not signed from the bottom up'
+        );
+    }
+
+    /**
      * DKIM Signing tests.
      *
      * @requires extension openssl

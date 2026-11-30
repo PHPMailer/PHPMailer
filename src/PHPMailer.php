@@ -5501,6 +5501,22 @@ class PHPMailer
                 }
             }
         }
+        //Repeated fields are signed from the bottom up (RFC 6376 section 5.4.2)
+        $positions = [];
+        foreach ($headersToSignKeys as $i => $key) {
+            $positions[strtolower($key)][] = $i;
+        }
+        foreach ($positions as $indexes) {
+            $reversed = array_reverse($indexes);
+            $signed = $headersToSign;
+            $copied = $copiedHeaders;
+            foreach ($indexes as $n => $i) {
+                $headersToSign[$i] = $signed[$reversed[$n]];
+                if (isset($copied[$reversed[$n]])) {
+                    $copiedHeaders[$i] = $copied[$reversed[$n]];
+                }
+            }
+        }
         $copiedHeaderFields = '';
         if ($this->DKIM_copyHeaderFields && count($copiedHeaders) > 0) {
             //Assemble a DKIM 'z' tag
