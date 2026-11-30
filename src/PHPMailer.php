@@ -2900,6 +2900,9 @@ class PHPMailer
         //The To header is created automatically by mail(), so needs to be omitted here
         if ('mail' !== $this->Mailer) {
             if ($this->SingleTo) {
+                //Rebuild the list on every call, otherwise recipients from earlier messages
+                //(or from earlier calls for the same message) would be sent to again
+                $this->SingleToArray = [];
                 foreach ($this->to as $toaddr) {
                     $this->SingleToArray[] = $this->addrFormat($toaddr);
                 }
