@@ -1,7 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
-* **SECURITY**: Fixes CVE-2026- : backslashes in attachment filenames are now escaped in addition to double quotes. Reported by @Humbertosp.
+* **SECURITY**: Fixes CVE-2026-, [GHSA-jqw7-rprw-3x24](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-jqw7-rprw-3x24): backslashes in attachment filenames are now escaped in addition to double quotes (an extension of [CVE-2020-13625](https://github.com/advisories/GHSA-f7hx-fqxw-rvvj)). Reported by @Humbertosp.
 * `msgHTML()` now accepts a callable instead of a base directory, to load embedded images from somewhere other than the local filesystem. Based on #1799 by @conrallendale.
 
 ## Version 7.3.0 (November 30th, 2026)
