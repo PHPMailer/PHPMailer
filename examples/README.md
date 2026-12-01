@@ -62,7 +62,7 @@ A simple example using sendmail. Sendmail is a program (usually found on Linux/B
 
 ## [gmail.phps](gmail.phps)
 
-Submitting email via Google's Gmail service is a popular use of PHPMailer. It's much the same as normal SMTP sending, just with some specific settings, namely using TLS encryption, authentication is enabled, and it connects to the SMTP submission port 587 on the smtp.gmail.com host. This example does all that.
+Submitting email via Google's Gmail service is a popular use of PHPMailer. It's much the same as normal SMTP sending, just with some specific settings, namely using implicit TLS (SMTPS), authentication is enabled, and it connects to port 465 on the smtp.gmail.com host (Gmail also accepts STARTTLS on the submission port 587). This example does all that.
 
 ## [gmail_xoauth.phps](gmail_xoauth.phps)
 
