@@ -1783,7 +1783,7 @@ class PHPMailer
 
             $this->setMessageType();
             //Refuse to send an empty message unless we are specifically allowing it
-            if (!$this->AllowEmpty && '' === (string) $this->Body) {
+            if (!$this->AllowEmpty && empty($this->Body) && '0' !== $this->Body) {
                 throw new Exception(self::lang('empty_message'), self::STOP_CRITICAL);
             }
 

@@ -24,31 +24,79 @@ use PHPMailer\Test\PreSendTestCase;
 final class PreSendEmptyBodyTest extends PreSendTestCase
 {
     /**
-     * A body of "0" is not empty and must be accepted.
+     * Test that a body which is empty is refused, unless AllowEmpty is set.
+     *
+     * @dataProvider dataEmptyBody
+     *
+     * @param mixed $body The value for the Body property.
      */
-    public function testBodyOfZeroIsNotEmpty()
+    public function testEmptyBodyIsRefused($body)
     {
-        $this->Mail->Subject = 'Zero body';
-        $this->Mail->Body = '0';
+        $this->Mail->Subject = 'Empty body';
+        $this->Mail->Body = $body;
 
-        self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
-        self::assertStringEndsWith(
-            PHPMailer::getLE() . '0' . PHPMailer::getLE(),
-            $this->Mail->getSentMIMEMessage()
-        );
+        self::assertFalse($this->Mail->preSend(), 'An empty body was not refused');
+        self::assertSame('Message body empty', $this->Mail->ErrorInfo);
     }
 
     /**
-     * An empty body is still refused unless AllowEmpty is set.
+     * Test that an empty body is accepted when AllowEmpty is set.
      */
-    public function testEmptyBodyIsRefused()
+    public function testEmptyBodyIsAcceptedWithAllowEmpty()
     {
         $this->Mail->Subject = 'Empty body';
         $this->Mail->Body = '';
-
-        self::assertFalse($this->Mail->preSend());
-
         $this->Mail->AllowEmpty = true;
+
         self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
+    }
+
+    /**
+     * Test that a body which is not empty is accepted, including the string "0".
+     *
+     * @dataProvider dataNonEmptyBody
+     *
+     * @param string $body The value for the Body property.
+     */
+    public function testNonEmptyBodyIsAccepted($body)
+    {
+        $this->Mail->Subject = 'Body that is not empty';
+        $this->Mail->Body = $body;
+
+        self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
+        self::assertStringContainsString($body, $this->Mail->getSentMIMEMessage());
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataEmptyBody()
+    {
+        return [
+            'empty string' => [''],
+            'null'         => [null],
+            'false'        => [false],
+            'integer 0'    => [0],
+            'float 0.0'    => [0.0],
+            'empty array'  => [[]],
+        ];
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataNonEmptyBody()
+    {
+        return [
+            'string "0"'    => ['0'],
+            'string "00"'   => ['00'],
+            'string "0.0"'  => ['0.0'],
+            'one character' => ['a'],
+            'text'          => ['Hello World'],
+        ];
     }
 }
