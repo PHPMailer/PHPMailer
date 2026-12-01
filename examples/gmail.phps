@@ -4,7 +4,8 @@
  * This example shows settings to use when sending via Google's Gmail servers.
  * This uses traditional id & password authentication - look at the gmail_xoauth.phps
  * example to see how to use XOAUTH2.
- * The IMAP section shows how to save this message to the 'Sent Mail' folder using IMAP commands.
+ * Gmail saves messages sent through its SMTP server to 'Sent Mail' by itself.
+ * The optional IMAP section shows how to save a copy to another folder using IMAP commands.
  */
 
 //Import PHPMailer classes into the global namespace
@@ -84,7 +85,9 @@ if (!$mail->send()) {
 } else {
     echo 'Message sent!';
     //Section 2: IMAP
-    //Uncomment these to save your message in the 'Sent Mail' folder.
+    //Gmail already saves a copy of every message sent through its SMTP server in 'Sent Mail',
+    //so uncommenting this for Gmail would store a second copy there.
+    //To save a copy to a different IMAP folder, change the folder name in save_mail() and uncomment this.
     #save_mail($mail->getSentMIMEMessage());
 }
 
