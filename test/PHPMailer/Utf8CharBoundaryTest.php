@@ -61,6 +61,11 @@ final class Utf8CharBoundaryTest extends TestCase
                 'maxLength'   => 6,
                 'expected'    => 1,
             ],
+            'Only middle bytes, no character starts within the length' => [
+                'encodedText' => '=80=80=80=80',
+                'maxLength'   => 9,
+                'expected'    => 0,
+            ],
         ];
     }
 }
