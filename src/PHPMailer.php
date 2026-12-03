@@ -5616,7 +5616,7 @@ class PHPMailer
 
     /**
      * If a string contains any "special" characters, double-quote the name,
-     * and escape any double quotes with a backslash.
+     * and escape any double quotes and backslashes with a backslash.
      *
      * @param string $str
      *
@@ -5626,10 +5626,10 @@ class PHPMailer
      */
     public static function quotedString($str)
     {
-        if (preg_match('/[ ()<>@,;:"\/\[\]?=]/', $str)) {
+        if (preg_match('/[ ()<>@,;:"\/\[\]?=\\\\]/', $str)) {
             //If the string contains any of these chars, it must be double-quoted
-            //and any double quotes must be escaped with a backslash
-            return '"' . str_replace('"', '\\"', $str) . '"';
+            //and any double quotes or backslashes must be escaped with a backslash
+            return '"' . addcslashes($str, '\\"') . '"';
         }
 
         //Return the string untouched, it doesn't need quoting
