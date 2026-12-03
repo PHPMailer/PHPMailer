@@ -230,11 +230,11 @@ jobs:
 
       - name: Run tests, no code coverage
         if: ${{ matrix.coverage == false }}
-        run: ./vendor/bin/phpunit --no-coverage ${{ matrix.php != '8.6' && '--exclude-group=smtp-maildir' || '' }}
+        run: ./vendor/bin/phpunit --no-coverage ${{ matrix.php != '8.6' && '--exclude-group=languages,pop3,smtp-maildir' || '' }}
 
       - name: Run tests with code coverage
         if: ${{ matrix.coverage == true }}
-        run: vendor/bin/phpunit ${{ matrix.php != '8.6' && '--exclude-group=smtp-maildir' || '' }}
+        run: vendor/bin/phpunit ${{ matrix.php != '8.6' && '--exclude-group=languages,pop3,smtp-maildir' || '' }}
 
       - name: Send coverage report to Codecov
         if: ${{ success() && matrix.coverage == true && github.event.repository.fork == false }}
