@@ -117,24 +117,24 @@ final class EncodeHeaderTest extends PreSendTestCase
                 'expectedAscii' => '"AliceBob <x@y.test>"',
             ],
             'Unicode name is Q-encoded without SMTPUTF8, raw and quoted with it (RFC 6532)' => [
-                'input'         => "\u{00DC}nal \u{00C7}elik",
+                'input'         => "\xC3\x9Cnal \xC3\x87elik",
                 'expectedAscii' => '=?utf-8?Q?=C3=9Cnal_=C3=87elik?=',
-                'expectedUtf8'  => "\"\u{00DC}nal \u{00C7}elik\"",
+                'expectedUtf8'  => "\"\xC3\x9Cnal \xC3\x87elik\"",
             ],
             'Unicode name with injection payload is quoted with the payload inert' => [
-                'input'         => "\u{00DC}nal <evil@x.test>, \u{00C7}elik",
+                'input'         => "\xC3\x9Cnal <evil@x.test>, \xC3\x87elik",
                 'expectedAscii' => '=?utf-8?Q?=C3=9Cnal_=3Cevil=40x=2Etest=3E=2C_=C3=87elik?=',
-                'expectedUtf8'  => "\"\u{00DC}nal <evil@x.test>, \u{00C7}elik\"",
+                'expectedUtf8'  => "\"\xC3\x9Cnal <evil@x.test>, \xC3\x87elik\"",
             ],
             'Unicode name with double quote is escaped' => [
-                'input'         => "He said \"h\u{00ED}\"",
+                'input'         => "He said \"h\xC3\xAD\"",
                 'expectedAscii' => '=?utf-8?Q?He_said_=22h=C3=AD=22?=',
-                'expectedUtf8'  => "\"He said \\\"h\u{00ED}\\\"\"",
+                'expectedUtf8'  => "\"He said \\\"h\xC3\xAD\\\"\"",
             ],
             'Unicode name with backslash is escaped' => [
-                'input'         => "Bob\\ \u{00DC}nal",
+                'input'         => "Bob\\ \xC3\x9Cnal",
                 'expectedAscii' => '=?utf-8?Q?Bob=5C_=C3=9Cnal?=',
-                'expectedUtf8'  => "\"Bob\\\\ \u{00DC}nal\"",
+                'expectedUtf8'  => "\"Bob\\\\ \xC3\x9Cnal\"",
             ],
         ];
     }
@@ -202,14 +202,14 @@ final class EncodeHeaderTest extends PreSendTestCase
 
         $this->Mail->UseSMTPUTF8 = true;
         self::assertSame(
-            "\u{00DC}nal \u{00C7}elik",
-            $this->Mail->encodeHeader("\u{00DC}nal \u{00C7}elik")
+            "\xC3\x9Cnal \xC3\x87elik",
+            $this->Mail->encodeHeader("\xC3\x9Cnal \xC3\x87elik")
         );
 
         $this->Mail->UseSMTPUTF8 = false;
         self::assertSame(
             '=?utf-8?Q?=C3=9Cnal_=C3=87elik?=',
-            $this->Mail->encodeHeader("\u{00DC}nal \u{00C7}elik")
+            $this->Mail->encodeHeader("\xC3\x9Cnal \xC3\x87elik")
         );
     }
 
@@ -235,7 +235,7 @@ final class EncodeHeaderTest extends PreSendTestCase
         $this->Mail->setFrom('noreply@example.com', 'Site');
         //Both the address and the name are attacker-controlled via a signup/contact form.
         self::assertTrue(
-            $this->Mail->addAddress("\u{00FC}ser@attacker.test", 'Alice <evil@attacker.test>, Bob')
+            $this->Mail->addAddress("\xC3\xBCser@attacker.test", 'Alice <evil@attacker.test>, Bob')
         );
 
         $this->buildBody();
@@ -245,7 +245,7 @@ final class EncodeHeaderTest extends PreSendTestCase
 
         $message = $this->Mail->getSentMIMEMessage();
         self::assertStringContainsString(
-            "To: \"Alice <evil@attacker.test>, Bob\" <\u{00FC}ser@attacker.test>",
+            "To: \"Alice <evil@attacker.test>, Bob\" <\xC3\xBCser@attacker.test>",
             $message,
             'The display name was not neutralised, allowing address-list injection'
         );
