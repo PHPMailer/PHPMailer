@@ -3643,14 +3643,14 @@ class PHPMailer
                 if (!empty($name)) {
                     $mime[] = sprintf(
                         'Content-Type: %s; name=%s%s',
-                        $type,
+                        static::secureHeader($type),
                         static::quotedString($this->encodeHeader($this->secureHeader($name))),
                         static::$LE
                     );
                 } else {
                     $mime[] = sprintf(
                         'Content-Type: %s%s',
-                        $type,
+                        static::secureHeader($type),
                         static::$LE
                     );
                 }
