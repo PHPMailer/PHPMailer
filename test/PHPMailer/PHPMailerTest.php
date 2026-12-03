@@ -1234,6 +1234,40 @@ EOT;
         self::assertEmpty($this->Mail->getBccAddresses(), 'Bad "bcc" recipients');
     }
 
+    public function testConvertEncodingUtf8WithDefaultCharSet()
+    {
+        if (!PHPMailer::idnSupported()) {
+            self::markTestSkipped('Both intl and mbstring extensions are required.');
+        }
+
+        $this->Mail->clearAllRecipients();
+        $this->Mail->clearReplyTos();
+
+        self::assertSame(PHPMailer::CHARSET_ISO88591, $this->Mail->CharSet);
+        $this->Mail->addAddress('test@marquí.example');
+        $this->Mail->addCC('test+cc@corp' . chr(0xC2) . chr(0xAD) . '.example');
+        $this->Mail->addReplyTo('test+replyto@françois.ch');
+
+        $this->buildBody();
+        self::assertTrue($this->Mail->send(), $this->Mail->ErrorInfo);
+
+        self::assertSame(
+            [['test@xn--marqu-3sa.example', '']],
+            $this->Mail->getToAddresses(),
+            'Bad "to" recipients'
+        );
+        self::assertSame(
+            [['test+cc@corp.example', '']],
+            $this->Mail->getCcAddresses(),
+            'Bad "cc" recipients'
+        );
+        self::assertSame(
+            [['test+replyto@xn--franois-xxa.ch', '']],
+            $this->Mail->getReplyToAddresses(),
+            'Bad "reply-to" addresses'
+        );
+    }
+
     /**
      * Tests removal of duplicate recipients and reply-tos.
      */
