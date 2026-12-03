@@ -12,6 +12,9 @@
 #                   is downloaded from the BadSMTP GitHub releases into
 #                   .badsmtp/ if one is not already present.
 #   BADSMTP_VERSION Version to download. Defaults to the latest release.
+#   BADSMTP_MAILBOX_DIR Maildir for received messages. Defaults to
+#                   build/badsmtp-mailbox; set to an empty string to discard messages.
+#                   Update mail_mailbox_dir in testbootstrap.php if this changes.
 
 set -euo pipefail
 
@@ -20,9 +23,8 @@ HOST="127.0.0.1"
 BIN_DIR=".badsmtp"
 PID_FILE="build/badsmtp.pid"
 LOG_FILE="build/badsmtp.log"
-# badsmtp discards messages by default; set BADSMTP_MAILBOX_DIR to retain
-# them in Maildir format under that directory.
-MAILBOX_DIR="${BADSMTP_MAILBOX_DIR:-}"
+# Retain messages for tests that verify the received message.
+MAILBOX_DIR="${BADSMTP_MAILBOX_DIR-build/badsmtp-mailbox}"
 
 # Work from the project root, no matter where the script is called from.
 cd "$(dirname "$0")/.."

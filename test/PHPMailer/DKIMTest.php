@@ -249,6 +249,7 @@ final class DKIMTest extends SendTestCase
      * the public half of the key instead of looking it up in DNS.
      *
      * @dataProvider dataDKIMSignatureSurvivesSMTP
+     * @group smtp-maildir
      *
      * @requires extension openssl
      *

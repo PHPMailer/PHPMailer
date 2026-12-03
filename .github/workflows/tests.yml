@@ -204,15 +204,12 @@ jobs:
 
       # Set up badsmtp, the fake SMTP server used by the test suite.
       # @link https://badsmtp.com
-      # badsmtp discards messages by default; on PHP 8.5 they are retained
-      # in Maildir format under build/badsmtp-mailbox and uploaded as an
-      # artefact for inspection.
+      # On PHP 8.6, retain messages for DKIM verification and upload them
+      # as an artefact for inspection.
       - name: Set up badsmtp
-        run: |
-          if [ "${{ matrix.php }}" = "8.5" ]; then
-            export BADSMTP_MAILBOX_DIR=build/badsmtp-mailbox
-          fi
-          test/badsmtp.sh start
+        run: test/badsmtp.sh start
+        env:
+          BADSMTP_MAILBOX_DIR: ${{ matrix.php == '8.6' && 'build/badsmtp-mailbox' || '' }}
 
       - name: Set up sendmail
         run: |
@@ -233,11 +230,11 @@ jobs:
 
       - name: Run tests, no code coverage
         if: ${{ matrix.coverage == false }}
-        run: ./vendor/bin/phpunit --no-coverage
+        run: ./vendor/bin/phpunit --no-coverage ${{ matrix.php != '8.6' && '--exclude-group=smtp-maildir' || '' }}
 
       - name: Run tests with code coverage
         if: ${{ matrix.coverage == true }}
-        run: vendor/bin/phpunit
+        run: vendor/bin/phpunit ${{ matrix.php != '8.6' && '--exclude-group=smtp-maildir' || '' }}
 
       - name: Send coverage report to Codecov
         if: ${{ success() && matrix.coverage == true && github.event.repository.fork == false }}
@@ -253,7 +250,7 @@ jobs:
       # for later inspection. badsmtp stores messages in Maildir format
       # (new/, cur/, tmp/) under the mailbox directory set at startup.
       - name: Upload sent messages as artefacts
-        if: ${{ always() && matrix.php == '8.5' }}
+        if: ${{ always() && matrix.php == '8.6' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sent-messages-${{ matrix.extensions }}
