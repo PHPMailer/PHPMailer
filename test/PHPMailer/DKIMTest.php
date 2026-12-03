@@ -70,6 +70,13 @@ final class DKIMTest extends SendTestCase
         );
         self::assertSame($postbody, $this->Mail->DKIM_BodyC($prebody), 'DKIM body canonicalization incorrect');
 
+        //A body of "0" is not an empty body, even though PHP's empty() says it is
+        self::assertSame(
+            "0\r\n",
+            $this->Mail->DKIM_BodyC('0'),
+            'DKIM body canonicalization incorrect (body "0")'
+        );
+
         //Ensure that non-break trailing whitespace in the body is preserved
         $prebody = " C \r\nD \t E \r\n\r\n\r\n";
         $postbody = " C \r\nD \t E \r\n";
