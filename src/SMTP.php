@@ -512,6 +512,17 @@ class SMTP
             return false;
         }
 
+        //Anything that followed the reply to STARTTLS was sent before encryption started,
+        //so it must not be read later as if it came from the encrypted session
+        $info = stream_get_meta_data($this->smtp_conn);
+        if ($info['unread_bytes'] > 0) {
+            $this->setError('STARTTLS command failed', 'Unexpected data received before TLS negotiation');
+            $this->edebug('SMTP ERROR: ' . $this->error['error'] . ': ' . $this->error['detail'], self::DEBUG_CLIENT);
+            $this->close();
+
+            return false;
+        }
+
         //Allow the best TLS version(s) we can
         $crypto_method = STREAM_CRYPTO_METHOD_TLS_CLIENT;
 
