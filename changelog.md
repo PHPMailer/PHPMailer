@@ -1,17 +1,20 @@
 # PHPMailer Change Log
 
-## WIP
-* **SECURITY**: Fixes CVE-2026-, [GHSA-jqw7-rprw-3x24](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-jqw7-rprw-3x24): backslashes in attachment filenames are now escaped in addition to double quotes (an extension of [CVE-2020-13625](https://github.com/advisories/GHSA-f7hx-fqxw-rvvj)). Reported by @Humbertosp.
-* **SECURITY**: Fixes CVE-2026- [GHSA-wpxm-6j67-ccr4](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-wpxm-6j67-ccr4): quoting of address names is now applied consistently to prevent address injection when in SMTPUTF8 mode with non-SMTP mailers, reported by @priyankn.
-* **SECURITY** Fixes CVE-2026-xxxx, [GHSA-m63c-qqvj-57cp](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-m63c-qqvj-57cp) that may permit header injection through the `Priority` property, reported by @farisv.
-* **SECURITY** Fixes CVE-2026-xxxx, [GHSA-6p6c-7gc2-3mpg](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-6p6c-7gc2-3mpg) that may permit MIME sub-part header injection through attachment MIME-type values, reported by @saiharsha0546-dot.
-* **SECURITY** Fixes CVE-2026-xxxx, [GHSA-69mx-xjj2-3m35](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-69mx-xjj2-3m35) that may permit header injection through DKIM parameters, reported by @farisv.
+## Version 7.4.0 (December , 2026)
+* **SECURITY**: Fixes [GHSA-jqw7-rprw-3x24](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-jqw7-rprw-3x24): backslashes in attachment filenames are now escaped in addition to double quotes (an extension of [CVE-2020-13625](https://github.com/advisories/GHSA-f7hx-fqxw-rvvj)). Reported by @Humbertosp.
+* **SECURITY**: Fixes [GHSA-wpxm-6j67-ccr4](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-wpxm-6j67-ccr4): quoting of address names is now applied consistently to prevent address injection when in SMTPUTF8 mode with non-SMTP mailers, reported by @priyankn.
+* **SECURITY**: Fixes [GHSA-m63c-qqvj-57cp](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-m63c-qqvj-57cp) that may permit header injection through the `Priority` property, reported by @farisv.
+* **SECURITY**: Fixes [GHSA-6p6c-7gc2-3mpg](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-6p6c-7gc2-3mpg) that may permit MIME sub-part header injection through attachment MIME-type values, reported by @saiharsha0546-dot.
+* **SECURITY**: Fixes [GHSA-8pm4-gwh7-hq8h](https://github.com/PHPMailer/PHPMailer/security-advisories/GHSA-8pm4-gwh7-hq8h): `html2text()` no longer uses a regex vulnerable to quadratic-time regular expression backtracking; instead, the entire `head` section of an HTML document is now dropped, along with anything after a `</body>` tag.
+  * This also fixes `html2text()` silently returning an empty string for large inputs containing an unclosed `head`, `title`, `style`, or `script` tag. Note: content within invalid `script` and `style` tags inside the `body` is now retained rather than stripped. Use the `$advanced` option if you want more control.
+* **SECURITY**: Fixes [GHSA-69mx-xjj2-3m35](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-69mx-xjj2-3m35) that may permit header injection through DKIM parameters, reported by @farisv.
+* **SECURITY**: Fixes [GHSA-48ww-9fvv-776g](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-48ww-9fvv-776g): If any data remains in the input buffer after STARTTLS, it would have been read as if it had been inside the TLS tunnel. If any data is present at this point, the connection is now aborted. Reported by @markhutsefluts.
+* **SECURITY**: Fixes [GHSA-jr68-w5cp-4rp7](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-jr68-w5cp-4rp7): Punycoded addresses malformed due to using a mismatched `CharSet` could allow attacker-provided addresses to be used for sending. Reported by Dickson Wu (SEAL & CertiK).
+* Note: The `DSNConfigurator` URL-based configuration mechanism is potentially dangerous because *all* PHPMailer properties can be set through it. This is by design, so **do not expose it to untrusted input**.
 * `msgHTML()` now accepts a callable instead of a base directory, to load embedded images from somewhere other than the local filesystem. Based on #1799 by @conrallendale.
 * A message whose body is the string `"0"` is no longer refused as empty by `send()` and `preSend()`.
-
-## WIP
-* **Security**: Fixes CVE-2026- ([GHSA-8pm4-gwh7-hq8h](https://github.com/PHPMailer/PHPMailer/security-advisories/GHSA-8pm4-gwh7-hq8h)): `html2text()` no longer uses a regex vulnerable to quadratic-time regular expression backtracking; instead, the entire `head` section of an HTML document is now dropped, along with anything after a `</body>` tag.
-* This also fixes `html2text()` silently returning an empty string for large inputs containing an unclosed `head`, `title`, `style`, or `script` tag. Note: content within invalid `script` and `style` tags inside the `body` is now retained rather than stripped. Use the `$advanced` option if you want more control.
+* XOAUTH2 tokens are redacted from debug output except for in the lowest debug level, just as passwords are.
+* Fixed `wrapText()` looping forever on a line without a character boundary.
 
 ## Version 7.3.0 (November 30th, 2026)
 * The Azure OAuth example now uses `ipwsystems/oauth2-entraid-provider` instead of the abandoned `greew/oauth2-azure-provider` package, and also raises the minimum PHP version to 8.2 for that feature.

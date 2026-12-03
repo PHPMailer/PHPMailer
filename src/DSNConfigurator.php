@@ -54,6 +54,9 @@ class DSNConfigurator
 
     /**
      * Configure PHPMailer instance with DSN string.
+     * Warning: *all* PHPMailer properties can be set through this mechanism,
+     * including those that have security consequences, so do not use
+     * user-provided DSN strings without strict validation of all parameters.
      *
      * @param PHPMailer $mailer PHPMailer instance
      * @param string    $dsn    DSN
