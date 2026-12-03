@@ -5041,11 +5041,22 @@ class PHPMailer
             return call_user_func($advanced, $html);
         }
 
+        //Drop the entire head section before stripping tags; its content is not useful in plain text.
+        //An earlier implementation also removed in-body script and style tags,
+        //but they are not valid, so not our problem; use the `$advanced` option if you want more control.
+        $headEnd = stripos($html, '</head>');
+        if (false !== $headEnd) {
+            $html = substr($html, $headEnd + strlen('</head>'));
+        }
+        //Likewise, drop anything after the end of the body section, which is
+        //where trailing script tags may lurk.
+        $bodyEnd = stripos($html, '</body>');
+        if (false !== $bodyEnd) {
+            $html = substr($html, 0, $bodyEnd);
+        }
+
         return html_entity_decode(
-            trim(
-                strip_tags(preg_replace('/<(head|title|style|script)[^>]*>.*?<\/\\1>/si', '', $html)),
-                self::TRIM_CHARACTERS
-            ),
+            trim(strip_tags($html), self::TRIM_CHARACTERS),
             ENT_QUOTES,
             $this->CharSet
         );

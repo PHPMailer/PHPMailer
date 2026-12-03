@@ -9,6 +9,10 @@
 * `msgHTML()` now accepts a callable instead of a base directory, to load embedded images from somewhere other than the local filesystem. Based on #1799 by @conrallendale.
 * A message whose body is the string `"0"` is no longer refused as empty by `send()` and `preSend()`.
 
+## WIP
+* **Security**: Fixes CVE-2026- ([GHSA-8pm4-gwh7-hq8h](https://github.com/PHPMailer/PHPMailer/security-advisories/GHSA-8pm4-gwh7-hq8h)): `html2text()` no longer uses a regex vulnerable to quadratic-time regular expression backtracking; instead, the entire `head` section of an HTML document is now dropped, along with anything after a `</body>` tag.
+* This also fixes `html2text()` silently returning an empty string for large inputs containing an unclosed `head`, `title`, `style`, or `script` tag. Note: content within invalid `script` and `style` tags inside the `body` is now retained rather than stripped. Use the `$advanced` option if you want more control.
+
 ## Version 7.3.0 (November 30th, 2026)
 * The Azure OAuth example now uses `ipwsystems/oauth2-entraid-provider` instead of the abandoned `greew/oauth2-azure-provider` package, and also raises the minimum PHP version to 8.2 for that feature.
 * With `SingleTo` enabled, the sendmail and qmail transports no longer re-send to recipients of earlier messages (or duplicate recipients of the same message) when a `PHPMailer` instance is reused or `preSend()` is called more than once.
