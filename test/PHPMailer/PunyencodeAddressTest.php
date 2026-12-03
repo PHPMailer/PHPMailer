@@ -76,6 +76,21 @@ final class PunyencodeAddressTest extends TestCase
                 'charset'  => PHPMailer::CHARSET_UTF8,
                 'expected' => 'test@xn--fuball-cta.test',
             ],
+            'UTF8 input, ISO88591 charset' => [
+                'input'    => 'test@françois.ch',
+                'charset'  => PHPMailer::CHARSET_ISO88591,
+                'expected' => 'test@xn--franois-xxa.ch',
+            ],
+            'UTF8 input, ISO88591 charset, letters only' => [
+                'input'    => 'test@marquí.example',
+                'charset'  => PHPMailer::CHARSET_ISO88591,
+                'expected' => 'test@xn--marqu-3sa.example',
+            ],
+            'UTF8 soft hyphen, ISO88591 charset' => [
+                'input'    => 'test@corp' . chr(0xC2) . chr(0xAD) . '.example',
+                'charset'  => PHPMailer::CHARSET_ISO88591,
+                'expected' => 'test@corp.example',
+            ],
         ];
     }
 
