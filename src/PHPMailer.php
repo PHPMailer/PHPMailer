@@ -2782,6 +2782,11 @@ class PHPMailer
                         } elseif ('=' === substr($word, $len - 2, 1)) {
                             $len -= 2;
                         }
+                        if ($len < 1) {
+                            //A run of continuation bytes as long as the line has no character boundary to
+                            //break at; break at the full length, otherwise this loop never ends
+                            $len = $length;
+                        }
                         $part = substr($word, 0, $len);
                         $word = (string) substr($word, $len);
 
@@ -2849,6 +2854,10 @@ class PHPMailer
                 } elseif ($dec < 192) {
                     //Middle byte of a multi byte character, look further back
                     $lookBack += 3;
+                    if ($lookBack > $maxLength) {
+                        //No character starts within the line, so there is no boundary to split at
+                        return 0;
+                    }
                 }
             } else {
                 //No encoded character found
