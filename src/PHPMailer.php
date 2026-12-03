@@ -1822,7 +1822,13 @@ class PHPMailer
                 );
             }
 
-            //Sign with DKIM if enabled
+            //Sign with DKIM if enabled and params are valid
+            if (!static::isValidHost($this->DKIM_domain)) {
+                $this->DKIM_domain = '';
+            }
+            if (!$this->validateDKIMSelector($this->DKIM_selector)) {
+                $this->DKIM_selector = '';
+            }
             if (
                 !empty($this->DKIM_domain)
                 && !empty($this->DKIM_selector)
@@ -4698,6 +4704,34 @@ class PHPMailer
     }
 
     /**
+     * Validate a DKIM selector.
+     * RFC 6376 defers to RFC5321's `Domain` ABNF syntax for the selector,
+     * which is a series of one or more dot-separated `sub-domain`s.
+     * Underscores are allowed as `atext` characters, as selectors are
+     * commonly served from the `_domainkey` sub-domain.
+     * @see https://www.rfc-editor.org/info/rfc6376/#section-3.1
+     * @see https://www.rfc-editor.org/info/rfc5321/#section-4.1.2
+     * UTF-8 is supported indirectly through punyencode
+     *
+     * @param string $selector
+     *
+     * @return bool
+     */
+    protected function validateDKIMSelector($selector)
+    {
+        if (is_string($selector) && $this->has8bitChars($selector)) {
+            $selector = $this->punyencodeAddress($selector);
+        }
+
+        return is_string($selector)
+            && $selector !== ''
+            && preg_match(
+                '/^[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?(?:\.[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?)*$/',
+                $selector
+            );
+    }
+
+    /**
      * Check whether the supplied address uses Unicode in the local part.
      *
      * @return bool
@@ -5591,7 +5625,18 @@ class PHPMailer
         //Base64 of packed binary SHA-256 hash of body
         $DKIMb64 = base64_encode(pack('H*', hash('sha256', $body)));
         $ident = '';
-        if ('' !== $this->DKIM_identity) {
+        if (
+            '' !== $this->DKIM_identity &&
+            (
+                //Identity can be an email address
+                self::validateAddress($this->DKIM_identity) ||
+                (
+                    //Or it can be a domain name, prefixed with @
+                    '@' === $this->DKIM_identity[0] &&
+                    self::isValidHost(substr($this->DKIM_identity, 1))
+                )
+            )
+        ) {
             $ident = ' i=' . $this->DKIM_identity . ';' . static::$LE;
         }
         //The DKIM-Signature header is included in the signature *except for* the value of the `b` tag
