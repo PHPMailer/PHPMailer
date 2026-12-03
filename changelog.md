@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* **SECURITY**: Fixes CVE-2026- [GHSA-wpxm-6j67-ccr4](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-wpxm-6j67-ccr4): quoting of address names is now applied consistently to prevent address injection when in SMTPUTF8 mode with non-SMTP mailers, reported by @priyankn.
 * `msgHTML()` now accepts a callable instead of a base directory, to load embedded images from somewhere other than the local filesystem. Based on #1799 by @conrallendale.
 * A message whose body is the string `"0"` is no longer refused as empty by `send()` and `preSend()`.
 

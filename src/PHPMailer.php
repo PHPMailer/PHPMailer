@@ -62,6 +62,13 @@ class PHPMailer
     const RFC822_DATE_FORMAT = 'D, j M Y H:i:s O';
 
     /**
+     * RFC 5322 atext characters, plus space and quoting characters.
+     *
+     * @var string
+     */
+    const PHRASE_ATOM_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&\'*+/=?^_`{|}~ -';
+
+    /**
      * Email priority.
      * Options: null (default), 1 = High, 3 = Normal, 5 = low.
      * When null, the header is not set at all.
@@ -3773,6 +3780,26 @@ class PHPMailer
     }
 
     /**
+     * Quote and escape a string for use as an RFC 5322 phrase (for example,
+     * an address display name), without encoding it.
+     *
+     * @param string $str The string to quote
+     *
+     * @return string
+     */
+    private static function quotePhrase($str)
+    {
+        //Escape just the characters that need it in a quoted-string: backslash and double quote;
+        //control characters have already been stripped by the caller
+        $encoded = addcslashes($str, "\\\"");
+        if (($str === $encoded) && strlen($str) === strspn($str, self::PHRASE_ATOM_CHARS)) {
+            return $encoded;
+        }
+
+        return "\"$encoded\"";
+    }
+
+    /**
      * Encode a header value (not including its label) optimally.
      * Picks shortest of Q, B, or none. Result includes folding if needed.
      * See RFC822 definitions for phrase, comment and text positions,
@@ -3797,21 +3824,25 @@ class PHPMailer
             );
         }
         if ($this->UseSMTPUTF8 && !("comment" === $position)) {
+            //Sending unencoded UTF-8 is legal when SMTPUTF8 is used.
+            //The phrase position has already been sanitised above, so the raw
+            //text can be returned for all positions except comment.
+            if ('phrase' === $position) {
+                //Under SMTPUTF8, RFC 6532 permits raw UTF-8 in a quoted string,
+                //so quote rather than Q/B-encode; the phrase must still be
+                //quoted and escaped to prevent address-list injection.
+                return self::quotePhrase($str);
+            }
+
             return trim(static::normalizeBreaks($str), self::TRIM_CHARACTERS);
         }
 
         $matchcount = 0;
-        switch (strtolower($position)) {
+        switch ($position) {
             case 'phrase':
                 //A tab can stay in a quoted-string; ESC is only left for 7-bit stateful charsets, which need encoding
                 if (!preg_match('/[\033\200-\377]/', $str)) {
-                    //Can't use addslashes as we don't know the value of magic_quotes_sybase
-                    $encoded = addcslashes($str, "\\\"");
-                    if (($str === $encoded) && !preg_match('/[^A-Za-z0-9!#$%&\'*+\/=?^_`{|}~ -]/', $str)) {
-                        return $encoded;
-                    }
-
-                    return "\"$encoded\"";
+                    return self::quotePhrase($str);
                 }
                 $matchcount = preg_match_all('/[^\040\041\043-\133\135-\176]/', $str, $matches);
                 break;
