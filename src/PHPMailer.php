@@ -5518,7 +5518,8 @@ class PHPMailer
      */
     public function DKIM_BodyC($body)
     {
-        if (empty($body)) {
+        //A body of "0" is not empty, though PHP's empty() says it is
+        if (empty($body) && '0' !== $body) {
             return self::CRLF;
         }
         //Normalize line endings to CRLF

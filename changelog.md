@@ -1,5 +1,8 @@
 # PHPMailer Change Log
 
+## WIP
+* `DKIM_BodyC()` no longer canonicalizes a body of `"0"` as an empty body, which made the DKIM body hash wrong for such messages.
+
 ## Version 7.4.1 (December 4th, 2026)
 Retagging for missed version constants and tag republishing.
 
