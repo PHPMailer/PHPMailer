@@ -4706,6 +4706,10 @@ class PHPMailer
             //Is it a valid IPv4 address?
             return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false;
         }
+        //Empty labels are invalid, but some PHP versions' URL validation accepts them
+        if (strpos($host, '..') !== false || $host[0] === '.') {
+            return false;
+        }
         //Is it a syntactically valid hostname (when embedded in a URL)?
         return filter_var('https://' . $host, FILTER_VALIDATE_URL) !== false;
     }

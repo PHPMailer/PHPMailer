@@ -86,6 +86,7 @@ final class IsValidHostTest extends TestCase
             'Invalid type: array'                       => [[]],
             'Invalid input: empty string'               => [''],
             'Invalid input: domain - empty subdomain'   => ['.example.com'],
+            'Invalid input: domain - empty label'       => ['example..com'],
             'Invalid input: domain - with underscore'   => ['my_example.com'],
             'Invalid input: IPv4, no dots'              => ['127001'],
             'Invalid input: IPv4, too few groups'       => ['168.0.001'],
