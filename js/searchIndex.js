@@ -446,6 +446,11 @@ Search.appendIndex(
             "summary": "Encode\u0020a\u0020string\u0020in\u0020requested\u0020format.",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_encodeString"
         },                {
+            "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AquotePhrase\u0028\u0029",
+            "name": "quotePhrase",
+            "summary": "Quote\u0020and\u0020escape\u0020a\u0020string\u0020for\u0020use\u0020as\u0020an\u0020RFC\u00205322\u0020phrase\u0020\u0028for\u0020example,\nan\u0020address\u0020display\u0020name\u0029,\u0020without\u0020encoding\u0020it.",
+            "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_quotePhrase"
+        },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AencodeHeader\u0028\u0029",
             "name": "encodeHeader",
             "summary": "Encode\u0020a\u0020header\u0020value\u0020\u0028not\u0020including\u0020its\u0020label\u0029\u0020optimally.",
@@ -591,6 +596,11 @@ Search.appendIndex(
             "summary": "Normalise\u0020a\u0020user\u002Dsupplied\u0020date\u0020into\u0020a\u0020correctly\u002Dformatted\u0020RFC\u00205322\u0020date\u0020value\nstring\u0020suitable\u0020for\u0020use\u0020in\u0020the\u0020Date\u0020header.",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_sanitiseDate"
         },                {
+            "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AsanitisePriority\u0028\u0029",
+            "name": "sanitisePriority",
+            "summary": "Sanitise\u0020and\u0020validate\u0020an\u0020X\u002DPriority\u0020header\u0020value.",
+            "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_sanitisePriority"
+        },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AserverHostname\u0028\u0029",
             "name": "serverHostname",
             "summary": "Get\u0020the\u0020server\u0020hostname.",
@@ -600,6 +610,11 @@ Search.appendIndex(
             "name": "isValidHost",
             "summary": "Validate\u0020whether\u0020a\u0020string\u0020contains\u0020a\u0020valid\u0020value\u0020to\u0020use\u0020as\u0020a\u0020hostname\u0020or\u0020IP\u0020address.",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_isValidHost"
+        },                {
+            "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AvalidateDKIMSelector\u0028\u0029",
+            "name": "validateDKIMSelector",
+            "summary": "Validate\u0020a\u0020DKIM\u0020selector.",
+            "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_validateDKIMSelector"
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AaddressHasUnicodeLocalPart\u0028\u0029",
             "name": "addressHasUnicodeLocalPart",
@@ -738,7 +753,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AquotedString\u0028\u0029",
             "name": "quotedString",
-            "summary": "If\u0020a\u0020string\u0020contains\u0020any\u0020\u0022special\u0022\u0020characters,\u0020double\u002Dquote\u0020the\u0020name,\nand\u0020escape\u0020any\u0020double\u0020quotes\u0020with\u0020a\u0020backslash.",
+            "summary": "If\u0020a\u0020string\u0020contains\u0020any\u0020\u0022special\u0022\u0020characters,\u0020double\u002Dquote\u0020the\u0020name,\nand\u0020escape\u0020any\u0020double\u0020quotes\u0020and\u0020backslashes\u0020with\u0020a\u0020backslash.",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_quotedString"
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AgetToAddresses\u0028\u0029",
@@ -911,6 +926,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#constant_RFC822_DATE_FORMAT"
         },                {
+            "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003APHRASE_ATOM_CHARS",
+            "name": "PHRASE_ATOM_CHARS",
+            "summary": "RFC\u00205322\u0020atext\u0020characters,\u0020plus\u0020space\u0020and\u0020quoting\u0020characters.",
+            "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#constant_PHRASE_ATOM_CHARS"
+        },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AVERSION",
             "name": "VERSION",
             "summary": "The\u0020PHPMailer\u0020Version\u0020number.",
@@ -963,7 +983,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003A\u0024Priority",
             "name": "Priority",
-            "summary": "Email\u0020priority.",
+            "summary": "Message\u0020priority.",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#property_Priority"
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003A\u0024CharSet",
