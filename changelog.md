@@ -1,5 +1,8 @@
 # PHPMailer Change Log
 
+## Version 7.4.1 (December 4th, 2026)
+Retagging for missed version constants and tag republishing.
+
 ## Version 7.4.0 (December 4th, 2026)
 * **SECURITY**: Fixes [GHSA-jqw7-rprw-3x24](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-jqw7-rprw-3x24): backslashes in attachment filenames are now escaped in addition to double quotes (an extension of [CVE-2020-13625](https://github.com/advisories/GHSA-f7hx-fqxw-rvvj)). Reported by @Humbertosp.
 * **SECURITY**: Fixes [GHSA-wpxm-6j67-ccr4](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-wpxm-6j67-ccr4): quoting of address names is now applied consistently to prevent address injection when in SMTPUTF8 mode with non-SMTP mailers, reported by @priyankn.
