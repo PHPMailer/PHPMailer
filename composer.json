@@ -78,7 +78,7 @@
         "test": "./vendor/bin/phpunit --no-coverage",
         "coverage": "./vendor/bin/phpunit",
         "lint": [
-            "@php -r \"passthru(escapeshellarg(PHP_BINARY) . ' ./vendor/php-parallel-lint/php-parallel-lint/parallel-lint -p ' . escapeshellarg(escapeshellarg(PHP_BINARY)) . ' . --show-deprecated -e php,phps --exclude vendor --exclude .git --exclude build', \\$code); exit(\\$code);\""
+            "@php -r \"passthru(escapeshellarg(PHP_BINARY) . ' ./vendor/php-parallel-lint/php-parallel-lint/parallel-lint -p ' . escapeshellarg(escapeshellarg(PHP_BINARY)) . ' . --show-deprecated -e php,phps --exclude vendor --exclude .git --exclude build ' . implode(' ', array_map('escapeshellarg', array_slice(\\$argv, 1))), \\$code); exit(\\$code);\" --"
         ]
     }
 }
