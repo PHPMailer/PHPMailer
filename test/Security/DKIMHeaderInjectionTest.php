@@ -54,8 +54,9 @@ final class DKIMHeaderInjectionTest extends PreSendTestCase
     private function getPrivateKey()
     {
         if (self::$keyText === null) {
-            $pk = openssl_pkey_new(['private_key_bits' => 1024]);
-            openssl_pkey_export($pk, $keyText);
+            $config = $this->getKeyConfig();
+            $pk = $this->makeKey();
+            openssl_pkey_export($pk, $keyText, null, ['config' => $config['config']]);
             self::$keyText = $keyText;
         }
 
