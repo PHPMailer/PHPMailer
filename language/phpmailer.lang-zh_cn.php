@@ -34,3 +34,6 @@ $PHPMAILER_LANG['signing']              = '签名错误：';
 $PHPMAILER_LANG['smtp_code']            = 'SMTP代码： ';
 $PHPMAILER_LANG['smtp_code_ex']         = '附加SMTP信息： ';
 $PHPMAILER_LANG['smtp_detail']          = '详情:';
+$PHPMAILER_LANG['no_smtputf8']          = '服务器不支持发送 Unicode 地址所需的 SMTPUTF8。';
+$PHPMAILER_LANG['imap_recommended']     = '不建议使用简化的地址解析器。请安装 PHP IMAP 扩展以获得完整的 RFC822 解析支持。';
+$PHPMAILER_LANG['deprecated_argument']  = '已弃用的参数：';
