@@ -306,20 +306,40 @@ final class DSNConfiguratorTest extends TestCase
     }
 
     /**
-     * Test that every option that is a boolean property of PHPMailer is parsed as a boolean,
-     * so that a property added later can't be left out of the list by accident.
+     * The options DSNConfigurator parses as booleans.
      *
-     * @dataProvider dataBooleanProperties
+     * Listed by hand rather than derived from PHPMailer's property defaults: a list built
+     * from the defaults shrinks silently if a default stops being a boolean, which would
+     * drop the option from the tests below without anything failing.
      *
-     * @param string $property Name of a boolean property that can be set through a DSN.
+     * @var string[]
      */
-    public function testEveryBooleanOptionIsParsedAsBoolean($property)
+    private static $booleanOptions = [
+        'AllowEmpty',
+        'DKIM_copyHeaderFields',
+        'SMTPAutoTLS',
+        'SMTPKeepAlive',
+        'SingleTo',
+        'UseSMTPUTF8',
+        'UseSendmailOptions',
+        'do_verp',
+    ];
+
+    /**
+     * Test the value spellings a boolean option accepts.
+     *
+     * @dataProvider dataBooleanOptionValues
+     *
+     * @param string $value    Value as it appears in the DSN.
+     * @param bool   $expected Expected parsed value.
+     */
+    public function testBooleanOptionValueSpellings($value, $expected)
     {
         $configurator = new DSNConfigurator();
 
-        $configurator->configure($this->Mail, 'smtp://localhost?' . $property . '=false');
+        $configurator->configure($this->Mail, 'smtp://localhost?SMTPKeepAlive=' . $value);
 
-        self::assertFalse($this->Mail->$property, $property . ' was not parsed as a boolean');
+        self::assertSame($expected, $this->Mail->SMTPKeepAlive);
     }
 
     /**
@@ -327,18 +347,113 @@ final class DSNConfiguratorTest extends TestCase
      *
      * @return array
      */
-    public static function dataBooleanProperties()
+    public static function dataBooleanOptionValues()
     {
-        //Options that the configurator does not allow to be set through a DSN
-        $notOptions = ['SMTPAuth'];
+        return [
+            'true'        => ['true', true],
+            'TRUE'        => ['TRUE', true],
+            'True'        => ['True', true],
+            'on'          => ['on', true],
+            'yes'         => ['yes', true],
+            '1'           => ['1', true],
+            'false'       => ['false', false],
+            'FALSE'       => ['FALSE', false],
+            'False'       => ['False', false],
+            'off'         => ['off', false],
+            'no'          => ['no', false],
+            '0'           => ['0', false],
+            'empty value' => ['', false],
+        ];
+    }
 
+    /**
+     * Test that each boolean option is parsed as a boolean, in both directions.
+     *
+     * @dataProvider dataBooleanOptions
+     *
+     * @param string $option Name of an option parsed as a boolean.
+     */
+    public function testEachBooleanOptionIsParsedAsBoolean($option)
+    {
+        $configurator = new DSNConfigurator();
+
+        $values = [
+            'false' => false,
+            'no' => false,
+            '0' => false,
+            'true' => true,
+            'on' => true,
+            '1' => true,
+        ];
+
+        foreach ($values as $value => $expected) {
+            $mailer = new PHPMailer();
+            $configurator->configure($mailer, 'smtp://localhost?' . $option . '=' . $value);
+
+            self::assertSame($expected, $mailer->$option, $option . '=' . $value . ' was not parsed as a boolean');
+        }
+    }
+
+    /**
+     * Test that each boolean option rejects a value which is not a boolean.
+     *
+     * @dataProvider dataBooleanOptions
+     *
+     * @param string $option Name of an option parsed as a boolean.
+     */
+    public function testEachBooleanOptionRejectsANonBooleanValue($option)
+    {
+        $configurator = new DSNConfigurator();
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid value for option "' . $option . '": "ture"');
+
+        $configurator->configure($this->Mail, 'smtp://localhost?' . $option . '=ture');
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataBooleanOptions()
+    {
         $data = [];
-        foreach (get_object_vars(new PHPMailer()) as $property => $value) {
-            if (is_bool($value) && !in_array($property, $notOptions, true)) {
-                $data[$property] = [$property];
-            }
+        foreach (self::$booleanOptions as $option) {
+            $data[$option] = [$option];
         }
 
         return $data;
+    }
+
+    /**
+     * Test that no boolean property of PHPMailer which a DSN may set is missing from the
+     * list of options the configurator parses as booleans.
+     *
+     * This is the opposite direction to the tests above: they check the listed options
+     * behave, this checks nothing has been left off the list. A property whose default
+     * is not a boolean is invisible here, which is why the list itself is explicit.
+     */
+    public function testNoBooleanPropertyIsMissingFromTheBooleanOptions()
+    {
+        //Properties the configurator does not allow a DSN to set
+        $notOptions = ['SMTPAuth'];
+
+        $missing = [];
+        foreach (get_object_vars(new PHPMailer()) as $property => $value) {
+            if (
+                is_bool($value)
+                && !in_array($property, $notOptions, true)
+                && !in_array($property, self::$booleanOptions, true)
+            ) {
+                $missing[] = $property;
+            }
+        }
+
+        self::assertSame(
+            [],
+            $missing,
+            'Boolean properties not parsed as booleans by DSNConfigurator: ' . implode(', ', $missing)
+        );
     }
 }
