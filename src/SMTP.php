@@ -1030,11 +1030,11 @@ class SMTP
      * and SMTPUTF8 is specified in RFC 6531.
      *
      * The DSN parameters RET and ENVID (RFC 3461 section 4.3 and 4.4) are only
-     * added if the server supports DSN. An invalid RET value is ignored.
+     * added if the server supports DSN. An invalid RET or ENVID value is ignored.
      *
      * @param string $from  Source address of this message
      * @param string $ret   DSN RET parameter: FULL or HDRS
-     * @param string $envid DSN ENVID parameter, at most 100 characters before encoding
+     * @param string $envid DSN ENVID parameter: printable US-ASCII, at most 100 characters once encoded
      *
      * @return bool
      */
@@ -1048,9 +1048,13 @@ class SMTP
             if ('FULL' === $ret || 'HDRS' === $ret) {
                 $useDsn .= ' RET=' . $ret;
             }
-            if ('' !== (string) $envid && strlen($envid) <= 100) {
+            //RFC 3461 only allows printable US-ASCII in an ENVID before it is encoded
+            if ('' !== (string) $envid && !preg_match('/[^\x20-\x7E]/', $envid)) {
                 //RFC 3461 xtext also excludes '='
-                $useDsn .= ' ENVID=' . str_replace('=', '+3D', static::xtext($envid));
+                $envid = str_replace('=', '+3D', static::xtext($envid));
+                if (strlen($envid) <= 100) {
+                    $useDsn .= ' ENVID=' . $envid;
+                }
             }
         }
 

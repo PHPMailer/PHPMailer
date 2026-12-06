@@ -50,8 +50,12 @@ final class SMTPMailDsnTest extends TestCase
             'RET and ENVID' => [true, 'hdrs', 'abc123', $from . ' RET=HDRS ENVID=abc123'],
             'server without DSN' => [false, 'FULL', 'abc123', $from],
             'invalid RET ignored' => [true, 'FULL SIZE=1', '', $from],
-            'ENVID is xtext-encoded' => [true, '', "a=b c+d\r\nRCPT", $from . ' ENVID=a+3Db+20c+2Bd+0D+0ARCPT'],
+            'ENVID is xtext-encoded' => [true, '', 'a=b c+d', $from . ' ENVID=a+3Db+20c+2Bd'],
+            'ENVID of 100 characters' => [true, '', str_repeat('x', 100), $from . ' ENVID=' . str_repeat('x', 100)],
             'ENVID too long ignored' => [true, 'FULL', str_repeat('x', 101), $from . ' RET=FULL'],
+            'ENVID too long once encoded ignored' => [true, 'FULL', str_repeat('=', 34), $from . ' RET=FULL'],
+            'ENVID with line break ignored' => [true, 'FULL', "abc\r\nRCPT TO:<x@example.com>", $from . ' RET=FULL'],
+            'ENVID with 8-bit character ignored' => [true, '', "caf\xC3\xA9", $from],
         ];
     }
 }

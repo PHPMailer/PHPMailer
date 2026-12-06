@@ -412,7 +412,8 @@ class PHPMailer
 
     /**
      * DSN ENVID parameter: an identifier for this message that the server includes in any DSN.
-     * At most 100 characters. Only used with SMTP, and only if the server supports DSN.
+     * Printable US-ASCII only, and at most 100 characters once encoded as xtext (space, '+' and '=' take three each);
+     * a value that does not fit is not sent. Only used with SMTP, and only if the server supports DSN.
      *
      * @see https://www.rfc-editor.org/rfc/rfc3461.html#section-4.4
      */
