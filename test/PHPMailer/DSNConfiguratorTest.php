@@ -242,6 +242,7 @@ final class DSNConfiguratorTest extends TestCase
         $configurator->configure(
             $this->Mail,
             'smtp://localhost?SMTPKeepAlive=false&SMTPAutoTLS=0&SingleTo=off&AllowEmpty=true&do_verp=1'
+            . '&UseSMTPUTF8=false'
         );
 
         self::assertFalse($this->Mail->SMTPKeepAlive);
@@ -249,6 +250,7 @@ final class DSNConfiguratorTest extends TestCase
         self::assertFalse($this->Mail->SingleTo);
         self::assertTrue($this->Mail->AllowEmpty);
         self::assertTrue($this->Mail->do_verp);
+        self::assertFalse($this->Mail->UseSMTPUTF8);
     }
 
     /**
@@ -292,6 +294,7 @@ final class DSNConfiguratorTest extends TestCase
         $configurator->configure(
             $this->Mail,
             'smtp://localhost?SMTPKeepAlive=Yes&SMTPAutoTLS=OFF&SingleTo=on&AllowEmpty=no&do_verp='
+            . '&UseSMTPUTF8=No'
         );
 
         self::assertTrue($this->Mail->SMTPKeepAlive);
@@ -299,5 +302,158 @@ final class DSNConfiguratorTest extends TestCase
         self::assertTrue($this->Mail->SingleTo);
         self::assertFalse($this->Mail->AllowEmpty);
         self::assertFalse($this->Mail->do_verp);
+        self::assertFalse($this->Mail->UseSMTPUTF8);
+    }
+
+    /**
+     * The options DSNConfigurator parses as booleans.
+     *
+     * Listed by hand rather than derived from PHPMailer's property defaults: a list built
+     * from the defaults shrinks silently if a default stops being a boolean, which would
+     * drop the option from the tests below without anything failing.
+     *
+     * @var string[]
+     */
+    private static $booleanOptions = [
+        'AllowEmpty',
+        'DKIM_copyHeaderFields',
+        'SMTPAutoTLS',
+        'SMTPKeepAlive',
+        'SingleTo',
+        'UseSMTPUTF8',
+        'UseSendmailOptions',
+        'do_verp',
+    ];
+
+    /**
+     * Test the value spellings a boolean option accepts.
+     *
+     * @dataProvider dataBooleanOptionValues
+     *
+     * @param string $value    Value as it appears in the DSN.
+     * @param bool   $expected Expected parsed value.
+     */
+    public function testBooleanOptionValueSpellings($value, $expected)
+    {
+        $configurator = new DSNConfigurator();
+
+        $configurator->configure($this->Mail, 'smtp://localhost?SMTPKeepAlive=' . $value);
+
+        self::assertSame($expected, $this->Mail->SMTPKeepAlive);
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataBooleanOptionValues()
+    {
+        return [
+            'true'        => ['true', true],
+            'TRUE'        => ['TRUE', true],
+            'True'        => ['True', true],
+            'on'          => ['on', true],
+            'yes'         => ['yes', true],
+            '1'           => ['1', true],
+            'false'       => ['false', false],
+            'FALSE'       => ['FALSE', false],
+            'False'       => ['False', false],
+            'off'         => ['off', false],
+            'no'          => ['no', false],
+            '0'           => ['0', false],
+            'empty value' => ['', false],
+        ];
+    }
+
+    /**
+     * Test that each boolean option is parsed as a boolean, in both directions.
+     *
+     * @dataProvider dataBooleanOptions
+     *
+     * @param string $option Name of an option parsed as a boolean.
+     */
+    public function testEachBooleanOptionIsParsedAsBoolean($option)
+    {
+        $configurator = new DSNConfigurator();
+
+        $values = [
+            'false' => false,
+            'no' => false,
+            '0' => false,
+            'true' => true,
+            'on' => true,
+            '1' => true,
+        ];
+
+        foreach ($values as $value => $expected) {
+            $mailer = new PHPMailer();
+            $configurator->configure($mailer, 'smtp://localhost?' . $option . '=' . $value);
+
+            self::assertSame($expected, $mailer->$option, $option . '=' . $value . ' was not parsed as a boolean');
+        }
+    }
+
+    /**
+     * Test that each boolean option rejects a value which is not a boolean.
+     *
+     * @dataProvider dataBooleanOptions
+     *
+     * @param string $option Name of an option parsed as a boolean.
+     */
+    public function testEachBooleanOptionRejectsANonBooleanValue($option)
+    {
+        $configurator = new DSNConfigurator();
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid value for option "' . $option . '": "ture"');
+
+        $configurator->configure($this->Mail, 'smtp://localhost?' . $option . '=ture');
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataBooleanOptions()
+    {
+        $data = [];
+        foreach (self::$booleanOptions as $option) {
+            $data[$option] = [$option];
+        }
+
+        return $data;
+    }
+
+    /**
+     * Test that no boolean property of PHPMailer which a DSN may set is missing from the
+     * list of options the configurator parses as booleans.
+     *
+     * This is the opposite direction to the tests above: they check the listed options
+     * behave, this checks nothing has been left off the list. A property whose default
+     * is not a boolean is invisible here, which is why the list itself is explicit.
+     */
+    public function testNoBooleanPropertyIsMissingFromTheBooleanOptions()
+    {
+        //Properties the configurator does not allow a DSN to set
+        $notOptions = ['SMTPAuth'];
+
+        $missing = [];
+        foreach (get_object_vars(new PHPMailer()) as $property => $value) {
+            if (
+                is_bool($value)
+                && !in_array($property, $notOptions, true)
+                && !in_array($property, self::$booleanOptions, true)
+            ) {
+                $missing[] = $property;
+            }
+        }
+
+        self::assertSame(
+            [],
+            $missing,
+            'Boolean properties not parsed as booleans by DSNConfigurator: ' . implode(', ', $missing)
+        );
     }
 }

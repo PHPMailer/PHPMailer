@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* `DSNConfigurator` now parses the `UseSMTPUTF8` option as a boolean, like its other boolean options, so `?UseSMTPUTF8=false` no longer switches SMTPUTF8 mode *on*.
 * `DKIM_BodyC()` no longer canonicalizes a body of `"0"` as an empty body, which made the DKIM body hash wrong for such messages.
 
 ## Version 7.4.1 (December 4th, 2026)
