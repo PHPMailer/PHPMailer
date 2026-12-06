@@ -41,7 +41,11 @@ Several other PHP email libraries have implemented a halfway solution to `SMTPUT
 
 This support is handled automatically: if you add an email address that requires UTF-8, PHPMailer will use UTF-8 for everything. If not, it will fall back to 7-bit and encode the message as necessary.
 
-The one place you will need to be careful is in the selection of the address validator. By default, PHPMailer uses PHP's built-in `filter_var` validator, which does not allow UTF-8 email addresses. When PHPMailer spots that you have submitted a UTF-8 address, but have not altered the default validator, it will automatically switch to using a UTF-8-compatible validator. As soon as you do this, any SMTP connection you make will *require* that the server you connect to supports `SMTPUTF8`. You can select this validator explicitly by setting `PHPMailer::$validator = 'eai'` (an acronym for Email Address Internationalization).
+For each message with `CharSet` set to UTF-8, PHPMailer detects whether a UTF-8 local part in a recipient, Reply-To, From, Sender, or ConfirmReadingTo address requires SMTPUTF8. This detection runs during `preSend()`, including when the same PHPMailer instance or SMTP connection is reused. Call `needsSMTPUTF8()` after `preSend()` to inspect the result; before the first preparation it returns `false`, and changing addresses does not update it until the next preparation. It reports the latest detection even if preparation subsequently fails.
+
+In the next major release, `UseSMTPUTF8` is protected and cannot be set directly or through `set()`. Remove assignments to it and rely on automatic detection instead; use `needsSMTPUTF8()` to read the detected state. There is no manual override.
+
+The one place you will need to be careful is in the selection of the address validator. By default, PHPMailer uses PHP's built-in `filter_var` validator, which does not allow UTF-8 email addresses. When PHPMailer spots that you have submitted a UTF-8 address, but have not altered the default validator, it will automatically switch to using a UTF-8-compatible validator. A message that requires SMTPUTF8 can only be sent by SMTP if the server advertises support for it. You can select this validator explicitly by setting `PHPMailer::$validator = 'eai'` (an acronym for Email Address Internationalization).
 
 ### Postfix gotcha
 

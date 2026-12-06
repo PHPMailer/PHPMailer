@@ -675,12 +675,18 @@ class PHPMailer
     protected $ReplyToQueue = [];
 
     /**
-     * Whether the need for SMTPUTF8 has been detected. Set by
-     * preSend() if necessary.
+     * Whether SMTPUTF8 was detected during the latest preSend() attempt.
      *
      * @var bool
      */
-    public $UseSMTPUTF8 = false;
+    protected $UseSMTPUTF8 = false;
+
+    /**
+     * Addresses added from the queues during the last preparation.
+     *
+     * @var array
+     */
+    protected $preparedQueuedAddresses = [];
 
     /**
      * The array of attachments.
@@ -1745,21 +1751,33 @@ class PHPMailer
             //Unicode in the local parts of any addresses, it is sent
             //using SMTPUTF8. If not, it is sent using
             //punycode-encoded domains and plain SMTP.
-            if (
+            $this->UseSMTPUTF8 =
                 static::CHARSET_UTF8 === strtolower($this->CharSet) &&
-                ($this->anyAddressHasUnicodeLocalPart($this->RecipientsQueue) ||
+                ($this->anyAddressHasUnicodeLocalPart(array_keys($this->RecipientsQueue)) ||
                  $this->anyAddressHasUnicodeLocalPart(array_keys($this->all_recipients)) ||
-                 $this->anyAddressHasUnicodeLocalPart($this->ReplyToQueue) ||
-                 $this->addressHasUnicodeLocalPart($this->From))
-            ) {
-                $this->UseSMTPUTF8 = true;
-            }
+                 $this->anyAddressHasUnicodeLocalPart(array_keys($this->ReplyToQueue)) ||
+                 $this->anyAddressHasUnicodeLocalPart($this->ReplyTo) ||
+                 $this->addressHasUnicodeLocalPart($this->From) ||
+                 $this->addressHasUnicodeLocalPart($this->Sender) ||
+                 $this->addressHasUnicodeLocalPart($this->ConfirmReadingTo));
+
+            $queuedPositions = $this->removePreparedQueuedAddresses();
             //Dequeue recipient and Reply-To addresses with IDN
-            foreach (array_merge($this->RecipientsQueue, $this->ReplyToQueue) as $params) {
-                if (!$this->UseSMTPUTF8) {
-                    $params[1] = $this->punyencodeAddress($params[1]);
+            foreach ([$this->RecipientsQueue, $this->ReplyToQueue] as $queue) {
+                foreach ($queue as $params) {
+                    $originalAddress = $params[1];
+                    if (!$this->UseSMTPUTF8) {
+                        $params[1] = $this->punyencodeAddress($params[1]);
+                    }
+                    if (call_user_func_array([$this, 'addAnAddress'], $params)) {
+                        if (isset($queuedPositions[$params[0]][$originalAddress])) {
+                            $kind = $params[0] === 'Reply-To' ? 'ReplyTo' : $params[0];
+                            $address = array_pop($this->{$kind});
+                            array_splice($this->{$kind}, $queuedPositions[$params[0]][$originalAddress], 0, [$address]);
+                        }
+                        $this->preparedQueuedAddresses[] = [$params[0], $params[1], $originalAddress];
+                    }
                 }
-                call_user_func_array([$this, 'addAnAddress'], $params);
             }
             if (count($this->to) + count($this->cc) + count($this->bcc) < 1) {
                 throw new Exception(self::lang('provide_address'), self::STOP_CRITICAL);
@@ -2271,6 +2289,7 @@ class PHPMailer
         if (!$this->smtpConnect($this->SMTPOptions)) {
             throw new Exception(self::lang('smtp_connect_failed'), self::STOP_CRITICAL);
         }
+        $this->smtp->setSMTPUTF8($this->UseSMTPUTF8);
         //If we have recipient addresses that need Unicode support,
         //but the server doesn't support it, stop here
         if ($this->UseSMTPUTF8 && !$this->smtp->getServerExt('SMTPUTF8')) {
@@ -4391,6 +4410,50 @@ class PHPMailer
     }
 
     /**
+     * Remove addresses materialized from queues so they can be prepared again.
+     *
+     * @return array Original positions, keyed by address kind and queued address
+     */
+    protected function removePreparedQueuedAddresses()
+    {
+        $positions = [];
+        foreach ($this->preparedQueuedAddresses as $prepared) {
+            $kind = $prepared[0] === 'Reply-To' ? 'ReplyTo' : $prepared[0];
+            foreach ($this->{$kind} as $index => $address) {
+                if (strcasecmp($address[0], $prepared[1]) === 0) {
+                    $positions[$prepared[0]][$prepared[2]] = $index;
+                    unset($this->{$kind}[$index]);
+                    if ($kind !== 'ReplyTo') {
+                        unset($this->all_recipients[strtolower($address[0])]);
+                    }
+                    break;
+                }
+            }
+        }
+        foreach (['to', 'cc', 'bcc', 'ReplyTo'] as $kind) {
+            $this->{$kind} = array_values($this->{$kind});
+        }
+        $this->preparedQueuedAddresses = [];
+
+        return $positions;
+    }
+
+    /**
+     * Forget previously prepared queued addresses of a given kind.
+     *
+     * @param string $kind Address kind
+     */
+    protected function forgetPreparedQueuedAddresses($kind)
+    {
+        $this->preparedQueuedAddresses = array_filter(
+            $this->preparedQueuedAddresses,
+            static function ($address) use ($kind) {
+                return $address[0] !== $kind;
+            }
+        );
+    }
+
+    /**
      * Clear queued addresses of given kind.
      *
      * @param string $kind 'to', 'cc', or 'bcc'
@@ -4403,6 +4466,7 @@ class PHPMailer
                 return $params[0] !== $kind;
             }
         );
+        $this->forgetPreparedQueuedAddresses($kind);
     }
 
     /**
@@ -4448,6 +4512,7 @@ class PHPMailer
     {
         $this->ReplyTo = [];
         $this->ReplyToQueue = [];
+        $this->forgetPreparedQueuedAddresses('Reply-To');
     }
 
     /**
@@ -4460,6 +4525,9 @@ class PHPMailer
         $this->bcc = [];
         $this->all_recipients = [];
         $this->RecipientsQueue = [];
+        foreach (['to', 'cc', 'bcc'] as $kind) {
+            $this->forgetPreparedQueuedAddresses($kind);
+        }
     }
 
     /**
@@ -4749,7 +4817,7 @@ class PHPMailer
      */
     protected function addressHasUnicodeLocalPart($address)
     {
-        return (bool) preg_match('/[\x80-\xFF].*@/', $address);
+        return is_string($address) && (bool) preg_match('/[\x80-\xFF].*@/', $address);
     }
 
     /**
@@ -4771,7 +4839,10 @@ class PHPMailer
     }
 
     /**
-     * Check whether the message requires SMTPUTF8 based on what's known so far.
+     * Whether SMTPUTF8 was detected during the latest preSend() attempt.
+     * Before the first attempt, this returns false. Address changes do not
+     * update this value until the next attempt. It remains set if preparation
+     * subsequently fails.
      *
      * @return bool
      */
@@ -5281,6 +5352,7 @@ class PHPMailer
      * `$mail->set('SMTPSecure', static::ENCRYPTION_STARTTLS);`
      *   is the same as:
      * `$mail->SMTPSecure = static::ENCRYPTION_STARTTLS;`.
+     * The automatically detected `UseSMTPUTF8` state cannot be set this way.
      *
      * @param string $name  The property name to set
      * @param mixed  $value The value to set the property to
@@ -5289,7 +5361,7 @@ class PHPMailer
      */
     public function set($name, $value = '')
     {
-        if (property_exists($this, $name)) {
+        if ($name !== 'UseSMTPUTF8' && property_exists($this, $name)) {
             $this->{$name} = $value;
 
             return true;

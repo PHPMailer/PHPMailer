@@ -39,16 +39,17 @@ final class EncodeHeaderTest extends PreSendTestCase
             $expectedUtf8 = $expectedAscii;
         }
 
+        $this->Mail = new SMTPUTF8HeaderTestMailer();
         $this->Mail->CharSet = PHPMailer::CHARSET_UTF8;
 
-        $this->Mail->UseSMTPUTF8 = false;
+        $this->Mail->setTestSMTPUTF8(false);
         self::assertSame(
             $expectedAscii,
             $this->Mail->encodeHeader($input, 'phrase'),
             'Phrase encoding mismatch with UseSMTPUTF8 = false'
         );
 
-        $this->Mail->UseSMTPUTF8 = true;
+        $this->Mail->setTestSMTPUTF8(true);
         self::assertSame(
             $expectedUtf8,
             $this->Mail->encodeHeader($input, 'phrase'),
@@ -198,15 +199,16 @@ final class EncodeHeaderTest extends PreSendTestCase
      */
     public function testEncodeHeaderTextSMTPUTF8PassThrough()
     {
+        $this->Mail = new SMTPUTF8HeaderTestMailer();
         $this->Mail->CharSet = PHPMailer::CHARSET_UTF8;
 
-        $this->Mail->UseSMTPUTF8 = true;
+        $this->Mail->setTestSMTPUTF8(true);
         self::assertSame(
             "\xC3\x9Cnal \xC3\x87elik",
             $this->Mail->encodeHeader("\xC3\x9Cnal \xC3\x87elik")
         );
 
-        $this->Mail->UseSMTPUTF8 = false;
+        $this->Mail->setTestSMTPUTF8(false);
         self::assertSame(
             '=?utf-8?Q?=C3=9Cnal_=C3=87elik?=',
             $this->Mail->encodeHeader("\xC3\x9Cnal \xC3\x87elik")
@@ -255,5 +257,13 @@ final class EncodeHeaderTest extends PreSendTestCase
             $message,
             'The injected address became a real mailbox in the To header'
         );
+    }
+}
+
+class SMTPUTF8HeaderTestMailer extends PHPMailer
+{
+    public function setTestSMTPUTF8($enabled)
+    {
+        $this->UseSMTPUTF8 = $enabled;
     }
 }

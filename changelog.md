@@ -1,5 +1,9 @@
 # PHPMailer Change Log
 
+## Next major release
+* **Breaking change:** `UseSMTPUTF8` is now protected and cannot be set directly or through `set()`. SMTPUTF8 is detected automatically for each message; use `needsSMTPUTF8()` to read the result.
+* SMTPUTF8 detection includes Sender, ConfirmReadingTo, and existing Reply-To addresses, and is synchronized with reused SMTP connections.
+
 ## Version 7.4.1 (December 4th, 2026)
 Retagging for missed version constants and tag republishing.
 
