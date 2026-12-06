@@ -2474,6 +2474,8 @@ class PHPMailer
                     if ($tls) {
                         if (!$this->smtp->startTLS()) {
                             $message = $this->getSmtpErrorMessage('connect_host');
+                            //The stream may be part way through TLS negotiation, so it can't carry a QUIT
+                            $this->smtp->close();
                             throw new Exception($message);
                         }
                         //We must resend EHLO after TLS negotiation
@@ -2495,7 +2497,9 @@ class PHPMailer
                     $lastexception = $exc;
                     $this->edebug($exc->getMessage());
                     //We must have connected, but then failed TLS or Auth, so close connection nicely
-                    $this->smtp->quit();
+                    if ($this->smtp->connected()) {
+                        $this->smtp->quit();
+                    }
                 }
             }
         }

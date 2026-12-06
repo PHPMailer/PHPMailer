@@ -1241,8 +1241,8 @@ class SMTP
             return false;
         }
 
-        //Don't clear the error store when using keepalive
-        if ($command !== 'RSET') {
+        //Don't clear the error store when using keepalive, or when closing the connection after a failure
+        if ($command !== 'RSET' && $command !== 'QUIT') {
             $this->setError('');
         }
 
