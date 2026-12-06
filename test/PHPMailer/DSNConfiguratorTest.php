@@ -242,6 +242,7 @@ final class DSNConfiguratorTest extends TestCase
         $configurator->configure(
             $this->Mail,
             'smtp://localhost?SMTPKeepAlive=false&SMTPAutoTLS=0&SingleTo=off&AllowEmpty=true&do_verp=1'
+            . '&UseSMTPUTF8=false'
         );
 
         self::assertFalse($this->Mail->SMTPKeepAlive);
@@ -249,6 +250,7 @@ final class DSNConfiguratorTest extends TestCase
         self::assertFalse($this->Mail->SingleTo);
         self::assertTrue($this->Mail->AllowEmpty);
         self::assertTrue($this->Mail->do_verp);
+        self::assertFalse($this->Mail->UseSMTPUTF8);
     }
 
     /**
@@ -292,6 +294,7 @@ final class DSNConfiguratorTest extends TestCase
         $configurator->configure(
             $this->Mail,
             'smtp://localhost?SMTPKeepAlive=Yes&SMTPAutoTLS=OFF&SingleTo=on&AllowEmpty=no&do_verp='
+            . '&UseSMTPUTF8=No'
         );
 
         self::assertTrue($this->Mail->SMTPKeepAlive);
@@ -299,5 +302,43 @@ final class DSNConfiguratorTest extends TestCase
         self::assertTrue($this->Mail->SingleTo);
         self::assertFalse($this->Mail->AllowEmpty);
         self::assertFalse($this->Mail->do_verp);
+        self::assertFalse($this->Mail->UseSMTPUTF8);
+    }
+
+    /**
+     * Test that every option that is a boolean property of PHPMailer is parsed as a boolean,
+     * so that a property added later can't be left out of the list by accident.
+     *
+     * @dataProvider dataBooleanProperties
+     *
+     * @param string $property Name of a boolean property that can be set through a DSN.
+     */
+    public function testEveryBooleanOptionIsParsedAsBoolean($property)
+    {
+        $configurator = new DSNConfigurator();
+
+        $configurator->configure($this->Mail, 'smtp://localhost?' . $property . '=false');
+
+        self::assertFalse($this->Mail->$property, $property . ' was not parsed as a boolean');
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataBooleanProperties()
+    {
+        //Options that the configurator does not allow to be set through a DSN
+        $notOptions = ['SMTPAuth'];
+
+        $data = [];
+        foreach (get_object_vars(new PHPMailer()) as $property => $value) {
+            if (is_bool($value) && !in_array($property, $notOptions, true)) {
+                $data[$property] = [$property];
+            }
+        }
+
+        return $data;
     }
 }

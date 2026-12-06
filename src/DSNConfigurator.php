@@ -206,6 +206,7 @@ class DSNConfigurator
                 case 'SMTPAutoTLS':
                 case 'SMTPKeepAlive':
                 case 'SingleTo':
+                case 'UseSMTPUTF8':
                 case 'UseSendmailOptions':
                 case 'do_verp':
                 case 'DKIM_copyHeaderFields':
