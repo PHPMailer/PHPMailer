@@ -167,6 +167,8 @@ You can generate complete API-level documentation by running `phpdoc` in the top
 
 If the documentation doesn't cover what you need, search the [many questions on Stack Overflow](https://stackoverflow.com/questions/tagged/phpmailer), and before you ask a question about "SMTP Error: Could not connect to SMTP host.", [read the troubleshooting guide](https://github.com/PHPMailer/PHPMailer/wiki/Troubleshooting).
 
+If you'd rather have the checks in that guide run for you, [phpmailer-diagnose](https://github.com/markhutsefluts/phpmailer-diagnose) is a third-party tool that tests DNS, the connection, TLS and authentication against your SMTP server from the command line, or from a web page on hosting without shell access, and tells you which step fails.
+
 ## Tests
 [PHPMailer tests](https://github.com/PHPMailer/PHPMailer/tree/master/test/) use PHPUnit 9, with [a polyfill](https://github.com/Yoast/PHPUnit-Polyfills) to let 9-style tests run on older PHPUnit and PHP versions.
 
