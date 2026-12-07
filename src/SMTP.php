@@ -1100,14 +1100,16 @@ class SMTP
      * @param string $address The address the message is being sent to
      * @param string $dsn     Comma separated list of DSN notifications. NEVER, SUCCESS, FAILURE
      *                        or DELAY. If you specify NEVER all other notifications are ignored.
+     *                        The NOTIFY parameter (RFC 3461 section 4.1) is only added if the server
+     *                        supports DSN and at least one of these values is given.
      *
      * @return bool
      */
     public function recipient($address, $dsn = '')
     {
-        if (empty($dsn)) {
-            $rcpt = 'RCPT TO:<' . $address . '>';
-        } else {
+        $rcpt = 'RCPT TO:<' . $address . '>';
+        //RFC 3461 only allows NOTIFY if the server supports DSN
+        if (!empty($dsn) && $this->getServerExt('DSN')) {
             $dsn = strtoupper($dsn);
             $notify = [];
 
@@ -1121,7 +1123,9 @@ class SMTP
                 }
             }
 
-            $rcpt = 'RCPT TO:<' . $address . '> NOTIFY=' . implode(',', $notify);
+            if (!empty($notify)) {
+                $rcpt .= ' NOTIFY=' . implode(',', $notify);
+            }
         }
 
         return $this->sendCommand(

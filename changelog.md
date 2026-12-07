@@ -1,5 +1,8 @@
 # PHPMailer Change Log
 
+## WIP
+* The DSN `NOTIFY` parameter is now only added to `RCPT TO` if the server supports DSN, as RFC 3461 requires; servers without DSN rejected the recipient. A `dsn` value with none of `NEVER`, `SUCCESS`, `FAILURE` or `DELAY` no longer produces an empty `NOTIFY=`.
+
 ## Version 7.5.0 (December 7th, 2026)
 * New `dsnRet` and `dsnEnvid` properties add the DSN `RET` and `ENVID` parameters (RFC 3461) to the SMTP `MAIL` command, if the server supports DSN. Based on #2157 by @vjardin.
 * DKIM signatures now verify when a header in `DKIM_extraHeaders` appears more than once with different values; repeated fields are signed from the bottom up, as RFC 6376 requires.
