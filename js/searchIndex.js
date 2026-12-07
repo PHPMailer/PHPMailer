@@ -1171,6 +1171,16 @@ Search.appendIndex(
             "summary": "Comma\u0020separated\u0020list\u0020of\u0020DSN\u0020notifications\n\u0027NEVER\u0027\u0020under\u0020no\u0020circumstances\u0020a\u0020DSN\u0020must\u0020be\u0020returned\u0020to\u0020the\u0020sender.",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#property_dsn"
         },                {
+            "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003A\u0024dsnRet",
+            "name": "dsnRet",
+            "summary": "DSN\u0020RET\u0020parameter\u003A\u0020\u0027FULL\u0027\u0020to\u0020return\u0020the\u0020whole\u0020message\u0020in\u0020a\u0020DSN,\u0020or\u0020\u0027HDRS\u0027\u0020for\u0020its\u0020headers\u0020only.",
+            "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#property_dsnRet"
+        },                {
+            "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003A\u0024dsnEnvid",
+            "name": "dsnEnvid",
+            "summary": "DSN\u0020ENVID\u0020parameter\u003A\u0020an\u0020identifier\u0020for\u0020this\u0020message\u0020that\u0020the\u0020server\u0020includes\u0020in\u0020any\u0020DSN.",
+            "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#property_dsnEnvid"
+        },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003A\u0024SMTPDebug",
             "name": "SMTPDebug",
             "summary": "SMTP\u0020class\u0020debug\u0020output\u0020mode.",
