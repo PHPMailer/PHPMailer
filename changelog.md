@@ -1,10 +1,14 @@
 # PHPMailer Change Log
 
-## WIP
+## Version 7.5.0 (December 7th, 2026)
 * New `dsnRet` and `dsnEnvid` properties add the DSN `RET` and `ENVID` parameters (RFC 3461) to the SMTP `MAIL` command, if the server supports DSN. Based on #2157 by @vjardin.
 * DKIM signatures now verify when a header in `DKIM_extraHeaders` appears more than once with different values; repeated fields are signed from the bottom up, as RFC 6376 requires.
 * Added an example showing how to replace the deprecated `parseAddresses()` with zbateson/mail-mime-parser. See #3359.
 * `DKIM_BodyC()` no longer canonicalizes a body of `"0"` as an empty body, which made the DKIM body hash wrong for such messages.
+* The second and subsequent inline attachments added using `addStringAttachment` are no longer ignored.
+* When a message has an `AltBody`, reset it when making a subsequent message.
+* Error messages occurring during TLS negotiation or login are now more likely to contain useful information.
+* Added a testing mock server for testing connection settings without needing a real local SMTP server.
 
 ## Version 7.4.1 (December 4th, 2026)
 Retagging for missed version constants and tag republishing.
