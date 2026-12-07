@@ -403,6 +403,23 @@ class PHPMailer
     public $dsn = '';
 
     /**
+     * DSN RET parameter: 'FULL' to return the whole message in a DSN, or 'HDRS' for its headers only.
+     * Only used with SMTP, and only if the server supports DSN.
+     *
+     * @see https://www.rfc-editor.org/rfc/rfc3461.html#section-4.3
+     */
+    public $dsnRet = '';
+
+    /**
+     * DSN ENVID parameter: an identifier for this message that the server includes in any DSN.
+     * Printable US-ASCII only, and at most 100 characters once encoded as xtext (space, '+' and '=' take three each);
+     * a value that does not fit is not sent. Only used with SMTP, and only if the server supports DSN.
+     *
+     * @see https://www.rfc-editor.org/rfc/rfc3461.html#section-4.4
+     */
+    public $dsnEnvid = '';
+
+    /**
      * SMTP class debug output mode.
      * Debug output level.
      * Options:
@@ -2296,7 +2313,7 @@ class PHPMailer
             }
             $this->smtp->hello($hello);
         }
-        if (!$this->smtp->mail($smtp_from)) {
+        if (!$this->smtp->mail($smtp_from, $this->dsnRet, $this->dsnEnvid)) {
             $this->setError(self::lang('from_failed') . $smtp_from . ' : ' . implode(',', $this->smtp->getError()));
             throw new Exception($this->ErrorInfo, self::STOP_CRITICAL);
         }

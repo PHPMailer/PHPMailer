@@ -1029,18 +1029,38 @@ class SMTP
      * XVERP is documented at https://www.postfix.org/VERP_README.html
      * and SMTPUTF8 is specified in RFC 6531.
      *
-     * @param string $from Source address of this message
+     * The DSN parameters RET and ENVID (RFC 3461 section 4.3 and 4.4) are only
+     * added if the server supports DSN. An invalid RET or ENVID value is ignored.
+     *
+     * @param string $from  Source address of this message
+     * @param string $ret   DSN RET parameter: FULL or HDRS
+     * @param string $envid DSN ENVID parameter: printable US-ASCII, at most 100 characters once encoded
      *
      * @return bool
      */
-    public function mail($from)
+    public function mail($from, $ret = '', $envid = '')
     {
         $useVerp = ($this->do_verp ? ' XVERP' : '');
         $useSmtputf8 = ($this->do_smtputf8 ? ' SMTPUTF8' : '');
+        $useDsn = '';
+        if ($this->getServerExt('DSN')) {
+            $ret = strtoupper((string) $ret);
+            if ('FULL' === $ret || 'HDRS' === $ret) {
+                $useDsn .= ' RET=' . $ret;
+            }
+            //RFC 3461 only allows printable US-ASCII in an ENVID before it is encoded
+            if ('' !== (string) $envid && !preg_match('/[^\x20-\x7E]/', $envid)) {
+                //RFC 3461 xtext also excludes '='
+                $envid = str_replace('=', '+3D', static::xtext($envid));
+                if (strlen($envid) <= 100) {
+                    $useDsn .= ' ENVID=' . $envid;
+                }
+            }
+        }
 
         return $this->sendCommand(
             'MAIL FROM',
-            'MAIL FROM:<' . $from . '>' . $useSmtputf8 . $useVerp,
+            'MAIL FROM:<' . $from . '>' . $useSmtputf8 . $useVerp . $useDsn,
             250
         );
     }
