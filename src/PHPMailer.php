@@ -1325,6 +1325,7 @@ class PHPMailer
      * Note that quotes in the name part are removed.
      *
      * @deprecated This method will be removed in the next major release of PHPMailer.
+     * @see examples/parse_addresses.phps for a replacement
      * @see https://github.com/pear/Mail/blob/master/Mail/RFC822.php A more careful implementation
      *
      * @param string $addrstr The address list string
@@ -1762,15 +1763,15 @@ class PHPMailer
             //Unicode in the local parts of any addresses, it is sent
             //using SMTPUTF8. If not, it is sent using
             //punycode-encoded domains and plain SMTP.
-            if (
+            //This is decided afresh for each message, so that one message
+            //that needs SMTPUTF8 does not make all later ones need it too.
+            $this->UseSMTPUTF8 = (
                 static::CHARSET_UTF8 === strtolower($this->CharSet) &&
                 ($this->anyAddressHasUnicodeLocalPart($this->RecipientsQueue) ||
                  $this->anyAddressHasUnicodeLocalPart(array_keys($this->all_recipients)) ||
                  $this->anyAddressHasUnicodeLocalPart($this->ReplyToQueue) ||
                  $this->addressHasUnicodeLocalPart($this->From))
-            ) {
-                $this->UseSMTPUTF8 = true;
-            }
+            );
             //Dequeue recipient and Reply-To addresses with IDN
             foreach (array_merge($this->RecipientsQueue, $this->ReplyToQueue) as $params) {
                 if (!$this->UseSMTPUTF8) {
@@ -2491,6 +2492,8 @@ class PHPMailer
                     if ($tls) {
                         if (!$this->smtp->startTLS()) {
                             $message = $this->getSmtpErrorMessage('connect_host');
+                            //The stream may be part way through TLS negotiation, so it can't carry a QUIT
+                            $this->smtp->close();
                             throw new Exception($message);
                         }
                         //We must resend EHLO after TLS negotiation
@@ -2512,7 +2515,9 @@ class PHPMailer
                     $lastexception = $exc;
                     $this->edebug($exc->getMessage());
                     //We must have connected, but then failed TLS or Auth, so close connection nicely
-                    $this->smtp->quit();
+                    if ($this->smtp->connected()) {
+                        $this->smtp->quit();
+                    }
                 }
             }
         }
@@ -3663,10 +3668,15 @@ class PHPMailer
                 $type = $attachment[4];
                 $disposition = $attachment[6];
                 $cid = $attachment[7];
-                if ('inline' === $disposition && array_key_exists($cid, $cidUniq)) {
-                    continue;
+                //String attachments have 0 for a cid, meaning that they have none
+                $hasCid = (0 !== $cid && '' !== (string) $cid);
+                //An inline attachment with a cid that has been used before is not attached again
+                if ('inline' === $disposition && $hasCid) {
+                    if (array_key_exists($cid, $cidUniq)) {
+                        continue;
+                    }
+                    $cidUniq[$cid] = true;
                 }
-                $cidUniq[$cid] = true;
 
                 $mime[] = sprintf('--%s%s', $boundary, static::$LE);
                 //Only include a filename property if we have one
@@ -3690,7 +3700,7 @@ class PHPMailer
                 }
 
                 //Only set Content-IDs on inline attachments
-                if ((string) $cid !== '' && $disposition === 'inline') {
+                if ($hasCid && $disposition === 'inline') {
                     $mime[] = 'Content-ID: <' . $this->encodeHeader($this->secureHeader($cid)) . '>' . static::$LE;
                 }
 
@@ -5633,6 +5643,22 @@ class PHPMailer
                         //Skip straight to the next header
                         continue 2;
                     }
+                }
+            }
+        }
+        //Repeated fields are signed from the bottom up (RFC 6376 section 5.4.2)
+        $positions = [];
+        foreach ($headersToSignKeys as $i => $key) {
+            $positions[strtolower($key)][] = $i;
+        }
+        foreach ($positions as $indexes) {
+            $reversed = array_reverse($indexes);
+            $signed = $headersToSign;
+            $copied = $copiedHeaders;
+            foreach ($indexes as $n => $i) {
+                $headersToSign[$i] = $signed[$reversed[$n]];
+                if (isset($copied[$reversed[$n]])) {
+                    $copiedHeaders[$i] = $copied[$reversed[$n]];
                 }
             }
         }

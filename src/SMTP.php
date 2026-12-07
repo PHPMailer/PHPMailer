@@ -1227,12 +1227,12 @@ class SMTP
         $this->last_reply = $this->get_lines();
         //Fetch SMTP code and possible error code explanation
         $matches = [];
-        if (preg_match('/^([\d]{3})[ -](?:([\d]\\.[\d]\\.[\d]{1,2}) )?/', $this->last_reply, $matches)) {
+        if (preg_match('/^([\d]{3})[ -](?:([\d]\\.[\d]{1,3}\\.[\d]{1,3}) )?/', $this->last_reply, $matches)) {
             $code = (int) $matches[1];
             $code_ex = (count($matches) > 2 ? $matches[2] : null);
-            //Cut off error code from each response line
+            //Cut off error code from the start of each response line
             $detail = preg_replace(
-                "/{$code}[ -]" .
+                "/^{$code}[ -]" .
                 ($code_ex ? str_replace('.', '\\.', $code_ex) . ' ' : '') . '/m',
                 '',
                 $this->last_reply
@@ -1261,8 +1261,8 @@ class SMTP
             return false;
         }
 
-        //Don't clear the error store when using keepalive
-        if ($command !== 'RSET') {
+        //Don't clear the error store when using keepalive, or when closing the connection after a failure
+        if ($command !== 'RSET' && $command !== 'QUIT') {
             $this->setError('');
         }
 
