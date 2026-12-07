@@ -41,6 +41,9 @@ class SMTPScriptedServer extends SMTP
     public function connect($host, $port = null, $timeout = 30, $options = [])
     {
         $pair = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
+        if (false === $pair) {
+            return false;
+        }
         $this->smtp_conn = $pair[0];
         $this->server = $pair[1];
         fwrite($this->server, $this->replies);

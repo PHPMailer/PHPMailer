@@ -13,7 +13,7 @@
 
 namespace PHPMailer\Test\PHPMailer;
 
-use PHPMailer\PHPMailer\SMTP;
+use PHPMailer\Test\SMTPScriptedServer;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**
@@ -24,28 +24,27 @@ use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 final class SMTPStartTLSBufferTest extends TestCase
 {
     /**
-     * Get an SMTP instance connected to one end of a socket pair, and the other end.
+     * Get an SMTP instance connected to a server that gives these replies.
      *
-     * @return array An SMTP instance and the stream that plays the server.
+     * @param string $replies           What the server says.
+     * @param bool   $closeAfterReplies Whether the server stops sending after that.
+     *
+     * @return SMTPScriptedServer
      */
-    private function connectedPair()
+    private function connectedTo($replies, $closeAfterReplies = false)
     {
         if (stripos(PHP_OS, 'WIN') === 0) {
             self::markTestSkipped('Needs UNIX socket pairs');
         }
-        $pair = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
-        if (false === $pair) {
+        $smtp = new SMTPScriptedServer();
+        $smtp->Timelimit = 2;
+        $smtp->replies = $replies;
+        $smtp->closeAfterReplies = $closeAfterReplies;
+        if (!$smtp->connect('mail.example.com')) {
             self::markTestSkipped('Could not create a socket pair');
         }
-        $smtp = new SMTP();
-        $smtp->Timelimit = 2;
-        $property = new \ReflectionProperty($smtp, 'smtp_conn');
-        if (\PHP_VERSION_ID < 80100) {
-            $property->setAccessible(true);
-        }
-        $property->setValue($smtp, $pair[0]);
 
-        return [$smtp, $pair[1]];
+        return $smtp;
     }
 
     /**
@@ -53,13 +52,11 @@ final class SMTPStartTLSBufferTest extends TestCase
      */
     public function testDataAfterStartTLSReplyIsRefused()
     {
-        list($smtp, $server) = $this->connectedPair();
-        fwrite($server, "220 Ready to start TLS\r\n250-injected.example.com\r\n250 AUTH LOGIN\r\n");
+        $smtp = $this->connectedTo("220 Ready to start TLS\r\n250-injected.example.com\r\n250 AUTH LOGIN\r\n");
 
         self::assertFalse($smtp->startTLS());
         self::assertSame('Unexpected data received before TLS negotiation', $smtp->getError()['detail']);
         self::assertFalse($smtp->connected(), 'The connection was left open');
-        fclose($server);
     }
 
     /**
@@ -67,13 +64,10 @@ final class SMTPStartTLSBufferTest extends TestCase
      */
     public function testCleanStartTLSReplyIsAccepted()
     {
-        list($smtp, $server) = $this->connectedPair();
-        fwrite($server, "220 Ready to start TLS\r\n");
         //There is no TLS server at the other end, so closing it makes the negotiation fail straight away
-        stream_socket_shutdown($server, STREAM_SHUT_WR);
+        $smtp = $this->connectedTo("220 Ready to start TLS\r\n", true);
 
         self::assertFalse($smtp->startTLS());
         self::assertNotSame('Unexpected data received before TLS negotiation', $smtp->getError()['detail']);
-        fclose($server);
     }
 }
