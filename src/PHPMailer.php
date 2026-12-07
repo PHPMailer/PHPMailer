@@ -3647,10 +3647,15 @@ class PHPMailer
                 $type = $attachment[4];
                 $disposition = $attachment[6];
                 $cid = $attachment[7];
-                if ('inline' === $disposition && array_key_exists($cid, $cidUniq)) {
-                    continue;
+                //String attachments have 0 for a cid, meaning that they have none
+                $hasCid = (0 !== $cid && '' !== (string) $cid);
+                //An inline attachment with a cid that has been used before is not attached again
+                if ('inline' === $disposition && $hasCid) {
+                    if (array_key_exists($cid, $cidUniq)) {
+                        continue;
+                    }
+                    $cidUniq[$cid] = true;
                 }
-                $cidUniq[$cid] = true;
 
                 $mime[] = sprintf('--%s%s', $boundary, static::$LE);
                 //Only include a filename property if we have one
@@ -3674,7 +3679,7 @@ class PHPMailer
                 }
 
                 //Only set Content-IDs on inline attachments
-                if ((string) $cid !== '' && $disposition === 'inline') {
+                if ($hasCid && $disposition === 'inline') {
                     $mime[] = 'Content-ID: <' . $this->encodeHeader($this->secureHeader($cid)) . '>' . static::$LE;
                 }
 
