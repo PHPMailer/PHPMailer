@@ -187,6 +187,104 @@ final class SMTPUTF8StateTest extends TestCase
         return [['to'], ['reply']];
     }
 
+    /**
+     * @dataProvider queuedRecipientKinds
+     *
+     * @param string $kind Address kind
+     */
+    public function testQueuedUtf8LocalPartIsDetectedBeforeIdnsArePrepared($kind)
+    {
+        if (!PHPMailer::idnSupported()) {
+            self::markTestSkipped('Both intl and mbstring extensions are required.');
+        }
+        PHPMailer::$validator = 'php';
+        $mail = new PHPMailer();
+        $mail->Body = 'Test';
+        $mail->setFrom('sender@example.com');
+        $idn = "user@caf\xC3\xA9.example";
+        $unicode = "\xC3\xBCser@caf\xC3\xA9.example";
+        self::assertTrue($mail->addAddress($idn));
+        self::assertSame(PHPMailer::CHARSET_ISO88591, $mail->CharSet);
+        self::assertSame('php', PHPMailer::$validator);
+
+        switch ($kind) {
+            case 'to':
+                $added = $mail->addAddress($unicode);
+                break;
+            case 'cc':
+                $added = $mail->addCC($unicode);
+                break;
+            case 'bcc':
+                $added = $mail->addBCC($unicode);
+                break;
+            default:
+                $added = $mail->addReplyTo($unicode);
+        }
+        self::assertTrue($added);
+        self::assertSame(PHPMailer::CHARSET_UTF8, $mail->CharSet);
+        self::assertSame('eai', PHPMailer::$validator);
+        self::assertFalse($mail->needsSMTPUTF8());
+        self::assertTrue($mail->preSend(), $mail->ErrorInfo);
+        self::assertTrue($mail->needsSMTPUTF8());
+        self::assertSame($idn, $mail->getToAddresses()[0][0]);
+        $addresses = [
+            'to' => $mail->getToAddresses(),
+            'cc' => $mail->getCcAddresses(),
+            'bcc' => $mail->getBccAddresses(),
+            'reply' => $mail->getReplyToAddresses(),
+        ];
+        $index = $kind === 'to' ? 1 : 0;
+        self::assertSame($unicode, $addresses[$kind][$index][0]);
+        self::assertTrue($mail->preSend(), $mail->ErrorInfo);
+        self::assertTrue($mail->needsSMTPUTF8());
+    }
+
+    public static function queuedRecipientKinds()
+    {
+        return [['to'], ['cc'], ['bcc'], ['reply']];
+    }
+
+    public function testQueuedIdnDoesNotOverrideExplicitValidatorOrLaterCharsetChange()
+    {
+        if (!PHPMailer::idnSupported()) {
+            self::markTestSkipped('Both intl and mbstring extensions are required.');
+        }
+        $mail = new PHPMailer();
+        PHPMailer::$validator = 'eai';
+        self::assertTrue($mail->addAddress("\xC3\xBCser@caf\xC3\xA9.example"));
+        self::assertSame(PHPMailer::CHARSET_ISO88591, $mail->CharSet);
+        PHPMailer::$validator = 'php';
+        $mail = new PHPMailer();
+        $mail->Body = 'Test';
+        self::assertTrue($mail->addAddress("\xC3\xBCser@caf\xC3\xA9.example"));
+        self::assertSame(PHPMailer::CHARSET_UTF8, $mail->CharSet);
+        $mail->CharSet = PHPMailer::CHARSET_ISO88591;
+        self::assertTrue($mail->preSend(), $mail->ErrorInfo);
+        self::assertFalse($mail->needsSMTPUTF8());
+    }
+
+    public function testQueuedUtf8LocalPartIsUsedInSmtpEnvelope()
+    {
+        if (!PHPMailer::idnSupported()) {
+            self::markTestSkipped('Both intl and mbstring extensions are required.');
+        }
+        PHPMailer::$validator = 'php';
+        $mail = new PHPMailer();
+        $mail->Body = 'Test';
+        $mail->setFrom('sender@example.com');
+        $idn = "user@caf\xC3\xA9.example";
+        $unicode = "\xC3\xBCser@caf\xC3\xA9.example";
+        self::assertTrue($mail->addAddress($idn));
+        self::assertTrue($mail->addAddress($unicode));
+        $smtp = new SMTPUTF8StateTestSMTP();
+        $mail->isSMTP();
+        $mail->SMTPKeepAlive = true;
+        $mail->setSMTPInstance($smtp);
+        self::assertTrue($mail->send(), $mail->ErrorInfo);
+        self::assertSame(['MAIL FROM:<sender@example.com> SMTPUTF8'], $smtp->commands);
+        self::assertSame([$idn, $unicode], $smtp->recipients);
+    }
+
     public function testQueuedIdnDoesNotDuplicateAnExistingPunycodeAddress()
     {
         if (!PHPMailer::idnSupported()) {
@@ -250,6 +348,7 @@ final class SMTPUTF8StateTest extends TestCase
 class SMTPUTF8StateTestSMTP extends SMTP
 {
     public $commands = [];
+    public $recipients = [];
     public $supportsSMTPUTF8 = true;
 
     public function connected()
@@ -271,6 +370,8 @@ class SMTPUTF8StateTestSMTP extends SMTP
 
     public function recipient($address, $dsn = '')
     {
+        $this->recipients[] = $address;
+
         return true;
     }
 

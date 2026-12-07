@@ -1195,16 +1195,18 @@ class PHPMailer
         $params = [$kind, $address, $name];
         //Enqueue addresses with IDN until we know the PHPMailer::$CharSet.
         //Domain is assumed to be whatever is after the last @ symbol in the address
-        if ($this->has8bitChars(substr($address, ++$pos))) {
+        if ($this->has8bitChars(substr($address, $pos + 1))) {
             if (static::idnSupported()) {
                 if ('Reply-To' !== $kind) {
                     if (!array_key_exists($address, $this->RecipientsQueue)) {
                         $this->RecipientsQueue[$address] = $params;
+                        $this->autoConfigureAddressValidator(substr($address, 0, $pos));
 
                         return true;
                     }
                 } elseif (!array_key_exists($address, $this->ReplyToQueue)) {
                     $this->ReplyToQueue[$address] = $params;
+                    $this->autoConfigureAddressValidator(substr($address, 0, $pos));
 
                     return true;
                 }
@@ -1248,15 +1250,7 @@ class PHPMailer
      */
     protected function addAnAddress($kind, $address, $name = '')
     {
-        if (
-            self::$validator === 'php' &&
-            ((bool) preg_match('/[\x80-\xFF]/', $address))
-        ) {
-            //The caller has not altered the validator and is sending to an address
-            //with UTF-8, so assume that they want UTF-8 support instead of failing
-            $this->CharSet = self::CHARSET_UTF8;
-            self::$validator = 'eai';
-        }
+        $this->autoConfigureAddressValidator($address);
         if (!in_array($kind, ['to', 'cc', 'bcc', 'Reply-To'])) {
             $error_message = sprintf(
                 '%s: %s',
@@ -1271,6 +1265,7 @@ class PHPMailer
 
             return false;
         }
+
         if (!static::validateAddress($address)) {
             $error_message = sprintf(
                 '%s (%s): %s',
@@ -1304,6 +1299,19 @@ class PHPMailer
             return true;
         }
         return false;
+    }
+
+    /**
+     * Select UTF-8 and the EAI validator when the default validator cannot handle an address.
+     *
+     * @param string $address The address or local part to check
+     */
+    protected function autoConfigureAddressValidator($address)
+    {
+        if (self::$validator === 'php' && $this->has8bitChars($address)) {
+            $this->CharSet = self::CHARSET_UTF8;
+            self::$validator = 'eai';
+        }
     }
 
     /**
