@@ -1308,6 +1308,7 @@ class PHPMailer
      * Note that quotes in the name part are removed.
      *
      * @deprecated This method will be removed in the next major release of PHPMailer.
+     * @see examples/parse_addresses.phps for a replacement
      * @see https://github.com/pear/Mail/blob/master/Mail/RFC822.php A more careful implementation
      *
      * @param string $addrstr The address list string
