@@ -1746,15 +1746,15 @@ class PHPMailer
             //Unicode in the local parts of any addresses, it is sent
             //using SMTPUTF8. If not, it is sent using
             //punycode-encoded domains and plain SMTP.
-            if (
+            //This is decided afresh for each message, so that one message
+            //that needs SMTPUTF8 does not make all later ones need it too.
+            $this->UseSMTPUTF8 = (
                 static::CHARSET_UTF8 === strtolower($this->CharSet) &&
                 ($this->anyAddressHasUnicodeLocalPart($this->RecipientsQueue) ||
                  $this->anyAddressHasUnicodeLocalPart(array_keys($this->all_recipients)) ||
                  $this->anyAddressHasUnicodeLocalPart($this->ReplyToQueue) ||
                  $this->addressHasUnicodeLocalPart($this->From))
-            ) {
-                $this->UseSMTPUTF8 = true;
-            }
+            );
             //Dequeue recipient and Reply-To addresses with IDN
             foreach (array_merge($this->RecipientsQueue, $this->ReplyToQueue) as $params) {
                 if (!$this->UseSMTPUTF8) {
