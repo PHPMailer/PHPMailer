@@ -13,7 +13,7 @@
 
 namespace PHPMailer\Test\PHPMailer;
 
-use PHPMailer\PHPMailer\SMTP;
+use PHPMailer\Test\SMTPScriptedServer;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**
@@ -37,25 +37,18 @@ final class SMTPReplyCodeTest extends TestCase
         if (stripos(PHP_OS, 'WIN') === 0) {
             self::markTestSkipped('Needs UNIX socket pairs');
         }
-        $pair = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
-        if (false === $pair) {
+        $smtp = new SMTPScriptedServer();
+        $smtp->Timelimit = 2;
+        $smtp->replies = $reply;
+        if (!$smtp->connect('mail.example.com')) {
             self::markTestSkipped('Could not create a socket pair');
         }
-        $smtp = new SMTP();
-        $smtp->Timelimit = 2;
-        $property = new \ReflectionProperty($smtp, 'smtp_conn');
-        if (\PHP_VERSION_ID < 80100) {
-            $property->setAccessible(true);
-        }
-        $property->setValue($smtp, $pair[0]);
-        fwrite($pair[1], $reply);
 
         self::assertFalse($smtp->mail('sender@example.com'));
         $error = $smtp->getError();
         self::assertSame((int) substr($reply, 0, 3), $error['smtp_code']);
         self::assertSame($code_ex, (string) $error['smtp_code_ex']);
         self::assertSame($detail, $error['detail']);
-        fclose($pair[1]);
     }
 
     /**

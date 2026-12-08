@@ -14,6 +14,7 @@
 namespace PHPMailer\Test\PHPMailer;
 
 use PHPMailer\PHPMailer\SMTP;
+use PHPMailer\Test\SMTPScriptedServer;
 use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 
 /**
@@ -37,13 +38,10 @@ final class SMTPDebugCredentialsTest extends TestCase
         if (stripos(PHP_OS, 'WIN') === 0) {
             self::markTestSkipped('Needs UNIX socket pairs');
         }
-        $pair = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
-        $smtp = new SMTP();
-        $property = new \ReflectionProperty($smtp, 'smtp_conn');
-        if (\PHP_VERSION_ID < 80100) {
-            $property->setAccessible(true);
+        $smtp = new SMTPScriptedServer();
+        if (!$smtp->connect('mail.example.com')) {
+            self::markTestSkipped('Could not create a socket pair');
         }
-        $property->setValue($smtp, $pair[0]);
         $output = '';
         $smtp->do_debug = $level;
         $smtp->Debugoutput = static function ($str) use (&$output) {
@@ -51,9 +49,8 @@ final class SMTPDebugCredentialsTest extends TestCase
         };
 
         $smtp->client_send($data . SMTP::LE, $command);
-        self::assertSame($data . SMTP::LE, fgets($pair[1]), 'The command itself must be sent unchanged');
-        fclose($pair[0]);
-        fclose($pair[1]);
+        self::assertSame($data . SMTP::LE, $smtp->received(), 'The command itself must be sent unchanged');
+        $smtp->close();
 
         return $output;
     }
