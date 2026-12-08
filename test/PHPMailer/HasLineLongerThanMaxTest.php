@@ -153,6 +153,10 @@ final class HasLineLongerThanMaxTest extends PreSendTestCase
         $this->Mail->Body = $oklen . $badlen . $oklen . $badlen;
         $this->buildBody();
         self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
-        self::assertSame('quoted-printable', $this->Mail->Encoding, 'Long line did not override transfer encoding');
+        self::assertStringContainsString(
+            'Content-Transfer-Encoding: quoted-printable',
+            $this->Mail->getSentMIMEMessage(),
+            'Long line did not override transfer encoding'
+        );
     }
 }

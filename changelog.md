@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* The transfer encoding PHPMailer picks for a message (a 7-bit downgrade, or quoted-printable for long lines) no longer stays in `Encoding` for the next message sent with the same instance; an 8-bit body could be sent declared as 7bit after an ASCII-only message. An `Encoding` you set yourself is kept. See #3416.
 * The DSN `NOTIFY` parameter is now only added to `RCPT TO` if the server supports DSN, as RFC 3461 requires; servers without DSN rejected the recipient. A `dsn` value with none of `NEVER`, `SUCCESS`, `FAILURE` or `DELAY` no longer produces an empty `NOTIFY=`.
 
 ## Version 7.5.0 (December 7th, 2026)
