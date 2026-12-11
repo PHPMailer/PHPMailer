@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* `DSNConfigurator` no longer accepts the `UseSMTPUTF8` option. PHPMailer sets it itself while sending, depending on the addresses and the server, so it can't usefully be set from a DSN; before, `?UseSMTPUTF8=false` was assigned as the string `"false"` and switched SMTPUTF8 mode *on*.
 * The DSN `NOTIFY` parameter is now only added to `RCPT TO` if the server supports DSN, as RFC 3461 requires; servers without DSN rejected the recipient. A `dsn` value with none of `NEVER`, `SUCCESS`, `FAILURE` or `DELAY` no longer produces an empty `NOTIFY=`.
 
 ## Version 7.5.0 (December 7th, 2026)
