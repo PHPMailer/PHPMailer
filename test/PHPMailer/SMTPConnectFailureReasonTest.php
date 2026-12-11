@@ -97,4 +97,15 @@ final class SMTPConnectFailureReasonTest extends TestCase
         self::assertStringNotContainsString('QUIT', $mail->ErrorInfo);
         self::assertStringNotContainsString('QUIT', $smtp->received(), 'QUIT was sent during TLS negotiation');
     }
+
+    /**
+     * A server that answers the greeting with 421 is shutting down, so the connection has failed.
+     */
+    public function testRejectedGreetingFailsTheConnection()
+    {
+        list($mail) = $this->mailerWithServer("421 4.3.2 Service not available\r\n");
+        $mail->SMTPAuth = false;
+
+        self::assertFalse($mail->smtpConnect());
+    }
 }

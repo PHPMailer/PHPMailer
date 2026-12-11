@@ -2475,7 +2475,9 @@ class PHPMailer
                     } else {
                         $hello = $this->serverHostname();
                     }
-                    $this->smtp->hello($hello);
+                    if (!$this->smtp->hello($hello)) {
+                        throw new Exception($this->getSmtpErrorMessage('connect_host'));
+                    }
                     //Automatically enable TLS encryption if:
                     //* it's not disabled
                     //* we are not connecting to localhost
@@ -2499,7 +2501,9 @@ class PHPMailer
                             throw new Exception($message);
                         }
                         //We must resend EHLO after TLS negotiation
-                        $this->smtp->hello($hello);
+                        if (!$this->smtp->hello($hello)) {
+                            throw new Exception($this->getSmtpErrorMessage('connect_host'));
+                        }
                     }
                     if (
                         $this->SMTPAuth && !$this->smtp->authenticate(
