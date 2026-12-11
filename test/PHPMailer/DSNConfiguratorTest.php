@@ -300,4 +300,156 @@ final class DSNConfiguratorTest extends TestCase
         self::assertFalse($this->Mail->AllowEmpty);
         self::assertFalse($this->Mail->do_verp);
     }
+
+    /**
+     * The options DSNConfigurator parses as booleans.
+     *
+     * Listed by hand rather than derived from PHPMailer's property defaults, so that an
+     * option stays tested whatever its default value is.
+     *
+     * @var string[]
+     */
+    private static $booleanOptions = [
+        'AllowEmpty',
+        'DKIM_copyHeaderFields',
+        'SMTPAutoTLS',
+        'SMTPKeepAlive',
+        'SingleTo',
+        'UseSendmailOptions',
+        'do_verp',
+    ];
+
+    /**
+     * Test the value spellings a boolean option accepts.
+     *
+     * @dataProvider dataBooleanOptionValues
+     *
+     * @param string $value    Value as it appears in the DSN.
+     * @param bool   $expected Expected parsed value.
+     */
+    public function testBooleanOptionValueSpellings($value, $expected)
+    {
+        $configurator = new DSNConfigurator();
+
+        $configurator->configure($this->Mail, 'smtp://localhost?SMTPKeepAlive=' . $value);
+
+        self::assertSame($expected, $this->Mail->SMTPKeepAlive);
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataBooleanOptionValues()
+    {
+        return [
+            'true'        => ['true', true],
+            'TRUE'        => ['TRUE', true],
+            'True'        => ['True', true],
+            'on'          => ['on', true],
+            'yes'         => ['yes', true],
+            '1'           => ['1', true],
+            'false'       => ['false', false],
+            'FALSE'       => ['FALSE', false],
+            'False'       => ['False', false],
+            'off'         => ['off', false],
+            'no'          => ['no', false],
+            '0'           => ['0', false],
+            'empty value' => ['', false],
+        ];
+    }
+
+    /**
+     * Test that each boolean option is parsed as a boolean, in both directions.
+     *
+     * @dataProvider dataBooleanOptions
+     *
+     * @param string $option Name of an option parsed as a boolean.
+     */
+    public function testEachBooleanOptionIsParsedAsBoolean($option)
+    {
+        $configurator = new DSNConfigurator();
+
+        $values = [
+            'false' => false,
+            'no' => false,
+            '0' => false,
+            'true' => true,
+            'on' => true,
+            '1' => true,
+        ];
+
+        foreach ($values as $value => $expected) {
+            $mailer = new PHPMailer();
+            $configurator->configure($mailer, 'smtp://localhost?' . $option . '=' . $value);
+
+            self::assertSame($expected, $mailer->$option, $option . '=' . $value . ' was not parsed as a boolean');
+        }
+    }
+
+    /**
+     * Test that each boolean option rejects a value which is not a boolean.
+     *
+     * @dataProvider dataBooleanOptions
+     *
+     * @param string $option Name of an option parsed as a boolean.
+     */
+    public function testEachBooleanOptionRejectsANonBooleanValue($option)
+    {
+        $configurator = new DSNConfigurator();
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid value for option "' . $option . '": "ture"');
+
+        $configurator->configure($this->Mail, 'smtp://localhost?' . $option . '=ture');
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataBooleanOptions()
+    {
+        $data = [];
+        foreach (self::$booleanOptions as $option) {
+            $data[$option] = [$option];
+        }
+
+        return $data;
+    }
+
+    /**
+     * Test that properties PHPMailer manages itself can't be set from a DSN.
+     *
+     * @dataProvider dataOptionsNotSettableFromDSN
+     *
+     * @param string $option Name of the property.
+     * @param string $value  Value as it appears in the DSN.
+     */
+    public function testOptionNotSettableFromDSN($option, $value)
+    {
+        $configurator = new DSNConfigurator();
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Unknown option: "' . $option . '".');
+
+        $configurator->configure($this->Mail, 'smtp://localhost?' . $option . '=' . $value);
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataOptionsNotSettableFromDSN()
+    {
+        return [
+            'UseSMTPUTF8=true'  => ['UseSMTPUTF8', 'true'],
+            'UseSMTPUTF8=false' => ['UseSMTPUTF8', 'false'],
+            'SMTPAuth=true'     => ['SMTPAuth', 'true'],
+            'ErrorInfo'         => ['ErrorInfo', 'x'],
+        ];
+    }
 }

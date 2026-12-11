@@ -182,6 +182,7 @@ class DSNConfigurator
 
         unset($allowedOptions['Mailer']);
         unset($allowedOptions['SMTPAuth']);
+        unset($allowedOptions['UseSMTPUTF8']);
         unset($allowedOptions['Username']);
         unset($allowedOptions['Password']);
         unset($allowedOptions['Hostname']);
