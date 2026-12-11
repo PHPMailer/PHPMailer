@@ -1380,7 +1380,7 @@ class PHPMailer
 
     /**
      * Parse a string containing one or more RFC822-style comma-separated email addresses
-     * with the form "display name <address>" into an array of name/address pairs.
+     * of the form "display name <address>" into an array of name/address pairs.
      * Uses a simpler parser that does not require the IMAP extension but doesn't support
      * the full RFC822 spec. For full RFC822 support, use the PHP IMAP extension.
      *
