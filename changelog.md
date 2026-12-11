@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* `smtpConnect()` now fails when the server rejects `EHLO`/`HELO` (for example with `421`), instead of reporting a connection that the next command then fails on.
 * The DSN `NOTIFY` parameter is now only added to `RCPT TO` if the server supports DSN, as RFC 3461 requires; servers without DSN rejected the recipient. A `dsn` value with none of `NEVER`, `SUCCESS`, `FAILURE` or `DELAY` no longer produces an empty `NOTIFY=`.
 
 ## Version 7.5.0 (December 7th, 2026)
