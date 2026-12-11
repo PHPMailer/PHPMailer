@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* The transfer encoding PHPMailer picks for a message (a 7-bit downgrade, or quoted-printable for long lines) no longer stays in `Encoding` for the next message sent with the same instance; an 8-bit body could be sent declared as 7bit after an ASCII-only message. An `Encoding` you set yourself is kept. See #3416.
 * `DSNConfigurator` no longer accepts the `UseSMTPUTF8` option. PHPMailer sets it itself while sending, depending on the addresses and the server, so it can't usefully be set from a DSN; before, `?UseSMTPUTF8=false` was assigned as the string `"false"` and switched SMTPUTF8 mode *on*.
 * `smtpConnect()` now fails when the server rejects `EHLO`/`HELO` (for example with `421`), instead of reporting a connection that the next command then fails on.
 * The DSN `NOTIFY` parameter is now only added to `RCPT TO` if the server supports DSN, as RFC 3461 requires; servers without DSN rejected the recipient. A `dsn` value with none of `NEVER`, `SUCCESS`, `FAILURE` or `DELAY` no longer produces an empty `NOTIFY=`.

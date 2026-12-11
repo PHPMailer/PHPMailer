@@ -1823,11 +1823,17 @@ class PHPMailer
 
             //Create body before headers in case body makes changes to headers (e.g. altering transfer encoding)
             $this->MIMEHeader = '';
-            $this->MIMEBody = $this->createBody();
-            //createBody may have added some headers, so retain them
-            $tempheaders = $this->MIMEHeader;
-            $this->MIMEHeader = $this->createHeader();
-            $this->MIMEHeader .= $tempheaders;
+            //createBody may change Encoding for this message only, so keep the value that was set
+            $encoding = $this->Encoding;
+            try {
+                $this->MIMEBody = $this->createBody();
+                //createBody may have added some headers, so retain them
+                $tempheaders = $this->MIMEHeader;
+                $this->MIMEHeader = $this->createHeader();
+                $this->MIMEHeader .= $tempheaders;
+            } finally {
+                $this->Encoding = $encoding;
+            }
 
             //To capture the complete message when using mail(), create
             //an extra header list which createHeader() doesn't fold in
