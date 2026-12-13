@@ -4420,7 +4420,7 @@ class PHPMailer
      */
     public function alternativeExists()
     {
-        return !empty($this->AltBody);
+        return !empty($this->AltBody) || '0' === $this->AltBody;
     }
 
     /**
