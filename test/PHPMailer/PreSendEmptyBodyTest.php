@@ -68,6 +68,35 @@ final class PreSendEmptyBodyTest extends PreSendTestCase
     }
 
     /**
+     * @covers \PHPMailer\PHPMailer\PHPMailer::alternativeExists
+     * @covers \PHPMailer\PHPMailer\PHPMailer::msgHTML
+     */
+    public function testZeroAlternativeBodyIsPreserved()
+    {
+        $this->Mail->isSMTP();
+        $this->Mail->msgHTML('<p>0</p>');
+
+        self::assertSame('0', $this->Mail->AltBody);
+        self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
+        $message = $this->Mail->getSentMIMEMessage();
+        self::assertStringContainsString('multipart/alternative', $message);
+        self::assertStringContainsString("\r\n\r\n0\r\n", $message);
+    }
+
+    /**
+     * @covers \PHPMailer\PHPMailer\PHPMailer::alternativeExists
+     * @dataProvider dataEmptyBody
+     *
+     * @param mixed $body The value for the AltBody property.
+     */
+    public function testEmptyAlternativeBodyIsIgnored($body)
+    {
+        $this->Mail->AltBody = $body;
+
+        self::assertFalse($this->Mail->alternativeExists());
+    }
+
+    /**
      * Data provider.
      *
      * @return array
