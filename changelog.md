@@ -6,6 +6,7 @@
 * `DSNConfigurator` no longer accepts the `UseSMTPUTF8` option. PHPMailer sets it itself while sending, depending on the addresses and the server, so it can't usefully be set from a DSN; before, `?UseSMTPUTF8=false` was assigned as the string `"false"` and switched SMTPUTF8 mode *on*.
 * `smtpConnect()` now fails when the server rejects `EHLO`/`HELO` (for example with `421`), instead of reporting a connection that the next command then fails on.
 * The DSN `NOTIFY` parameter is now only added to `RCPT TO` if the server supports DSN, as RFC 3461 requires; servers without DSN rejected the recipient. A `dsn` value with none of `NEVER`, `SUCCESS`, `FAILURE` or `DELAY` no longer produces an empty `NOTIFY=`.
+* EHLO extension keywords and `AUTH` mechanism names are now recognised whatever their case, as RFC 5321 section 2.4 and RFC 4954 section 3 require. A server advertising `starttls` or `auth` in lower case was treated as not supporting them, so opportunistic TLS was skipped and authentication failed. `getServerExtList()` now returns the keywords in upper case.
 
 ## Version 7.5.0 (December 7th, 2026)
 * New `dsnRet` and `dsnEnvid` properties add the DSN `RET` and `ENVID` parameters (RFC 3461) to the SMTP `MAIL` command, if the server supports DSN. Based on #2157 by @vjardin.

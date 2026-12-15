@@ -994,7 +994,8 @@ class SMTP
                     $name = $type;
                     $fields = $fields[0];
                 } else {
-                    $name = array_shift($fields);
+                    //Extension keywords are not case-sensitive (RFC 5321 section 2.4)
+                    $name = strtoupper(array_shift($fields));
                     switch ($name) {
                         case 'SIZE':
                             $fields = ($fields ? $fields[0] : 0);
@@ -1003,6 +1004,8 @@ class SMTP
                             if (!is_array($fields)) {
                                 $fields = [];
                             }
+                            //SASL mechanism names are not case-sensitive either (RFC 4954 section 3)
+                            $fields = array_map('strtoupper', $fields);
                             break;
                         default:
                             $fields = true;
