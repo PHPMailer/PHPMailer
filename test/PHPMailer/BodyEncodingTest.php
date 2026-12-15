@@ -138,6 +138,42 @@ final class BodyEncodingTest extends PreSendTestCase
     }
 
     /**
+     * SMTPUTF8 mode sends the body as 8bit even if base64 was requested,
+     * so lines that are too long must still switch it to quoted-printable.
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::createBody
+     */
+    public function testLongLinesForceQuotedPrintableWithBase64AndSMTPUTF8()
+    {
+        if (!PHPMailer::idnSupported()) {
+            self::markTestSkipped('Both intl and mbstring extensions are required.');
+        }
+        $validator = PHPMailer::$validator;
+        $this->Mail->CharSet = PHPMailer::CHARSET_UTF8;
+        $this->Mail->Encoding = PHPMailer::ENCODING_BASE64;
+        $this->Mail->Body = 'Grüße ' . str_repeat('A', PHPMailer::MAX_LINE_LENGTH + 5);
+        $this->buildBody();
+        //A Unicode local part needs SMTPUTF8
+        $added = $this->Mail->addAddress('jörg@example.com');
+        $result = $this->Mail->preSend();
+        PHPMailer::$validator = $validator;
+
+        self::assertTrue($added);
+        self::assertTrue($result, $this->Mail->ErrorInfo);
+        self::assertTrue($this->Mail->needsSMTPUTF8());
+        $message = $this->Mail->getSentMIMEMessage();
+        self::assertStringContainsString(
+            'Content-Transfer-Encoding: quoted-printable',
+            $message,
+            'Long line did not cause quoted-printable override in SMTPUTF8 mode'
+        );
+        self::assertFalse(
+            PHPMailer::hasLineLongerThanMax($message),
+            'Message contains a line longer than RFC 5322 allows'
+        );
+    }
+
+    /**
      * Invalid Encoding property values should fail during preSend.
      *
      * @covers \PHPMailer\PHPMailer\PHPMailer::createHeader
