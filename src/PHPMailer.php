@@ -1549,13 +1549,14 @@ class PHPMailer
         if (null === $patternselect) {
             $patternselect = static::$validator;
         }
+        //Reject line breaks in addresses; it's valid RFC5322, but not RFC5321
+        //This comes first so that a custom validator can't let them through
+        if (strpos($address, "\n") !== false || strpos($address, "\r") !== false) {
+            return false;
+        }
         //Don't allow strings as callables, see SECURITY.md and CVE-2021-3603
         if (is_callable($patternselect) && !is_string($patternselect)) {
             return call_user_func($patternselect, $address);
-        }
-        //Reject line breaks in addresses; it's valid RFC5322, but not RFC5321
-        if (strpos($address, "\n") !== false || strpos($address, "\r") !== false) {
-            return false;
         }
         switch ($patternselect) {
             case 'pcre': //Deprecated, kept for BC
@@ -3033,7 +3034,10 @@ class PHPMailer
         } //Other values result in no X-Mailer header
 
         if ('' !== $this->ConfirmReadingTo) {
-            $result .= $this->headerLine('Disposition-Notification-To', '<' . $this->ConfirmReadingTo . '>');
+            $result .= $this->headerLine(
+                'Disposition-Notification-To',
+                '<' . $this->secureHeader($this->ConfirmReadingTo) . '>'
+            );
         }
 
         //Add custom headers
@@ -3460,7 +3464,11 @@ class PHPMailer
             $encoding = $this->Encoding;
         }
         $result .= $this->textLine('--' . $boundary);
-        $result .= sprintf('Content-Type: %s; charset=%s', $contentType, $charSet);
+        $result .= sprintf(
+            'Content-Type: %s; charset=%s',
+            $this->secureHeader($contentType),
+            $this->secureHeader($charSet)
+        );
         $result .= static::$LE;
         //RFC1341 part 5 says 7bit is assumed if not specified
         if (static::ENCODING_7BIT !== $encoding) {
@@ -3909,7 +3917,7 @@ class PHPMailer
         //7-bit charsets such as ISO-2022-JP or UTF-7 write non-ASCII text with ASCII bytes,
         //so only an ASCII-compatible charset can be relabelled as us-ascii
         if ($this->has8bitChars($str) || $this->is7bitStatefulCharset()) {
-            $charset = $this->CharSet;
+            $charset = $this->secureHeader($this->CharSet);
         } else {
             $charset = static::CHARSET_ASCII;
         }
@@ -4054,7 +4062,7 @@ class PHPMailer
      */
     public function base64EncodeWrapMB($str, $linebreak = null)
     {
-        $start = '=?' . $this->CharSet . '?B?';
+        $start = '=?' . $this->secureHeader($this->CharSet) . '?B?';
         $end = '?=';
         $encoded = '';
         if (null === $linebreak) {
