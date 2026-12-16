@@ -187,6 +187,30 @@ final class CustomHeaderTest extends TestCase
             'Invalid: empty name and empty value' => [
                 'name'  => '  :  ',
             ],
+            'Invalid: colon in name when value is provided separately' => [
+                'name'  => 'X-Test: injected',
+                'value' => 'Some Value',
+            ],
+            'Invalid: whitespace in name' => [
+                'name'  => 'X-Bad Header',
+                'value' => 'Some Value',
+            ],
+            'Invalid: NUL byte in name' => [
+                'name'  => "X-Null\x00Name",
+                'value' => 'Some Value',
+            ],
+            'Invalid: control character in name' => [
+                'name'  => "X-Ctl\x07Name",
+                'value' => 'Some Value',
+            ],
+            'Invalid: non-ASCII character in name' => [
+                'name'  => "X-Caf\xc3\xa9",
+                'value' => 'Some Value',
+            ],
+            'Invalid: NUL byte in value' => [
+                'name'  => 'SomeHeader',
+                'value' => "Some\x00Value",
+            ],
         ];
     }
 
@@ -281,5 +305,39 @@ final class CustomHeaderTest extends TestCase
             $this->Mail->getCustomHeaders(),
             'Custom header does not contain expected update'
         );
+    }
+
+    /**
+     * Tests failing to replace custom headers when the header info provided does not validate.
+     *
+     * @covers       \PHPMailer\PHPMailer\PHPMailer::replaceCustomHeader
+     * @dataProvider dataAddCustomHeaderInvalid
+     *
+     * @param string $name  Custom header name.
+     * @param mixed  $value Optional. Custom header value.
+     */
+    public function testReplaceCustomHeaderInvalid($name, $value = null)
+    {
+        $this->Mail->addCustomHeader('SomeHeader', 'initial');
+
+        self::assertFalse($this->Mail->replaceCustomHeader($name, $value));
+        self::assertSame([['SomeHeader', 'initial']], $this->Mail->getCustomHeaders());
+    }
+
+    /**
+     * Check whether replacing with a bad custom header throws exceptions.
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::replaceCustomHeader
+     *
+     * @throws Exception
+     */
+    public function testReplaceInvalidHeaderException()
+    {
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Invalid header name or value');
+
+        $mail = new PHPMailer(true);
+        $mail->addCustomHeader('SomeHeader', 'initial');
+        $mail->replaceCustomHeader('SomeHeader', "Some\x00Value");
     }
 }

@@ -4573,6 +4573,18 @@ class PHPMailer
         }
         $name = trim($name, self::TRIM_CHARACTERS);
         $value = (null === $value) ? '' : trim($value, self::TRIM_CHARACTERS);
+        //Ensure name matches RFC 5322 ftext (printable US-ASCII except ':') and value contains no CR, LF, or NUL
+        if (
+            empty($name)
+            || !preg_match('/^[\x21-\x39\x3b-\x7e]+$/', $name)
+            || strpbrk($value, "\r\n\0") !== false
+        ) {
+            if ($this->exceptions) {
+                throw new Exception(self::lang('invalid_header'));
+            }
+
+            return false;
+        }
 
         $replaced = false;
         foreach ($this->CustomHeader as $k => $pair) {
@@ -4580,13 +4592,6 @@ class PHPMailer
                 if ($replaced) {
                     unset($this->CustomHeader[$k]);
                     continue;
-                }
-                if (strpbrk($name . $value, "\r\n") !== false) {
-                    if ($this->exceptions) {
-                        throw new Exception(self::lang('invalid_header'));
-                    }
-
-                    return false;
                 }
                 $this->CustomHeader[$k] = [$name, $value];
                 $replaced = true;
@@ -4902,8 +4907,12 @@ class PHPMailer
         }
         $name = trim($name, self::TRIM_CHARACTERS);
         $value = (null === $value) ? '' : trim($value, self::TRIM_CHARACTERS);
-        //Ensure name is not empty, and that neither name nor value contain line breaks
-        if (empty($name) || strpbrk($name . $value, "\r\n") !== false) {
+        //Ensure name matches RFC 5322 ftext (printable US-ASCII except ':') and value contains no CR, LF, or NUL
+        if (
+            empty($name)
+            || !preg_match('/^[\x21-\x39\x3b-\x7e]+$/', $name)
+            || strpbrk($value, "\r\n\0") !== false
+        ) {
             if ($this->exceptions) {
                 throw new Exception(self::lang('invalid_header'));
             }
