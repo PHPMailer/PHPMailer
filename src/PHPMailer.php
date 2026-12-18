@@ -3698,7 +3698,7 @@ class PHPMailer
 
                 $mime[] = sprintf('--%s%s', $boundary, static::$LE);
                 //Only include a filename property if we have one
-                if (!empty($name)) {
+                if ('' !== (string) $name) {
                     $mime[] = sprintf(
                         'Content-Type: %s; name=%s%s',
                         static::secureHeader($type),
@@ -3725,7 +3725,7 @@ class PHPMailer
                 //Allow for bypassing the Content-Disposition header
                 if (!empty($disposition)) {
                     $encoded_name = $this->encodeHeader($this->secureHeader($name));
-                    if (!empty($encoded_name)) {
+                    if ('' !== $encoded_name) {
                         $mime[] = sprintf(
                             'Content-Disposition: %s; filename=%s%s',
                             $disposition,
