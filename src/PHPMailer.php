@@ -4543,9 +4543,9 @@ class PHPMailer
         $value = (null === $value) ? null : trim($value, self::TRIM_CHARACTERS);
 
         foreach ($this->CustomHeader as $k => $pair) {
-            if ($pair[0] == $name) {
+            if ($pair[0] === $name) {
                 // We remove the header if the value is not provided or it matches.
-                if (null === $value ||  $pair[1] == $value) {
+                if (null === $value || $pair[1] === $value) {
                     unset($this->CustomHeader[$k]);
                 }
             }
@@ -4588,7 +4588,7 @@ class PHPMailer
 
         $replaced = false;
         foreach ($this->CustomHeader as $k => $pair) {
-            if ($pair[0] == $name) {
+            if ($pair[0] === $name) {
                 if ($replaced) {
                     unset($this->CustomHeader[$k]);
                     continue;
