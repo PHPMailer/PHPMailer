@@ -998,7 +998,7 @@ class SMTP
                     $name = strtoupper(array_shift($fields));
                     switch ($name) {
                         case 'SIZE':
-                            $fields = ($fields ? $fields[0] : 0);
+                            $fields = ($fields !== [] ? $fields[0] : 0);
                             break;
                         case 'AUTH':
                             if (!is_array($fields)) {
