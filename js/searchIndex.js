@@ -28,12 +28,12 @@ Search.appendIndex(
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\DSNConfigurator\u003A\u003AconfigureSMTP\u0028\u0029",
             "name": "configureSMTP",
-            "summary": "Configure\u0020SMTP.",
+            "summary": "",
             "url": "classes/PHPMailer-PHPMailer-DSNConfigurator.html#method_configureSMTP"
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\DSNConfigurator\u003A\u003AconfigureOptions\u0028\u0029",
             "name": "configureOptions",
-            "summary": "Configure\u0020options.",
+            "summary": "",
             "url": "classes/PHPMailer-PHPMailer-DSNConfigurator.html#method_configureOptions"
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\DSNConfigurator\u003A\u003AparseUrl\u0028\u0029",
@@ -58,7 +58,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\OAuth\u003A\u003A__construct\u0028\u0029",
             "name": "__construct",
-            "summary": "OAuth\u0020constructor.",
+            "summary": "",
             "url": "classes/PHPMailer-PHPMailer-OAuth.html#method___construct"
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\OAuth\u003A\u003AgetGrant\u0028\u0029",
@@ -128,7 +128,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003A__construct\u0028\u0029",
             "name": "__construct",
-            "summary": "Constructor.",
+            "summary": "",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method___construct"
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003A__destruct\u0028\u0029",
@@ -308,7 +308,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AgetSMTPXclientAttributes\u0028\u0029",
             "name": "getSMTPXclientAttributes",
-            "summary": "Get\u0020SMTP\u0020XCLIENT\u0020attributes",
+            "summary": "",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_getSMTPXclientAttributes"
         },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AsmtpSend\u0028\u0029",
