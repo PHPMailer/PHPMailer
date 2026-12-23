@@ -104,7 +104,7 @@ class DSNConfigurator
      *
      * @throws Exception If scheme is invalid
      */
-    private function applyConfig(PHPMailer $mailer, $config)
+    private function applyConfig(PHPMailer $mailer, array $config)
     {
         switch ($config['scheme']) {
             case 'mail':
@@ -139,7 +139,7 @@ class DSNConfigurator
      * @param PHPMailer $mailer PHPMailer instance
      * @param array     $config Configuration
      */
-    private function configureSMTP($mailer, $config)
+    private function configureSMTP(PHPMailer $mailer, array $config)
     {
         $isSMTPS = 'smtps' === $config['scheme'];
 
