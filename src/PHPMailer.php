@@ -3518,7 +3518,6 @@ class PHPMailer
     }
 
     /**
-     * Set the message type.
      * PHPMailer only supports some preset message types, not arbitrary MIME structures.
      */
     protected function setMessageType()
@@ -4549,7 +4548,6 @@ class PHPMailer
     }
 
     /**
-     * Replace a custom header.
      * $name value can be overloaded to contain
      * both header name and value (name:value).
      *
@@ -4757,7 +4755,6 @@ class PHPMailer
     }
 
     /**
-     * Validate a DKIM selector.
      * RFC 6376 defers to RFC5321's `Domain` ABNF syntax for the selector,
      * which is a series of one or more dot-separated `sub-domain`s.
      * Underscores are allowed as `atext` characters, as selectors are
@@ -4881,7 +4878,6 @@ class PHPMailer
     }
 
     /**
-     * Add a custom header.
      * $name value can be overloaded to contain
      * both header name and value (name:value).
      *

@@ -23,7 +23,6 @@ use Yoast\PHPUnitPolyfills\TestCases\TestCase;
 final class ParseAddressesTest extends TestCase
 {
     /**
-     * Verify the expectations.
      *
      * Abstracted out as the same verification needs to be done for every test, just with different data.
      *

@@ -234,7 +234,6 @@ class DSNConfigurator
     }
 
     /**
-     * Parse a URL.
      * Wrapper for the built-in parse_url function to work around a bug in PHP 5.5.
      *
      * @param string $url URL
