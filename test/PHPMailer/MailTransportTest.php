@@ -256,17 +256,17 @@ final class MailTransportTest extends SendTestCase
             'path only' => [
                 '/usr/sbin/sendmail',
                 '/usr/sbin/sendmail',
-                ''
+                '',
             ],
             'with i and t' => [
                 '/usr/sbin/sendmail -i -t',
                 '/usr/sbin/sendmail',
-                ''
+                '',
             ],
             'with f concatenated' => [
                 '/usr/sbin/sendmail -frpath@example.org -i',
                 '/usr/sbin/sendmail',
-                'rpath@example.org'
+                'rpath@example.org',
             ],
             'with f separated' => [
                 '/usr/sbin/sendmail -f rpath@example.org -t',

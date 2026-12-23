@@ -296,7 +296,7 @@ final class MessageDateTest extends TestCase
                 'input'          => "Wed, 1 Jan 2020 00:00:00 +0000\xE2\x80\xA9Bcc: $markerAddr",
                 'injectedMarker' => $markerAddr,
                 'label'          => 'Unicode paragraph separator U+2029',
-            ]
+            ],
         ];
     }
 

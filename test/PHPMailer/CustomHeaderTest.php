@@ -141,7 +141,7 @@ final class CustomHeaderTest extends TestCase
             'Custom headers: duplicate headers' => [
                 'headers' => [
                     ['SomeHeader: Some Value'],
-                    ['SomeHeader', 'Some Value']
+                    ['SomeHeader', 'Some Value'],
                 ],
                 'expected' => [
                     ['SomeHeader', 'Some Value'],

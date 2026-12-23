@@ -112,7 +112,7 @@ $params = [
     'clientId' => $clientId,
     'clientSecret' => $clientSecret,
     'redirectUri' => $redirectUri,
-    'accessType' => 'offline'
+    'accessType' => 'offline',
 ];
 
 $options = [];
@@ -123,8 +123,8 @@ switch ($providerName) {
         $provider = new Google($params);
         $options = [
             'scope' => [
-                'https://mail.google.com/'
-            ]
+                'https://mail.google.com/',
+            ],
         ];
         break;
     case 'Yahoo':
@@ -135,8 +135,8 @@ switch ($providerName) {
         $options = [
             'scope' => [
                 'wl.imap',
-                'wl.offline_access'
-            ]
+                'wl.offline_access',
+            ],
         ];
         break;
     case 'Azure':
@@ -146,8 +146,8 @@ switch ($providerName) {
         $options = [
             'scope' => [
                 'https://outlook.office.com/SMTP.Send',
-                'offline_access'
-            ]
+                'offline_access',
+            ],
         ];
         break;
 }
@@ -182,7 +182,7 @@ if (!isset($_GET['code'])) {
     $token = $provider->getAccessToken(
         'authorization_code',
         [
-            'code' => $_GET['code']
+            'code' => $_GET['code'],
         ]
     );
     //Use this to interact with an API on the users behalf

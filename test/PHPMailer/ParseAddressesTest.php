@@ -326,9 +326,9 @@ final class ParseAddressesTest extends TestCase
                     ['name' => 'Название теста', 'address' => 'encoded@example.org'],
                     [
                         'name' => 'Welcome to our café! Willkommen in unserem Café! Привет в наше кафе!',
-                        'address' => 'encoded3@example.org'
+                        'address' => 'encoded3@example.org',
                     ],
-                ]
+                ],
             ],
 
             // Test cases with invalid addresses.

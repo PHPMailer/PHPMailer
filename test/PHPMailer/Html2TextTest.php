@@ -57,7 +57,7 @@ final class Html2TextTest extends TestCase
             'Plain text with encoded entities' => [
                 'input'    => 'I&ntilde;t&euml;rn&acirc;ti&ocirc;n&agrave;liz&aelig;ti&oslash;n',
                 'expected' => 'Iñtërnâtiônàlizætiøn',
-                'charset'  => PHPMailer::CHARSET_UTF8
+                'charset'  => PHPMailer::CHARSET_UTF8,
             ],
 
             'Simple HTML, including HTML comment and encoded quotes' => [
