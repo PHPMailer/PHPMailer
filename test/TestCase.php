@@ -49,7 +49,7 @@ abstract class TestCase extends PolyfillTestCase
      */
     protected $propertyChanges = [
         'SMTPDebug'   => SMTP::DEBUG_CONNECTION, // Full debug output.
-        'Debugoutput' => ['PHPMailer\Test\DebugLogTestListener', 'debugLog'],
+        'Debugoutput' => [DebugLogTestListener::class, 'debugLog'],
     ];
 
     /**
