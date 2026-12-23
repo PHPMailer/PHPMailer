@@ -13,9 +13,9 @@
 
 namespace PHPMailer\Test\PHPMailer;
 
-use ReflectionMethod;
-use PHPMailer\Test\TestCase;
 use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\Test\TestCase;
+use ReflectionMethod;
 
 /**
  * Test localized error message functionality.
