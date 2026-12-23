@@ -176,7 +176,7 @@ final class ParseAddressesTest extends TestCase
         ];
     }
 
-     /**
+    /**
      * Test if email addresses are parsed and split into a name and address.
      *
      * @dataProvider dataParseEmailString
