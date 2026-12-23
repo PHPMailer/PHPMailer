@@ -25,9 +25,6 @@ final class PHPMailerTest extends SendTestCase
 {
     private $Smtp;
 
-    /**
-     * Test low priority.
-     */
     public function testLowPriority()
     {
         $this->Mail->Priority = 5;
@@ -767,9 +764,6 @@ EOT;
         $this->Mail->smtpClose();
     }
 
-    /**
-     * Test addressing.
-     */
     public function testAddressing()
     {
         self::assertFalse($this->Mail->addAddress(''), 'Empty address accepted');
@@ -793,9 +787,6 @@ EOT;
         $this->Mail->clearBCCs();
     }
 
-    /**
-     * Test address escaping.
-     */
     public function testAddressEscaping()
     {
         $this->Mail->Subject .= ': Address escaping';

@@ -231,7 +231,6 @@ final class ParseAddressesTest extends TestCase
      *
      * @param string $addrstr  The address list string.
      * @param array  $expected The expected function output.
-     * @param string $charset  Optional. The charset to use.
      */
     public function testAddressSplitting($addrstr, $expected)
     {
@@ -350,7 +349,6 @@ final class ParseAddressesTest extends TestCase
      *
      * @requires extension mbstring
      *
-     * @param string $addrstr  The header string.
      * @param array  $expected The expected function output.
      */
     public function testDecodeHeader($str, $expected)

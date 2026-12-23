@@ -136,8 +136,6 @@ class DSNConfigurator
     }
 
     /**
-     * Configure SMTP.
-     *
      * @param PHPMailer $mailer PHPMailer instance
      * @param array     $config Configuration
      */
@@ -169,8 +167,6 @@ class DSNConfigurator
     }
 
     /**
-     * Configure options.
-     *
      * @param PHPMailer $mailer  PHPMailer instance
      * @param array     $options Options
      *
