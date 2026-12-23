@@ -675,7 +675,7 @@ class SMTP
                 } catch (\Exception $e) {
                     // We catch all exceptions and convert them to PHPMailer exceptions to be able to
                     // handle them correctly later
-                    throw new Exception("SMTP authentication error", 0, $e);
+                    throw new Exception('SMTP authentication error', 0, $e);
                 }
                 /*
                  * An SMTP command line can have a maximum length of 512 bytes, including the command name,
@@ -1176,7 +1176,7 @@ class SMTP
      */
     public function xclient(array $vars)
     {
-        $xclient_options = "";
+        $xclient_options = '';
         foreach ($vars as $key => $value) {
             if (!in_array($key, self::$xclient_allowed_attributes)) {
                 $this->setError("Invalid XCLIENT attribute name: $key");
