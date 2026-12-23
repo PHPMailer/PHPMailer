@@ -1403,7 +1403,7 @@ class PHPMailer
                     ];
                 }
             } else {
-                $parsed = static::parseEmailString($address);
+                $parsed = self::parseEmailString($address);
                 $email = $parsed['email'];
                 if (static::validateAddress($email)) {
                     $name = static::decodeHeader($parsed['name'], $charset);
