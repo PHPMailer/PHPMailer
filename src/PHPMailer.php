@@ -4688,8 +4688,6 @@ class PHPMailer
      * Sanitise and validate an X-Priority header value.
      * @see https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxcmail/2bb19f1b-b35e-4966-b1cb-1afd044e83ab
      *
-     * @param $priority
-     *
      * @return int|null
      */
     private static function sanitisePriority($priority)
