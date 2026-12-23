@@ -36,7 +36,7 @@ class DSNConfigurator
     /**
      * Create new PHPMailer instance configured by DSN.
      *
-     * @param string $dsn        DSN
+     * @param string $dsn
      * @param bool   $exceptions Should we throw external exceptions?
      *
      * @return PHPMailer
@@ -59,7 +59,7 @@ class DSNConfigurator
      * user-provided DSN strings without strict validation of all parameters.
      *
      * @param PHPMailer $mailer PHPMailer instance
-     * @param string    $dsn    DSN
+     * @param string    $dsn
      *
      * @return PHPMailer
      */
@@ -75,7 +75,7 @@ class DSNConfigurator
     /**
      * Parse DSN string.
      *
-     * @param string $dsn DSN
+     * @param string $dsn
      *
      * @throws Exception If DSN is malformed
      *
@@ -168,7 +168,7 @@ class DSNConfigurator
 
     /**
      * @param PHPMailer $mailer  PHPMailer instance
-     * @param array     $options Options
+     * @param array     $options
      *
      * @throws Exception If option is unknown, or a boolean option has an invalid value
      */
@@ -236,7 +236,7 @@ class DSNConfigurator
     /**
      * Wrapper for the built-in parse_url function to work around a bug in PHP 5.5.
      *
-     * @param string $url URL
+     * @param string $url
      *
      * @return array|false
      */

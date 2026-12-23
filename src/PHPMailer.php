@@ -900,11 +900,11 @@ class PHPMailer
      * claims to be sendmail), don't pass params (not a perfect fix,
      * but it will do).
      *
-     * @param string      $to      To
-     * @param string      $subject Subject
+     * @param string      $to
+     * @param string      $subject
      * @param string      $body    Message Body
      * @param string      $header  Additional Header(s)
-     * @param string|null $params  Params
+     * @param string|null $params
      *
      * @return bool
      */
@@ -5575,8 +5575,8 @@ class PHPMailer
      * Create the DKIM header and body in a new message header.
      *
      * @param string $headers_line Header lines
-     * @param string $subject      Subject
-     * @param string $body         Body
+     * @param string $subject
+     * @param string $body
      *
      * @throws Exception
      *
