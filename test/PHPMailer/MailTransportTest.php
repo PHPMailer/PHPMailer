@@ -85,7 +85,7 @@ final class MailTransportTest extends SendTestCase
     {
         $this->Mail->Body = 'Sending via mail()';
         $this->buildBody();
-        $this->Mail->Subject = $this->Mail->Subject . ': mail()';
+        $this->Mail->Subject .= ': mail()';
         $this->Mail->clearAddresses();
         $this->Mail->clearCCs();
         $this->Mail->clearBCCs();
@@ -127,7 +127,7 @@ final class MailTransportTest extends SendTestCase
     {
         $this->Mail->Body = 'Sending via mail()';
         $this->buildBody();
-        $this->Mail->Subject = $this->Mail->Subject . ': mail()';
+        $this->Mail->Subject .= ': mail()';
         $this->Mail->clearAddresses();
         for ($i = 1; $i <= 100; ++$i) {
             $this->Mail->addAddress('recipient' . $i . '@example.com', 'Recipient ' . $i);
@@ -173,7 +173,7 @@ final class MailTransportTest extends SendTestCase
 
         $this->Mail->Body = 'Sending via mail()';
         $this->buildBody();
-        $this->Mail->Subject = $this->Mail->Subject . ': mail()';
+        $this->Mail->Subject .= ': mail()';
         $this->Mail->clearAddresses();
         $this->setAddress('testmailsend@example.com', 'totest');
 
