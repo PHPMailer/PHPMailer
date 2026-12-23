@@ -1065,7 +1065,7 @@ class PHPMailer
         }
 
         // The params that are not parsed are added back to the command.
-        if (!empty($remainder)) {
+        if ($remainder !== []) {
             $command .= ' ' . implode(' ', $remainder);
         }
 
@@ -1981,7 +1981,7 @@ class PHPMailer
             $sendmailArgs[] = '-t';
         }
 
-        $resultArgs = (empty($sendmailArgs) ? '' : ' ' . implode(' ', $sendmailArgs));
+        $resultArgs = ($sendmailArgs === [] ? '' : ' ' . implode(' ', $sendmailArgs));
 
         $sendmail = trim(escapeshellcmd($this->Sendmail) . $resultArgs, self::TRIM_CHARACTERS);
         $this->edebug('Sendmail path: ' . $this->Sendmail);

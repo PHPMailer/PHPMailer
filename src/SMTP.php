@@ -989,7 +989,7 @@ class SMTP
                 continue;
             }
             $fields = explode(' ', $s);
-            if (!empty($fields)) {
+            if ($fields !== []) {
                 if (!$n) {
                     $name = $type;
                     $fields = $fields[0];
@@ -1126,7 +1126,7 @@ class SMTP
                 }
             }
 
-            if (!empty($notify)) {
+            if ($notify !== []) {
                 $rcpt .= ' NOTIFY=' . implode(',', $notify);
             }
         }
