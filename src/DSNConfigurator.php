@@ -139,7 +139,7 @@ class DSNConfigurator
      * @param PHPMailer $mailer PHPMailer instance
      * @param array     $config Configuration
      */
-    private function configureSMTP($mailer, $config)
+    private function configureSMTP(PHPMailer $mailer, $config)
     {
         $isSMTPS = 'smtps' === $config['scheme'];
 
