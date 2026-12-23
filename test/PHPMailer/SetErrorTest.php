@@ -75,7 +75,7 @@ final class SetErrorTest extends TestCase
     {
         $stub = $this->getMockBuilder(SMTP::class)->getMock();
         $stub->method('getError')
-             ->willReturn($mockReturn);
+            ->willReturn($mockReturn);
 
         $this->Mail->Mailer = 'smtp';
         $this->Mail->setSMTPInstance($stub);
