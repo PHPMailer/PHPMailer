@@ -107,7 +107,7 @@ class DummyGrantOAuth extends OAuth
 class DummyTokenProvider
 {
     public $refreshTokens = [];
-    public $newRefreshToken = null;
+    public $newRefreshToken;
 
     public function getAccessToken($grant, array $options)
     {
