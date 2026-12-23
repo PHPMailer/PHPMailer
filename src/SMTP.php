@@ -1178,7 +1178,7 @@ class SMTP
     {
         $xclient_options = "";
         foreach ($vars as $key => $value) {
-            if (!in_array($key, SMTP::$xclient_allowed_attributes)) {
+            if (!in_array($key, self::$xclient_allowed_attributes)) {
                 $this->setError("Invalid XCLIENT attribute name: $key");
                 return false;
             }
