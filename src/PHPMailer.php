@@ -1468,7 +1468,7 @@ class PHPMailer
      */
     public function setFrom($address, $name = '', $auto = true)
     {
-        if (is_null($name)) {
+        if (null === $name) {
             //Helps avoid a deprecation warning in the preg_replace() below
             $name = '';
         }
