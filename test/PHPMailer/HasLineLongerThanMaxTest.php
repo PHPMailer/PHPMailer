@@ -22,6 +22,104 @@ use PHPMailer\Test\PreSendTestCase;
 final class HasLineLongerThanMaxTest extends PreSendTestCase
 {
     /**
+     * @dataProvider lineAtTheLimitCases
+     * @covers \PHPMailer\PHPMailer\PHPMailer::hasLineLongerThanMax
+     * @param string $line
+     */
+    public function testLineAtTheLimit($line)
+    {
+        self::assertFalse(PHPMailer::hasLineLongerThanMax($line));
+    }
+
+    /**
+     * @return array
+     */
+    public static function lineAtTheLimitCases()
+    {
+        $line = str_repeat('0', PHPMailer::MAX_LINE_LENGTH);
+
+        return [
+            'line without trailing break' => [$line],
+            'line with trailing break' => [$line . PHPMailer::getLE()],
+            'line after earlier break' => ['text' . PHPMailer::getLE() . $line],
+        ];
+    }
+
+    /**
+     * @dataProvider lineOverTheLimitCases
+     * @covers \PHPMailer\PHPMailer\PHPMailer::hasLineLongerThanMax
+     * @param string $line
+     */
+    public function testLineOverTheLimitWithoutATrailingBreak($line)
+    {
+        self::assertTrue(PHPMailer::hasLineLongerThanMax($line));
+    }
+
+    /**
+     * @return array
+     */
+    public static function lineOverTheLimitCases()
+    {
+        $line = str_repeat('1', PHPMailer::MAX_LINE_LENGTH + 1);
+
+        return [
+            'line without trailing break' => [$line],
+            'line with trailing break' => [$line . PHPMailer::getLE()],
+            'line after earlier break' => ['text' . PHPMailer::getLE() . $line],
+        ];
+    }
+
+    /**
+     * Test that a body whose only long line is the last one, with no line break after it,
+     * still gets a transfer encoding that keeps every sent line within the limit.
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::hasLineLongerThanMax
+     */
+    public function testLongLastLineWithoutTrailingBreakSwitchesEncoding()
+    {
+        $this->Mail->Encoding = '8bit';
+        $this->Mail->Body = str_repeat('1', PHPMailer::MAX_LINE_LENGTH + 1);
+        $this->Mail->preSend();
+        $message = $this->Mail->getSentMIMEMessage();
+
+        self::assertStringContainsString(
+            'Content-Transfer-Encoding: quoted-printable',
+            $message,
+            'Long last line did not cause transfer encoding switch.'
+        );
+        self::assertFalse(
+            PHPMailer::hasLineLongerThanMax($message),
+            'Long line not corrected (Max: ' . PHPMailer::MAX_LINE_LENGTH . ' chars)'
+        );
+    }
+
+    /**
+     * Test that a long last line in the plain-text alternative, with no line break after it,
+     * is detected too, and that the alternative part is re-encoded.
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::hasLineLongerThanMax
+     */
+    public function testLongLastLineInAltBodySwitchesEncoding()
+    {
+        $this->Mail->isHTML();
+        $this->Mail->Body = '<p>html</p>';
+        $this->Mail->AltBody = str_repeat('1', PHPMailer::MAX_LINE_LENGTH + 1);
+        $this->Mail->Encoding = '8bit';
+        $this->Mail->preSend();
+        $message = $this->Mail->getSentMIMEMessage();
+
+        self::assertStringContainsString(
+            'Content-Transfer-Encoding: quoted-printable',
+            $message,
+            'Long last line in the alternative body did not cause transfer encoding switch.'
+        );
+        self::assertFalse(
+            PHPMailer::hasLineLongerThanMax($message),
+            'Long line in the alternative body not corrected (Max: ' . PHPMailer::MAX_LINE_LENGTH . ' chars)'
+        );
+    }
+
+    /**
      * Test constructing a multipart message that contains lines that are too long for RFC compliance.
      *
      * @covers \PHPMailer\PHPMailer\PHPMailer::hasLineLongerThanMax

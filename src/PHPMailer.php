@@ -5770,7 +5770,9 @@ class PHPMailer
      */
     public static function hasLineLongerThanMax($str)
     {
-        return (bool) preg_match('/^(.{' . (self::MAX_LINE_LENGTH + strlen(static::$LE)) . ',})/m', $str);
+        // The negated CR/LF class counts line content without its terminator.
+        // MAX_LINE_LENGTH + 1 starts the match at the first over-limit character.
+        return (bool) preg_match('/^[^\r\n]{' . (self::MAX_LINE_LENGTH + 1) . ',}/m', $str);
     }
 
     /**
