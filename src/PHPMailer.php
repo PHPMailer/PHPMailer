@@ -2013,7 +2013,7 @@ class PHPMailer
                         []
                     );
                 }
-                $this->edebug("Result: " . ($result === 0 ? 'true' : 'false'));
+                $this->edebug('Result: ' . ($result === 0 ? 'true' : 'false'));
                 if (0 !== $result) {
                     throw new Exception(self::lang('execute') . $this->Sendmail, self::STOP_CRITICAL);
                 }
@@ -2036,7 +2036,7 @@ class PHPMailer
                 $this->From,
                 []
             );
-            $this->edebug("Result: " . ($result === 0 ? 'true' : 'false'));
+            $this->edebug('Result: ' . ($result === 0 ? 'true' : 'false'));
             if (0 !== $result) {
                 throw new Exception(self::lang('execute') . $this->Sendmail, self::STOP_CRITICAL);
             }
@@ -3848,7 +3848,7 @@ class PHPMailer
     {
         //Escape just the characters that need it in a quoted-string: backslash and double quote;
         //control characters have already been stripped by the caller
-        $encoded = addcslashes($str, "\\\"");
+        $encoded = addcslashes($str, '\\"');
         if (($str === $encoded) && strlen($str) === strspn($str, self::PHRASE_ATOM_CHARS)) {
             return $encoded;
         }
@@ -3880,7 +3880,7 @@ class PHPMailer
                 $str
             );
         }
-        if ($this->UseSMTPUTF8 && "comment" !== $position) {
+        if ($this->UseSMTPUTF8 && 'comment' !== $position) {
             //Sending unencoded UTF-8 is legal when SMTPUTF8 is used.
             //The phrase position has already been sanitised above, so the raw
             //text can be returned for all positions except comment.

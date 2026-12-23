@@ -57,7 +57,7 @@ final class PopBeforeSmtpTest extends TestCase
 
         // Chdir to test directory as runfakepopserver.sh runs fakepopserver.sh
         // from its working directory.
-        chdir(PHPMAILER_INCLUDE_DIR . "/test");
+        chdir(PHPMAILER_INCLUDE_DIR . '/test');
     }
 
     /**
