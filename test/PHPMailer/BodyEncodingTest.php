@@ -43,6 +43,61 @@ final class BodyEncodingTest extends PreSendTestCase
     }
 
     /**
+     * The 7bit downgrade labels the body parts of a multipart message as us-ascii,
+     * except in a 7-bit charset such as ISO-2022-JP, which can't be read without its own label.
+     *
+     * @dataProvider dataMultipartBodyCharset
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::createBody
+     *
+     * @param string $charset  The message charset.
+     * @param string $text     The text to send, in that charset.
+     * @param string $expected The expected charset label of the body parts.
+     */
+    public function testMultipartBodyCharsetLabel($charset, $text, $expected)
+    {
+        $this->Mail->CharSet = $charset;
+        $this->Mail->isHTML();
+        $this->Mail->Body = '<p>' . $text . '</p>';
+        $this->Mail->AltBody = $text;
+
+        self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
+        $message = $this->Mail->getSentMIMEMessage();
+        self::assertStringContainsString(
+            'Content-Type: text/plain; charset=' . $expected . "\r\n\r\n" . $text . "\r\n",
+            $message,
+            'Wrong label on the plain-text part'
+        );
+        self::assertStringContainsString(
+            'Content-Type: text/html; charset=' . $expected . "\r\n\r\n<p>" . $text . "</p>\r\n",
+            $message,
+            'Wrong label on the HTML part'
+        );
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataMultipartBodyCharset()
+    {
+        return [
+            'ISO-2022-JP text keeps its charset label' => [
+                'charset'  => 'ISO-2022-JP',
+                //"Test" in Japanese katakana, converted to ISO-2022-JP
+                'text'     => "\x1B\$B%F%9%H\x1B(B",
+                'expected' => 'ISO-2022-JP',
+            ],
+            'ASCII text in UTF-8 falls back to us-ascii' => [
+                'charset'  => PHPMailer::CHARSET_UTF8,
+                'text'     => 'Test',
+                'expected' => PHPMailer::CHARSET_ASCII,
+            ],
+        ];
+    }
+
+    /**
      * For body content containing 8-bit characters, 8bit encoding should be retained.
      *
      * @covers \PHPMailer\PHPMailer\PHPMailer::createBody

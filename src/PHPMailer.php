@@ -3185,8 +3185,11 @@ class PHPMailer
             $bodyEncoding = static::ENCODING_8BIT;
         } elseif (static::ENCODING_8BIT === $bodyEncoding && !$this->has8bitChars($this->Body)) {
             $bodyEncoding = static::ENCODING_7BIT;
-            //All ISO 8859, Windows codepage and UTF-8 charsets are ascii compatible up to 7-bit
-            $bodyCharSet = static::CHARSET_ASCII;
+            //All ISO 8859, Windows codepage and UTF-8 charsets are ascii compatible up to 7-bit,
+            //but 7-bit charsets such as ISO-2022-JP are not, so they must keep their label
+            if (!$this->is7bitStatefulCharset()) {
+                $bodyCharSet = static::CHARSET_ASCII;
+            }
         }
         //If lines are too long, and we're not already using an encoding that will shorten them,
         //change to quoted-printable transfer encoding for the body part only
@@ -3199,8 +3202,11 @@ class PHPMailer
         //Can we do a 7-bit downgrade?
         if (static::ENCODING_8BIT === $altBodyEncoding && !$this->has8bitChars($this->AltBody)) {
             $altBodyEncoding = static::ENCODING_7BIT;
-            //All ISO 8859, Windows codepage and UTF-8 charsets are ascii compatible up to 7-bit
-            $altBodyCharSet = static::CHARSET_ASCII;
+            //All ISO 8859, Windows codepage and UTF-8 charsets are ascii compatible up to 7-bit,
+            //but 7-bit charsets such as ISO-2022-JP are not, so they must keep their label
+            if (!$this->is7bitStatefulCharset()) {
+                $altBodyCharSet = static::CHARSET_ASCII;
+            }
         }
         //If lines are too long, and we're not already using an encoding that will shorten them,
         //change to quoted-printable transfer encoding for the alt body part only
