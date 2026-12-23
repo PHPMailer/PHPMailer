@@ -268,7 +268,7 @@ final class ParseAddressesTest extends TestCase
             'Valid address: single address without name' => [
                 'addrstr'  => 'joe@example.com',
                 'expected' => [
-                        ['name' => '', 'address' => 'joe@example.com'],
+                    ['name' => '', 'address' => 'joe@example.com'],
                 ],
             ],
             'Valid address: single address with name' => [
