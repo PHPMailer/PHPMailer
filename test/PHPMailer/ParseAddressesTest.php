@@ -53,9 +53,13 @@ final class ParseAddressesTest extends TestCase
     public function testAddressSplittingNative($addrstr, $expected, $charset = PHPMailer::CHARSET_ISO88591)
     {
         $reflMethod = new ReflectionMethod(PHPMailer::class, 'parseSimplerAddresses');
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(true);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(true);
+        }
         $parsed = $reflMethod->invoke(null, $addrstr, $charset);
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(false);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(false);
+        }
         $this->verifyExpectations($parsed, $expected);
     }
 
@@ -183,9 +187,13 @@ final class ParseAddressesTest extends TestCase
     public function testParseEmailString($addrstr, $expected)
     {
         $reflMethod = new ReflectionMethod(PHPMailer::class, 'parseEmailString');
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(true);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(true);
+        }
         $parsed = $reflMethod->invoke(null, $addrstr);
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(false);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(false);
+        }
         $this->assertEquals($parsed, $expected);
     }
 
