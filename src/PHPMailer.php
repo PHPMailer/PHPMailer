@@ -874,8 +874,6 @@ class PHPMailer
     const STD_LINE_LENGTH = 76;
 
     /**
-     * Constructor.
-     *
      * @param bool $exceptions Should we throw external exceptions?
      */
     public function __construct($exceptions = null)
@@ -2265,8 +2263,6 @@ class PHPMailer
     }
 
     /**
-     * Get SMTP XCLIENT attributes
-     *
      * @return array
      */
     public function getSMTPXclientAttributes()
