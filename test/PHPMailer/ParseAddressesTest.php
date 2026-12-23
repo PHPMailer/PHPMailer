@@ -177,13 +177,13 @@ final class ParseAddressesTest extends TestCase
     }
 
     /**
-    * Test if email addresses are parsed and split into a name and address.
-    *
-    * @dataProvider dataParseEmailString
-    * @covers \PHPMailer\PHPMailer\PHPMailer::parseEmailString
-    * @param mixed $addrstr
-    * @param mixed $expected
-    */
+     * Test if email addresses are parsed and split into a name and address.
+     *
+     * @dataProvider dataParseEmailString
+     * @covers \PHPMailer\PHPMailer\PHPMailer::parseEmailString
+     * @param mixed $addrstr
+     * @param mixed $expected
+     */
     public function testParseEmailString($addrstr, $expected)
     {
         $reflMethod = new ReflectionMethod(PHPMailer::class, 'parseEmailString');
