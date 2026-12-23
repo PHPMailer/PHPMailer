@@ -2531,7 +2531,7 @@ class PHPMailer
         //If we get here, all connection attempts have failed, so close connection hard
         $this->smtp->close();
         //As we've caught all exceptions, just report whatever the last one was
-        if ($this->exceptions && null !== $lastexception) {
+        if ($this->exceptions && $lastexception instanceof Exception) {
             throw $lastexception;
         }
         if ($this->exceptions) {
@@ -3880,7 +3880,7 @@ class PHPMailer
                 $str
             );
         }
-        if ($this->UseSMTPUTF8 && !("comment" === $position)) {
+        if ($this->UseSMTPUTF8 && "comment" !== $position) {
             //Sending unencoded UTF-8 is legal when SMTPUTF8 is used.
             //The phrase position has already been sanitised above, so the raw
             //text can be returned for all positions except comment.

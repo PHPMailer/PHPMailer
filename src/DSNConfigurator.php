@@ -46,7 +46,7 @@ class DSNConfigurator
         static $configurator = null;
 
         if (null === $configurator) {
-            $configurator = new DSNConfigurator();
+            $configurator = new self();
         }
 
         return $configurator->configure(new PHPMailer($exceptions), $dsn);
