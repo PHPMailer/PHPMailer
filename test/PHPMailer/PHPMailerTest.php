@@ -250,7 +250,9 @@ EOT;
         $PHPMailer = new PHPMailer();
         $reflection = new \ReflectionClass($PHPMailer);
         $property = $reflection->getProperty('message_type');
-        (\PHP_VERSION_ID < 80100) && $property->setAccessible(true);
+        if (\PHP_VERSION_ID < 80100) {
+            $property->setAccessible(true);
+        }
         $property->setValue($PHPMailer, 'inline');
         self::assertIsString($PHPMailer->createBody());
 
@@ -1101,7 +1103,9 @@ EOT;
         $mail->setSMTPInstance($smtp);
 
         $method = new \ReflectionMethod($mail, 'getSmtpErrorMessage');
-        (\PHP_VERSION_ID < 80100) && $method->setAccessible(true);
+        if (\PHP_VERSION_ID < 80100) {
+            $method->setAccessible(true);
+        }
 
         self::assertSame(
             'SMTP Error: Could not authenticate. 535 5.7.139 SmtpClientAuthentication is disabled for the Tenant.',
@@ -1130,9 +1134,13 @@ EOT;
 
         //Start DATA without sending the message, as if the send had been interrupted
         $reflMethod = new \ReflectionMethod($smtp, 'sendCommand');
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(true);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(true);
+        }
         self::assertTrue($reflMethod->invoke($smtp, 'DATA', 'DATA', 354));
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(false);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(false);
+        }
 
         $sent = '';
         $smtp->setDebugLevel(SMTP::DEBUG_CLIENT);
