@@ -989,7 +989,7 @@ class SMTP
                 continue;
             }
             $fields = explode(' ', $s);
-            if (!empty($fields)) {
+            if ($fields !== []) {
                 if (!$n) {
                     $name = $type;
                     $fields = $fields[0];
@@ -998,7 +998,7 @@ class SMTP
                     $name = strtoupper(array_shift($fields));
                     switch ($name) {
                         case 'SIZE':
-                            $fields = ($fields ? $fields[0] : 0);
+                            $fields = ($fields !== [] ? $fields[0] : 0);
                             break;
                         case 'AUTH':
                             if (!is_array($fields)) {
@@ -1126,7 +1126,7 @@ class SMTP
                 }
             }
 
-            if (!empty($notify)) {
+            if ($notify !== []) {
                 $rcpt .= ' NOTIFY=' . implode(',', $notify);
             }
         }
@@ -1178,7 +1178,7 @@ class SMTP
     {
         $xclient_options = "";
         foreach ($vars as $key => $value) {
-            if (!in_array($key, SMTP::$xclient_allowed_attributes)) {
+            if (!in_array($key, self::$xclient_allowed_attributes)) {
                 $this->setError("Invalid XCLIENT attribute name: $key");
                 return false;
             }

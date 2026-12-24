@@ -46,7 +46,7 @@ class DSNConfigurator
         static $configurator = null;
 
         if (null === $configurator) {
-            $configurator = new DSNConfigurator();
+            $configurator = new self();
         }
 
         return $configurator->configure(new PHPMailer($exceptions), $dsn);
@@ -99,12 +99,12 @@ class DSNConfigurator
     /**
      * Apply configuration to mailer.
      *
-     * @param PHPMailer $mailer PHPMailer instance
-     * @param array     $config Configuration
+     * @param PHPMailer            $mailer PHPMailer instance
+     * @param array<string, mixed> $config Configuration
      *
      * @throws Exception If scheme is invalid
      */
-    private function applyConfig(PHPMailer $mailer, $config)
+    private function applyConfig(PHPMailer $mailer, array $config)
     {
         switch ($config['scheme']) {
             case 'mail':
@@ -136,12 +136,10 @@ class DSNConfigurator
     }
 
     /**
-     * Configure SMTP.
-     *
-     * @param PHPMailer $mailer PHPMailer instance
-     * @param array     $config Configuration
+     * @param PHPMailer            $mailer PHPMailer instance
+     * @param array<string, mixed> $config Configuration
      */
-    private function configureSMTP($mailer, $config)
+    private function configureSMTP(PHPMailer $mailer, array $config)
     {
         $isSMTPS = 'smtps' === $config['scheme'];
 
@@ -169,8 +167,6 @@ class DSNConfigurator
     }
 
     /**
-     * Configure options.
-     *
      * @param PHPMailer $mailer  PHPMailer instance
      * @param array     $options Options
      *
@@ -226,6 +222,7 @@ class DSNConfigurator
                     break;
                 case 'Priority':
                 case 'SMTPDebug':
+                case 'Timeout':
                 case 'WordWrap':
                     $mailer->$key = (int) $value;
                     break;
