@@ -472,8 +472,6 @@ class POP3
     /**
      * Strip all control chars from a string.
      *
-     * @param $string
-     *
      * @return string
      */
     protected static function stripControls($string)

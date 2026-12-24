@@ -34,7 +34,7 @@ abstract class PreSendTestCase extends TestCase
     protected $propertyChanges = [
         // Generic changes.
         'SMTPDebug'   => SMTP::DEBUG_CONNECTION, // Full debug output.
-        'Debugoutput' => ['PHPMailer\Test\DebugLogTestListener', 'debugLog'],
+        'Debugoutput' => [DebugLogTestListener::class, 'debugLog'],
 
         // Minimal set of properties which are needed for the preSend() command to succeed.
         'From'        => 'unit_test@phpmailer.example.com',

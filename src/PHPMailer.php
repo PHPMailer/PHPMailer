@@ -874,8 +874,6 @@ class PHPMailer
     const STD_LINE_LENGTH = 76;
 
     /**
-     * Constructor.
-     *
      * @param bool $exceptions Should we throw external exceptions?
      */
     public function __construct($exceptions = null)
@@ -2265,8 +2263,6 @@ class PHPMailer
     }
 
     /**
-     * Get SMTP XCLIENT attributes
-     *
      * @return array
      */
     public function getSMTPXclientAttributes()
@@ -2535,7 +2531,7 @@ class PHPMailer
         //If we get here, all connection attempts have failed, so close connection hard
         $this->smtp->close();
         //As we've caught all exceptions, just report whatever the last one was
-        if ($this->exceptions && null !== $lastexception) {
+        if ($this->exceptions && $lastexception instanceof Exception) {
             throw $lastexception;
         }
         if ($this->exceptions) {
@@ -3780,9 +3776,8 @@ class PHPMailer
             if (false === $file_buffer) {
                 throw new Exception(self::lang('file_open') . $path, self::STOP_CONTINUE);
             }
-            $file_buffer = $this->encodeString($file_buffer, $encoding);
 
-            return $file_buffer;
+            return $this->encodeString($file_buffer, $encoding);
         } catch (Exception $exc) {
             $this->setError($exc->getMessage());
             $this->edebug($exc->getMessage());
@@ -3885,7 +3880,7 @@ class PHPMailer
                 $str
             );
         }
-        if ($this->UseSMTPUTF8 && !("comment" === $position)) {
+        if ($this->UseSMTPUTF8 && "comment" !== $position) {
             //Sending unencoded UTF-8 is legal when SMTPUTF8 is used.
             //The phrase position has already been sanitised above, so the raw
             //text can be returned for all positions except comment.
@@ -4543,9 +4538,9 @@ class PHPMailer
         $value = (null === $value) ? null : trim($value, self::TRIM_CHARACTERS);
 
         foreach ($this->CustomHeader as $k => $pair) {
-            if ($pair[0] == $name) {
+            if ($pair[0] === $name) {
                 // We remove the header if the value is not provided or it matches.
-                if (null === $value ||  $pair[1] == $value) {
+                if (null === $value || $pair[1] === $value) {
                     unset($this->CustomHeader[$k]);
                 }
             }
@@ -4588,7 +4583,7 @@ class PHPMailer
 
         $replaced = false;
         foreach ($this->CustomHeader as $k => $pair) {
-            if ($pair[0] == $name) {
+            if ($pair[0] === $name) {
                 if ($replaced) {
                     unset($this->CustomHeader[$k]);
                     continue;
@@ -4688,8 +4683,6 @@ class PHPMailer
     /**
      * Sanitise and validate an X-Priority header value.
      * @see https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxcmail/2bb19f1b-b35e-4966-b1cb-1afd044e83ab
-     *
-     * @param $priority
      *
      * @return int|null
      */
