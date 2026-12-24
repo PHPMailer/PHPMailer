@@ -111,6 +111,9 @@ class DummyTokenProvider
     public $refreshTokens = [];
     public $newRefreshToken;
 
+    /**
+     * @param array<string, mixed> $options
+     */
     public function getAccessToken($grant, array $options)
     {
         $this->refreshTokens[] = $options['refresh_token'];

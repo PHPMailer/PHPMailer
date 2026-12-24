@@ -99,8 +99,8 @@ class DSNConfigurator
     /**
      * Apply configuration to mailer.
      *
-     * @param PHPMailer $mailer PHPMailer instance
-     * @param array     $config Configuration
+     * @param PHPMailer            $mailer PHPMailer instance
+     * @param array<string, mixed> $config Configuration
      *
      * @throws Exception If scheme is invalid
      */
@@ -136,8 +136,8 @@ class DSNConfigurator
     }
 
     /**
-     * @param PHPMailer $mailer PHPMailer instance
-     * @param array     $config Configuration
+     * @param PHPMailer            $mailer PHPMailer instance
+     * @param array<string, mixed> $config Configuration
      */
     private function configureSMTP(PHPMailer $mailer, array $config)
     {
