@@ -418,6 +418,37 @@ final class DSNConfiguratorTest extends TestCase
     }
 
     /**
+     * Test that each integer option is set as an integer.
+     *
+     * @dataProvider dataIntegerOptions
+     *
+     * @param string $option Name of an option parsed as an integer.
+     */
+    public function testEachIntegerOptionIsParsedAsInteger($option)
+    {
+        $configurator = new DSNConfigurator();
+
+        $configurator->configure($this->Mail, 'smtp://localhost?' . $option . '=30');
+
+        self::assertSame(30, $this->Mail->$option, $option . '=30 was not parsed as an integer');
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataIntegerOptions()
+    {
+        return [
+            'Priority'  => ['Priority'],
+            'SMTPDebug' => ['SMTPDebug'],
+            'Timeout'   => ['Timeout'],
+            'WordWrap'  => ['WordWrap'],
+        ];
+    }
+
+    /**
      * Test that properties PHPMailer manages itself can't be set from a DSN.
      *
      * @dataProvider dataOptionsNotSettableFromDSN

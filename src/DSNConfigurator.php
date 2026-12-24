@@ -222,6 +222,7 @@ class DSNConfigurator
                     break;
                 case 'Priority':
                 case 'SMTPDebug':
+                case 'Timeout':
                 case 'WordWrap':
                     $mailer->$key = (int) $value;
                     break;
