@@ -448,9 +448,13 @@ final class LocalizationTest extends TestCase
         }
 
         $reflMethod = new ReflectionMethod(PHPMailer::class, 'lang');
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(true);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(true);
+        }
         $result = $reflMethod->invoke(null, $input);
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(false);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(false);
+        }
 
         self::assertSame($expected, $result);
     }

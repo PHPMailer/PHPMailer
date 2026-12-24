@@ -8,7 +8,7 @@
  */
 
 $PHPMAILER_LANG['authenticate']         = 'Помилка SMTP: помилка авторизації.';
-$PHPMAILER_LANG['connect_host']         = 'Помилка SMTP: не вдається під\'єднатися до SMTP-серверу.';
+$PHPMAILER_LANG['connect_host']         = "Помилка SMTP: не вдається під'єднатися до SMTP-серверу.";
 $PHPMAILER_LANG['data_not_accepted']    = 'Помилка SMTP: дані не прийнято.';
 $PHPMAILER_LANG['encoding']             = 'Невідоме кодування: ';
 $PHPMAILER_LANG['execute']              = 'Неможливо виконати команду: ';
@@ -22,7 +22,7 @@ $PHPMAILER_LANG['recipients_failed']    = 'Помилка SMTP: не вдало�
 $PHPMAILER_LANG['empty_message']        = 'Пусте повідомлення';
 $PHPMAILER_LANG['invalid_address']      = 'Не відправлено через неправильний формат email-адреси: ';
 $PHPMAILER_LANG['signing']              = 'Помилка підпису: ';
-$PHPMAILER_LANG['smtp_connect_failed']  = 'Помилка з\'єднання з SMTP-сервером';
+$PHPMAILER_LANG['smtp_connect_failed']  = "Помилка з'єднання з SMTP-сервером";
 $PHPMAILER_LANG['smtp_error']           = 'Помилка SMTP-сервера: ';
 $PHPMAILER_LANG['variable_set']         = 'Неможливо встановити або скинути змінну: ';
 $PHPMAILER_LANG['extension_missing']    = 'Розширення відсутнє: ';
