@@ -1776,12 +1776,14 @@ class PHPMailer
                  $this->addressHasUnicodeLocalPart((string) $this->Sender) ||
                  $this->addressHasUnicodeLocalPart((string) $this->ConfirmReadingTo))
             );
-            //Dequeue recipient and Reply-To addresses with IDN
-            foreach (array_merge($this->RecipientsQueue, $this->ReplyToQueue) as $params) {
-                if (!$this->UseSMTPUTF8) {
-                    $params[1] = $this->punyencodeAddress($params[1]);
+            //Dequeue recipient and Reply-To addresses with IDN separately so matching addresses do not collide
+            foreach ([$this->RecipientsQueue, $this->ReplyToQueue] as $queue) {
+                foreach ($queue as $params) {
+                    if (!$this->UseSMTPUTF8) {
+                        $params[1] = $this->punyencodeAddress($params[1]);
+                    }
+                    call_user_func_array([$this, 'addAnAddress'], $params);
                 }
-                call_user_func_array([$this, 'addAnAddress'], $params);
             }
             if (count($this->to) + count($this->cc) + count($this->bcc) < 1) {
                 throw new Exception(self::lang('provide_address'), self::STOP_CRITICAL);
