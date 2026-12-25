@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* Adding the same IDN address as both a recipient (`To`, `Cc`, or `Bcc`) and `Reply-To` no longer drops the recipient. Before, `preSend()` merged the address-keyed `RecipientsQueue` and `ReplyToQueue` arrays with `array_merge()`, so the `Reply-To` entry overwrote the recipient.
 * An attachment whose file name is `"0"` no longer loses its file name: the `name` and `filename` parameters were left out of its `Content-Type` and `Content-Disposition` headers.
 * A last body line longer than the maximum length is now detected even without a trailing line break, so it is re-encoded instead of sent as 8bit.
 * SMTPUTF8 mode is now also switched on for a recipient or `Reply-To` address with a Unicode local part and an IDN domain, and for a `Reply-To`, `Sender` or `ConfirmReadingTo` address with a Unicode local part. Before, such addresses were sent without SMTPUTF8, with the Unicode local part written raw into `RCPT TO`, `MAIL FROM` and the headers. Sending such a message now fails if the SMTP server does not support SMTPUTF8, as it already did for other Unicode addresses.
