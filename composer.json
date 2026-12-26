@@ -27,7 +27,7 @@
         }
     ],
     "require": {
-        "php": ">=5.5.0",
+        "php": ">=7.4.0",
         "ext-ctype": "*",
         "ext-filter": "*",
         "ext-hash": "*"

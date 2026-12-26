@@ -86,7 +86,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        php: ['5.5', '7.2', '8.0', '8.6']
+        php: ['7.4', '8.0', '8.6']
         experimental: [false]
         include:
           - php: 'nightly'
@@ -135,17 +135,17 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        php: ['5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+        php: ['8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
         extensions: ['optimal', 'minimal']
         coverage: [false]
         experimental: [false]
         include:
           # Run code coverage on high/low PHP.
-          - php: '5.5'
+          - php: '7.4'
             extensions: 'optimal'
             coverage: true
             experimental: false
-          - php: '5.5'
+          - php: '7.4'
             extensions: 'minimal'
             coverage: true
             experimental: false
@@ -249,11 +249,6 @@ jobs:
         run: |
           mkdir -p build/logs
           sudo cp test/testbootstrap-dist.php test/testbootstrap.php
-          # PHP 5.5's OpenSSL only supports TLS 1.0, which badsmtp's main port
-          # rejects; use its dedicated legacy-STARTTLS port instead.
-          if [ "${{ matrix.php }}" = "5.5" ]; then
-            echo '$_REQUEST["mail_port"] = 25590;' | sudo tee -a test/testbootstrap.php
-          fi
           sudo chmod +x test/fakesendmail.sh
           sudo mkdir -p /var/qmail/bin
           sudo cp test/fakesendmail.sh /var/qmail/bin/sendmail
