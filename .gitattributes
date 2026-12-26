@@ -12,6 +12,7 @@
 /examples export-ignore
 /phpcs.xml.dist export-ignore
 /phpdoc.dist.xml export-ignore
+/phpstan.neon export-ignore
 /phpunit.xml.dist export-ignore
 /test export-ignore
 /UPGRADING.md export-ignore

@@ -48,6 +48,36 @@ jobs:
         if: ${{ always() && steps.phpcs.outcome == 'failure' }}
         run: cs2pr ./phpcs-report.xml
 
+  phpstan:
+    runs-on: ubuntu-latest
+    name: PHPStan
+
+    permissions:
+      contents: read # to fetch code (actions/checkout)
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # PHPStan needs PHP 7.4+, so it can't be in require-dev while PHP 5.5 is supported.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: phpstan:2.4.1
+        env:
+          fail-fast: true
+
+      # Optional packages used in src, so PHPStan knows their classes.
+      - name: Install Composer dependencies
+        run: composer require --dev --no-interaction --no-progress league/oauth2-client psr/log
+
+      - name: Run PHPStan
+        run: phpstan analyse --no-progress
+
   lint:
     runs-on: ubuntu-latest
     strategy:
