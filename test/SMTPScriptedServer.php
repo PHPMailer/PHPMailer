@@ -34,24 +34,39 @@ class SMTPScriptedServer extends SMTP
     public $closeAfterReplies = false;
 
     /**
+     * @var string|null The server's greeting, which SMTP::connect() then reads and checks,
+     *                  or null to start straight after the greeting.
+     */
+    public $greeting = null;
+
+    /**
      * @var resource The server's end of the socket pair.
      */
     private $server;
 
     public function connect($host, $port = null, $timeout = 30, $options = [])
     {
+        if (null !== $this->greeting) {
+            return parent::connect($host, $port, $timeout, $options);
+        }
+        $this->smtp_conn = $this->getSMTPConnection($host, $port, $timeout, $options);
+
+        return false !== $this->smtp_conn;
+    }
+
+    protected function getSMTPConnection($host, $port = null, $timeout = 30, $options = [])
+    {
         $pair = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
         if (false === $pair) {
             return false;
         }
-        $this->smtp_conn = $pair[0];
         $this->server = $pair[1];
-        fwrite($this->server, $this->replies);
+        fwrite($this->server, $this->greeting . $this->replies);
         if ($this->closeAfterReplies) {
             stream_socket_shutdown($this->server, STREAM_SHUT_WR);
         }
 
-        return true;
+        return $pair[0];
     }
 
     /**

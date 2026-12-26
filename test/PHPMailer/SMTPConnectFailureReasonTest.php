@@ -22,6 +22,7 @@ use Yoast\PHPUnitPolyfills\TestCases\TestCase;
  * when exceptions are not enabled.
  *
  * @covers \PHPMailer\PHPMailer\PHPMailer::smtpConnect
+ * @covers \PHPMailer\PHPMailer\SMTP::connect
  * @covers \PHPMailer\PHPMailer\SMTP::sendCommand
  */
 final class SMTPConnectFailureReasonTest extends TestCase
@@ -107,5 +108,77 @@ final class SMTPConnectFailureReasonTest extends TestCase
         $mail->SMTPAuth = false;
 
         self::assertFalse($mail->smtpConnect());
+    }
+
+    /**
+     * A server that refuses the session in its opening 554 reply is sent QUIT, and its reason is reported.
+     */
+    public function testRefusedSessionIsReported()
+    {
+        list($mail, $smtp) = $this->mailerWithServer("221 Bye\r\n");
+        $smtp->greeting = "554 5.7.1 Client host [192.0.2.1] blocked using zen.spamhaus.org\r\n";
+
+        self::assertFalse($mail->send());
+        self::assertStringContainsString('Client host [192.0.2.1] blocked using zen.spamhaus.org', $mail->ErrorInfo);
+        self::assertStringContainsString('554', $mail->ErrorInfo);
+        self::assertStringContainsString('5.7.1', $mail->ErrorInfo);
+        self::assertSame("QUIT\r\n", $smtp->received());
+    }
+
+    /**
+     * A server that opens with 421 is not available, and its reason is reported.
+     */
+    public function testUnavailableServiceIsReported()
+    {
+        list($mail, $smtp) = $this->mailerWithServer('');
+        $smtp->greeting = "421 4.3.2 Too many connections, try again later\r\n";
+
+        self::assertFalse($mail->send());
+        self::assertStringContainsString('Too many connections, try again later', $mail->ErrorInfo);
+        self::assertStringContainsString('421', $mail->ErrorInfo);
+        self::assertStringContainsString('4.3.2', $mail->ErrorInfo);
+        self::assertSame('', $smtp->received());
+    }
+
+    /**
+     * A server that hangs up after its 554 reply doesn't answer the QUIT, and that doesn't replace its reason.
+     */
+    public function testRefusalIsKeptWhenQuitIsNotAnswered()
+    {
+        list($mail, $smtp) = $this->mailerWithServer('');
+        $smtp->greeting = "554 5.7.1 Service unavailable; client host blocked\r\n";
+        $smtp->closeAfterReplies = true;
+
+        self::assertFalse($mail->send());
+        self::assertStringContainsString('client host blocked', $mail->ErrorInfo);
+        self::assertStringNotContainsString('QUIT', $mail->ErrorInfo);
+    }
+
+    /**
+     * An error from reading the greeting, such as a failed stream_select(), is not replaced.
+     */
+    public function testGreetingReadErrorIsKept()
+    {
+        list($mail) = $this->mailerWithServer('');
+        $smtp = new SMTPUnreadableGreeting();
+        $smtp->greeting = '';
+        $mail->setSMTPInstance($smtp);
+
+        self::assertFalse($mail->send());
+        self::assertStringContainsString('larger value of FD_SETSIZE', $mail->ErrorInfo);
+        self::assertStringNotContainsString('Server did not accept the connection', $mail->ErrorInfo);
+    }
+}
+
+/**
+ * A scripted server whose greeting can't be read, as when stream_select() fails.
+ */
+class SMTPUnreadableGreeting extends SMTPScriptedServer
+{
+    protected function get_lines()
+    {
+        $this->errorHandler(E_WARNING, 'stream_select(): You MUST recompile PHP with a larger value of FD_SETSIZE');
+
+        return '';
     }
 }

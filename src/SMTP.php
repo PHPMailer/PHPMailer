@@ -393,6 +393,13 @@ class SMTP
             return true;
         }
         //Anything other than a 220 response means something went wrong
+        //Report the server's reply, unless reading it failed (e.g. in stream_select()) and set an error already
+        if (empty($this->error['error'])) {
+            list($code, $code_ex, $detail) = $this->parseReply($this->last_reply);
+            $this->setError('Server did not accept the connection', $detail, $code, $code_ex);
+        }
+        //Keep it, so that the reply to a QUIT doesn't replace it
+        $error = $this->error;
         //RFC 5321 says the server will wait for us to send a QUIT in response to a 554 error
         //https://www.rfc-editor.org/rfc/rfc5321#section-3.1
         if ($responseCode === 554) {
@@ -401,6 +408,7 @@ class SMTP
         //This will handle 421 responses which may not wait for a QUIT (e.g. if the server is being shut down)
         $this->edebug('Connection: closing due to error', self::DEBUG_CONNECTION);
         $this->close();
+        $this->error = $error;
         return false;
     }
 
@@ -1233,23 +1241,7 @@ class SMTP
 
         $this->last_reply = $this->get_lines();
         //Fetch SMTP code and possible error code explanation
-        $matches = [];
-        if (preg_match('/^([\d]{3})[ -](?:([\d]\\.[\d]{1,3}\\.[\d]{1,3}) )?/', $this->last_reply, $matches)) {
-            $code = (int) $matches[1];
-            $code_ex = (count($matches) > 2 ? $matches[2] : null);
-            //Cut off error code from the start of each response line
-            $detail = preg_replace(
-                "/^{$code}[ -]" .
-                ($code_ex ? str_replace('.', '\\.', $code_ex) . ' ' : '') . '/m',
-                '',
-                $this->last_reply
-            );
-        } else {
-            //Fall back to simple parsing if regex fails
-            $code = (int) substr($this->last_reply, 0, 3);
-            $code_ex = null;
-            $detail = substr($this->last_reply, 4);
-        }
+        list($code, $code_ex, $detail) = $this->parseReply($this->last_reply);
 
         $this->edebug('SERVER -> CLIENT: ' . $this->last_reply, self::DEBUG_SERVER);
 
@@ -1274,6 +1266,37 @@ class SMTP
         }
 
         return true;
+    }
+
+    /**
+     * Split an SMTP reply into its reply code, its enhanced status code if there is one,
+     * and its text with those codes removed from the start of each line.
+     *
+     * @param string $reply The reply from the server
+     *
+     * @return array The reply code, the enhanced status code or null, and the text
+     */
+    private function parseReply($reply)
+    {
+        $matches = [];
+        if (preg_match('/^([\d]{3})[ -](?:([\d]\\.[\d]{1,3}\\.[\d]{1,3}) )?/', $reply, $matches)) {
+            $code = (int) $matches[1];
+            $code_ex = (count($matches) > 2 ? $matches[2] : null);
+            //Cut off error code from the start of each response line
+            $detail = preg_replace(
+                "/^{$code}[ -]" .
+                ($code_ex ? str_replace('.', '\\.', $code_ex) . ' ' : '') . '/m',
+                '',
+                $reply
+            );
+        } else {
+            //Fall back to simple parsing if regex fails
+            $code = (int) substr($reply, 0, 3);
+            $code_ex = null;
+            $detail = substr($reply, 4);
+        }
+
+        return [$code, $code_ex, $detail];
     }
 
     /**
