@@ -75,6 +75,10 @@ jobs:
       - name: Install Composer dependencies
         run: composer require --dev --no-interaction --no-progress league/oauth2-client psr/log
 
+      # Git-ignored file included by the tests.
+      - name: Create test config
+        run: cp test/testbootstrap-dist.php test/testbootstrap.php
+
       - name: Run PHPStan
         run: phpstan analyse --no-progress
 

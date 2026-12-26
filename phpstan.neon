@@ -1,4 +1,7 @@
 parameters:
-    level: 1
+    level: 2
     paths:
         - src
+        - test
+    bootstrapFiles:
+        - test/phpstan-bootstrap.php
