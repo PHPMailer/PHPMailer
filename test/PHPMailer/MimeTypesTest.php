@@ -57,6 +57,10 @@ final class MimeTypesTest extends TestCase
                 'input'    => 'Doc',
                 'expected' => 'application/msword',
             ],
+            'Extension: svg' => [
+                'input'    => 'svg',
+                'expected' => 'image/svg+xml',
+            ],
             'Extension which is not in the list' => [
                 'input'    => 'md',
                 'expected' => 'application/octet-stream',
