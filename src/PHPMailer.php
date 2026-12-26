@@ -4689,7 +4689,7 @@ class PHPMailer
     {
         if (null === $value && strpos($name, ':') !== false) {
             //Value passed in as name:value
-            list($name, $value) = explode(':', $name, 2);
+            [$name, $value] = explode(':', $name, 2);
         }
         $name = trim($name, self::TRIM_CHARACTERS);
         $value = (null === $value) ? null : trim($value, self::TRIM_CHARACTERS);
@@ -4721,7 +4721,7 @@ class PHPMailer
     {
         if (null === $value && strpos($name, ':') !== false) {
             //Value passed in as name:value
-            list($name, $value) = explode(':', $name, 2);
+            [$name, $value] = explode(':', $name, 2);
         }
         $name = trim($name, self::TRIM_CHARACTERS);
         $value = (null === $value) ? '' : trim($value, self::TRIM_CHARACTERS);
@@ -5053,7 +5053,7 @@ class PHPMailer
     {
         if (null === $value && strpos($name, ':') !== false) {
             //Value passed in as name:value
-            list($name, $value) = explode(':', $name, 2);
+            [$name, $value] = explode(':', $name, 2);
         }
         $name = trim($name, self::TRIM_CHARACTERS);
         $value = (null === $value) ? '' : trim($value, self::TRIM_CHARACTERS);
@@ -5708,7 +5708,7 @@ class PHPMailer
             if (strpos($line, ':') === false) {
                 continue;
             }
-            list($heading, $value) = explode(':', $line, 2);
+            [$heading, $value] = explode(':', $line, 2);
             //Lower-case header name
             $heading = strtolower($heading);
             //Collapse white space within the value, also convert WSP to space

@@ -68,7 +68,7 @@ final class SMTPFailedSendTest extends TestCase
      */
     public function testNextMessageUsesANewConnection($replies)
     {
-        list($mail, $smtp) = $this->mailerWithServer($replies);
+        [$mail, $smtp] = $this->mailerWithServer($replies);
 
         self::assertFalse($mail->send());
         self::assertFalse($smtp->connected(), 'The connection was left open');
@@ -109,7 +109,7 @@ final class SMTPFailedSendTest extends TestCase
      */
     public function testFailedRecipientsAreSeparatedWithoutReplies()
     {
-        list($mail, $smtp) = $this->mailerWithServer("250 mail.example.com\r\n250 OK\r\n");
+        [$mail, $smtp] = $this->mailerWithServer("250 mail.example.com\r\n250 OK\r\n");
         $smtp->closeAfterReplies = true;
         $mail->addAddress('other@example.com');
 
@@ -124,7 +124,7 @@ final class SMTPFailedSendTest extends TestCase
      */
     public function testFailedRecipientsKeepASingleLineBreakBetweenReplies()
     {
-        list($mail) = $this->mailerWithServer(
+        [$mail] = $this->mailerWithServer(
             "250 mail.example.com\r\n250 OK\r\n550 Unknown user\r\n550 Mailbox unavailable\r\n221 Bye\r\n"
         );
         $mail->addAddress('other@example.com');
@@ -141,7 +141,7 @@ final class SMTPFailedSendTest extends TestCase
      */
     public function testKeepAliveConnectionIsReset()
     {
-        list($mail, $smtp) = $this->mailerWithServer(
+        [$mail, $smtp] = $this->mailerWithServer(
             "250 mail.example.com\r\n250 OK\r\n250 OK\r\n451 4.7.1 Refused\r\n250 Reset\r\n"
         );
         $mail->SMTPKeepAlive = true;
@@ -157,7 +157,7 @@ final class SMTPFailedSendTest extends TestCase
      */
     public function testReasonIsKeptWhenQuitFails()
     {
-        list($mail, $smtp) = $this->mailerWithServer(
+        [$mail, $smtp] = $this->mailerWithServer(
             "250 mail.example.com\r\n250 OK\r\n250 OK\r\n354 Go ahead\r\n421 4.7.0 Too many messages\r\n",
             true
         );
@@ -180,7 +180,7 @@ final class SMTPFailedSendTest extends TestCase
      */
     public function testNoQuitWhenTheServerStoppedReplying()
     {
-        list($mail, $smtp) = $this->mailerWithServer("250 mail.example.com\r\n");
+        [$mail, $smtp] = $this->mailerWithServer("250 mail.example.com\r\n");
 
         self::assertFalse($mail->send());
         self::assertFalse($smtp->connected(), 'The connection was left open');

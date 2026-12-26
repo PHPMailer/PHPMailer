@@ -67,7 +67,7 @@ final class SMTPIdleConnectionTest extends TestCase
      */
     public function testOpenConnectionIsReused()
     {
-        list($mail, $smtp) = $this->mailerWithIdleConnection();
+        [$mail, $smtp] = $this->mailerWithIdleConnection();
 
         self::assertFalse($smtp->endedByServer());
         self::assertTrue($mail->send(), $mail->ErrorInfo);
@@ -84,7 +84,7 @@ final class SMTPIdleConnectionTest extends TestCase
      */
     public function testNextMessageReconnectsAfterTheServerEndedTheSession($reply)
     {
-        list($mail, $smtp) = $this->mailerWithIdleConnection();
+        [$mail, $smtp] = $this->mailerWithIdleConnection();
         $smtp->endSession($reply);
 
         self::assertTrue($smtp->endedByServer());

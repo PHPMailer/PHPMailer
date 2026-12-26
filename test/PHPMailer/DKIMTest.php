@@ -427,7 +427,7 @@ final class DKIMTest extends SendTestCase
         if ($blankLine !== false) {
             $message = substr($message, $blankLine + 4);
         }
-        list($header, $body) = explode("\r\n\r\n", $message, 2);
+        [$header, $body] = explode("\r\n\r\n", $message, 2);
         // Index the header fields by lower-case name, keeping folded lines with their field.
         $fields = [];
         foreach (preg_split('/\r\n(?![ \t])/', $header) as $field) {
