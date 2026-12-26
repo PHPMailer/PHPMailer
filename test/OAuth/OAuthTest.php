@@ -147,7 +147,7 @@ class DummyAccessToken
     }
 }
 
-class DummyOauthProvider implements OAuthTokenProvider
+class DummyOAuthProvider implements OAuthTokenProvider
 {
     public function getOauth64()
     {
