@@ -42,7 +42,7 @@ final class PopBeforeSmtpTest extends TestCase
              * Set up default include path.
              * Default to the dir above the test dir, i.e. the project home dir.
              */
-            define('PHPMAILER_INCLUDE_DIR', dirname(dirname(__DIR__)));
+            define('PHPMAILER_INCLUDE_DIR', dirname(__DIR__, 2));
         }
     }
 
