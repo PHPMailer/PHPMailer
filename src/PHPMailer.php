@@ -912,7 +912,7 @@ class PHPMailer
     {
         //Check overloading of mail function to avoid double-encoding
         // phpcs:ignore PHPCompatibility.IniDirectives.RemovedIniDirectives.mbstring_func_overloadDeprecatedRemoved
-        if ((int)ini_get('mbstring.func_overload') & 1) {
+        if ((int) ini_get('mbstring.func_overload') & 1) {
             $subject = $this->secureHeader($subject);
         } else {
             $subject = $this->encodeHeader($this->secureHeader($subject));
@@ -1033,7 +1033,7 @@ class PHPMailer
      */
     private function parseSendmailPath($sendmailPath)
     {
-        $sendmailPath = trim((string)$sendmailPath, self::TRIM_CHARACTERS);
+        $sendmailPath = trim((string) $sendmailPath, self::TRIM_CHARACTERS);
         if ($sendmailPath === '') {
             return $sendmailPath;
         }
@@ -1429,7 +1429,7 @@ class PHPMailer
      */
     private static function parseEmailString($input)
     {
-        $input = trim((string)$input, self::TRIM_CHARACTERS);
+        $input = trim((string) $input, self::TRIM_CHARACTERS);
 
         if ($input === '') {
             return ['name' => '', 'email' => ''];
@@ -1468,11 +1468,11 @@ class PHPMailer
      */
     public function setFrom($address, $name = '', $auto = true)
     {
-        if (is_null($name)) {
+        if (null === $name) {
             //Helps avoid a deprecation warning in the preg_replace() below
             $name = '';
         }
-        $address = trim((string)$address, self::TRIM_CHARACTERS);
+        $address = trim((string) $address, self::TRIM_CHARACTERS);
         $name = trim(preg_replace('/[\r\n]+/', '', $name), self::TRIM_CHARACTERS); //Strip breaks and trim
         //Don't validate now addresses with IDN. Will be done in send().
         $pos = strrpos($address, '@');
@@ -2015,7 +2015,7 @@ class PHPMailer
                         []
                     );
                 }
-                $this->edebug("Result: " . ($result === 0 ? 'true' : 'false'));
+                $this->edebug('Result: ' . ($result === 0 ? 'true' : 'false'));
                 if (0 !== $result) {
                     throw new Exception(self::lang('execute') . $this->Sendmail, self::STOP_CRITICAL);
                 }
@@ -2038,7 +2038,7 @@ class PHPMailer
                 $this->From,
                 []
             );
-            $this->edebug("Result: " . ($result === 0 ? 'true' : 'false'));
+            $this->edebug('Result: ' . ($result === 0 ? 'true' : 'false'));
             if (0 !== $result) {
                 throw new Exception(self::lang('execute') . $this->Sendmail, self::STOP_CRITICAL);
             }
@@ -2121,7 +2121,7 @@ class PHPMailer
         if (strpos($path, '\\\\') !== 0) {
             $readable = $readable && is_readable($path);
         }
-        return  $readable;
+        return $readable;
     }
 
     /**
@@ -2681,7 +2681,7 @@ class PHPMailer
                         array_key_exists($matches[1], $PHPMAILER_LANG)
                     ) {
                         //Overwrite language-specific strings so we'll never have missing translation keys.
-                        $PHPMAILER_LANG[$matches[1]] = (string)$matches[3];
+                        $PHPMAILER_LANG[$matches[1]] = (string) $matches[3];
                     }
                 }
             }
@@ -3183,8 +3183,11 @@ class PHPMailer
             $bodyEncoding = static::ENCODING_8BIT;
         } elseif (static::ENCODING_8BIT === $bodyEncoding && !$this->has8bitChars($this->Body)) {
             $bodyEncoding = static::ENCODING_7BIT;
-            //All ISO 8859, Windows codepage and UTF-8 charsets are ascii compatible up to 7-bit
-            $bodyCharSet = static::CHARSET_ASCII;
+            //All ISO 8859, Windows codepage and UTF-8 charsets are ascii compatible up to 7-bit,
+            //but 7-bit charsets such as ISO-2022-JP are not, so they must keep their label
+            if (!$this->is7bitStatefulCharset()) {
+                $bodyCharSet = static::CHARSET_ASCII;
+            }
         }
         //If lines are too long, and we're not already using an encoding that will shorten them,
         //change to quoted-printable transfer encoding for the body part only
@@ -3197,8 +3200,11 @@ class PHPMailer
         //Can we do a 7-bit downgrade?
         if (static::ENCODING_8BIT === $altBodyEncoding && !$this->has8bitChars($this->AltBody)) {
             $altBodyEncoding = static::ENCODING_7BIT;
-            //All ISO 8859, Windows codepage and UTF-8 charsets are ascii compatible up to 7-bit
-            $altBodyCharSet = static::CHARSET_ASCII;
+            //All ISO 8859, Windows codepage and UTF-8 charsets are ascii compatible up to 7-bit,
+            //but 7-bit charsets such as ISO-2022-JP are not, so they must keep their label
+            if (!$this->is7bitStatefulCharset()) {
+                $altBodyCharSet = static::CHARSET_ASCII;
+            }
         }
         //If lines are too long, and we're not already using an encoding that will shorten them,
         //change to quoted-printable transfer encoding for the alt body part only
@@ -3850,7 +3856,7 @@ class PHPMailer
     {
         //Escape just the characters that need it in a quoted-string: backslash and double quote;
         //control characters have already been stripped by the caller
-        $encoded = addcslashes($str, "\\\"");
+        $encoded = addcslashes($str, '\\"');
         if (($str === $encoded) && strlen($str) === strspn($str, self::PHRASE_ATOM_CHARS)) {
             return $encoded;
         }
@@ -3882,7 +3888,7 @@ class PHPMailer
                 $str
             );
         }
-        if ($this->UseSMTPUTF8 && "comment" !== $position) {
+        if ($this->UseSMTPUTF8 && 'comment' !== $position) {
             //Sending unencoded UTF-8 is legal when SMTPUTF8 is used.
             //The phrase position has already been sanitised above, so the raw
             //text can be returned for all positions except comment.
@@ -4034,7 +4040,20 @@ class PHPMailer
      */
     protected function is7bitStatefulCharset()
     {
-        return (bool) preg_match('/^(iso-2022-|utf-7|hz-gb-2312)/i', $this->CharSet);
+        return in_array(
+            strtolower($this->CharSet),
+            [
+                'iso-2022-jp', //RFC 1468
+                'iso-2022-jp-2', //RFC 1554
+                'iso-2022-jp-3', //RFC 5022
+                'iso-2022-cn', //RFC 1922
+                'iso-2022-cn-ext', //RFC 1922
+                'iso-2022-kr', //RFC 1557
+                'utf-7', //RFC 2152
+                'hz-gb-2312' //RFC 1843
+            ],
+            true
+        );
     }
 
     /**
@@ -4236,7 +4255,6 @@ class PHPMailer
      *
      * @return bool True on successfully adding an attachment
      * @throws Exception
-     *
      */
     public function addEmbeddedImage(
         $path,
@@ -5208,6 +5226,7 @@ class PHPMailer
             'jpe' => 'image/jpeg',
             'jpg' => 'image/jpeg',
             'png' => 'image/png',
+            'svg' => 'image/svg+xml',
             'tiff' => 'image/tiff',
             'tif' => 'image/tiff',
             'webp' => 'image/webp',

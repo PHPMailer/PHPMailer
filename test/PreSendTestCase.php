@@ -14,7 +14,6 @@
 namespace PHPMailer\Test;
 
 use PHPMailer\PHPMailer\SMTP;
-use PHPMailer\Test\TestCase;
 
 /**
  * PHPMailer - Test class for tests which need the `PHPMailer::preSend()` method to be called.

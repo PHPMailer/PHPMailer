@@ -214,7 +214,7 @@ abstract class TestCase extends PolyfillTestCase
         if (PHP_VERSION_ID < 80100) {
             //setAccessible is only needed in PHP < 8.1
             $isPublic = $reflProp->isPublic();
-            if ($isPublic !== true) {
+            if (!$isPublic) {
                 $reflProp->setAccessible(true);
             }
         }
@@ -222,7 +222,7 @@ abstract class TestCase extends PolyfillTestCase
         $reflProp->setValue(null, $value);
 
         if (PHP_VERSION_ID < 80100) {
-            if ($isPublic !== true) {
+            if (!$isPublic) {
                 $reflProp->setAccessible(false);
             }
         }
