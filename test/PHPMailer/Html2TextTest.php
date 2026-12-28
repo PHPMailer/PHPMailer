@@ -109,7 +109,7 @@ EOT
             ],
             // PHP bug: https://bugs.php.net/bug.php?id=78346
             'Plain text, with PHP short open echo tags' => [
-                'input'    => '<?= \'<?= 1 ?>\' ?>2',
+                'input'    => "<?= '<?= 1 ?>' ?>2",
                 'expected' => '2',
             ],
             // Script and style tags in the body are invalid HTML; since the head section

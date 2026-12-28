@@ -35,9 +35,13 @@ final class IsPermittedPathTest extends TestCase
     public function testIsPermittedPath($input, $expected)
     {
         $reflMethod = new ReflectionMethod(PHPMailer::class, 'isPermittedPath');
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(true);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(true);
+        }
         $result = $reflMethod->invoke(null, $input);
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(false);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(false);
+        }
 
         self::assertSame($expected, $result);
     }

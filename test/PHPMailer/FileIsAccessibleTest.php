@@ -39,9 +39,13 @@ final class FileIsAccessibleTest extends TestCase
     public function testFileIsAccessible($input, $expected)
     {
         $reflMethod = new ReflectionMethod(PHPMailer::class, 'fileIsAccessible');
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(true);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(true);
+        }
         $result = $reflMethod->invoke(null, $input);
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(false);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(false);
+        }
 
         self::assertSame($expected, $result);
     }
@@ -91,9 +95,13 @@ final class FileIsAccessibleTest extends TestCase
         chmod($file, octdec('0'));
 
         $reflMethod = new ReflectionMethod(PHPMailer::class, 'fileIsAccessible');
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(true);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(true);
+        }
         $result = $reflMethod->invoke(null, $file);
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(false);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(false);
+        }
 
         // Reset to the default for git files before running assertions.
         chmod($file, octdec('644'));

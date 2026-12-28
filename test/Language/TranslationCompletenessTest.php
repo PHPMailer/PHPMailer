@@ -74,7 +74,7 @@ final class TranslationCompletenessTest extends TestCase
                         )
                     ) {
                         // Overwrite language-specific strings so we'll never have missing translation keys.
-                        $PHPMAILER_LANG[$matches[1]] = (string)$matches[3];
+                        $PHPMAILER_LANG[$matches[1]] = (string) $matches[3];
                     }
                 }
             }

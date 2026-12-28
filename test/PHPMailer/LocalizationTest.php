@@ -13,9 +13,9 @@
 
 namespace PHPMailer\Test\PHPMailer;
 
-use ReflectionMethod;
-use PHPMailer\Test\TestCase;
 use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\Test\TestCase;
+use ReflectionMethod;
 
 /**
  * Test localized error message functionality.
@@ -424,10 +424,10 @@ final class LocalizationTest extends TestCase
     {
         return [
             'No explicit language set' => [
-               'langCode' => null,
+                'langCode' => null,
             ],
             'Language explicitly set' => [
-               'langCode' => 'es',
+                'langCode' => 'es',
             ],
         ];
     }
@@ -448,9 +448,13 @@ final class LocalizationTest extends TestCase
         }
 
         $reflMethod = new ReflectionMethod(PHPMailer::class, 'lang');
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(true);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(true);
+        }
         $result = $reflMethod->invoke(null, $input);
-        (\PHP_VERSION_ID < 80100) && $reflMethod->setAccessible(false);
+        if (\PHP_VERSION_ID < 80100) {
+            $reflMethod->setAccessible(false);
+        }
 
         self::assertSame($expected, $result);
     }
@@ -464,41 +468,41 @@ final class LocalizationTest extends TestCase
     {
         return [
             'Key: "invalid_address", default language (en)' => [
-               'input'    => 'invalid_address',
-               'expected' => 'Invalid address: ',
+                'input'    => 'invalid_address',
+                'expected' => 'Invalid address: ',
             ],
             'Key: "provide_address", explicit language: en' => [
-               'input'    => 'provide_address',
-               'expected' => 'You must provide at least one recipient email address.',
-               'langCode' => 'en',
+                'input'    => 'provide_address',
+                'expected' => 'You must provide at least one recipient email address.',
+                'langCode' => 'en',
             ],
             'Key: "encoding", explicit language: nl' => [
-               'input'    => 'encoding',
-               'expected' => 'Onbekende codering: ',
-               'langCode' => 'nl',
+                'input'    => 'encoding',
+                'expected' => 'Onbekende codering: ',
+                'langCode' => 'nl',
             ],
             'Key: "mailer_not_supported", explicit language: ja' => [
-               'input'    => 'mailer_not_supported',
-               'expected' => ' メーラーがサポートされていません。',
-               'langCode' => 'ja',
+                'input'    => 'mailer_not_supported',
+                'expected' => ' メーラーがサポートされていません。',
+                'langCode' => 'ja',
             ],
             'Key: "smtp_connect_failed", default language (en)' => [
-               'input'    => 'smtp_connect_failed',
-               'expected' => 'SMTP connect() failed. https://github.com/PHPMailer/PHPMailer/wiki/Troubleshooting',
+                'input'    => 'smtp_connect_failed',
+                'expected' => 'SMTP connect() failed. https://github.com/PHPMailer/PHPMailer/wiki/Troubleshooting',
             ],
             'Key: "smtp_connect_failed", explicit language: es' => [
-               'input'    => 'smtp_connect_failed',
-               'expected' => 'SMTP Connect() falló. https://github.com/PHPMailer/PHPMailer/wiki/Troubleshooting',
-               'langCode' => 'es',
+                'input'    => 'smtp_connect_failed',
+                'expected' => 'SMTP Connect() falló. https://github.com/PHPMailer/PHPMailer/wiki/Troubleshooting',
+                'langCode' => 'es',
             ],
             'Nonexistent key returns key, default language (en)' => [
-               'input'    => 'notasupportedkey',
-               'expected' => 'notasupportedkey',
+                'input'    => 'notasupportedkey',
+                'expected' => 'notasupportedkey',
             ],
             'Nonexistent key returns key, explicit language: es' => [
-               'input'    => 'notasupportedkey',
-               'expected' => 'notasupportedkey',
-               'langCode' => 'es',
+                'input'    => 'notasupportedkey',
+                'expected' => 'notasupportedkey',
+                'langCode' => 'es',
             ],
         ];
     }

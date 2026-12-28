@@ -61,7 +61,7 @@ final class DSNConfiguratorTest extends TestCase
 
         $configurator->configure($this->Mail, 'mail://localhost');
 
-        self::assertEquals($this->Mail->Mailer, 'mail');
+        self::assertEquals('mail', $this->Mail->Mailer);
     }
 
     /**
@@ -73,7 +73,7 @@ final class DSNConfiguratorTest extends TestCase
 
         $configurator->configure($this->Mail, 'sendmail://localhost');
 
-        self::assertEquals($this->Mail->Mailer, 'sendmail');
+        self::assertEquals('sendmail', $this->Mail->Mailer);
     }
 
     /**
@@ -85,7 +85,7 @@ final class DSNConfiguratorTest extends TestCase
 
         $configurator->configure($this->Mail, 'qmail://localhost');
 
-        self::assertEquals($this->Mail->Mailer, 'qmail');
+        self::assertEquals('qmail', $this->Mail->Mailer);
     }
 
     /**
@@ -97,8 +97,8 @@ final class DSNConfiguratorTest extends TestCase
 
         $configurator->configure($this->Mail, 'smtp://localhost');
 
-        self::assertEquals($this->Mail->Mailer, 'smtp');
-        self::assertEquals($this->Mail->Host, 'localhost');
+        self::assertEquals('smtp', $this->Mail->Mailer);
+        self::assertEquals('localhost', $this->Mail->Host);
         self::assertFalse($this->Mail->SMTPAuth);
     }
 
@@ -111,12 +111,12 @@ final class DSNConfiguratorTest extends TestCase
 
         $configurator->configure($this->Mail, 'smtp://user:pass@remotehost');
 
-        self::assertEquals($this->Mail->Mailer, 'smtp');
-        self::assertEquals($this->Mail->Host, 'remotehost');
+        self::assertEquals('smtp', $this->Mail->Mailer);
+        self::assertEquals('remotehost', $this->Mail->Host);
 
         self::assertTrue($this->Mail->SMTPAuth);
-        self::assertEquals($this->Mail->Username, 'user');
-        self::assertEquals($this->Mail->Password, 'pass');
+        self::assertEquals('user', $this->Mail->Username);
+        self::assertEquals('pass', $this->Mail->Password);
     }
 
     /**
@@ -128,9 +128,9 @@ final class DSNConfiguratorTest extends TestCase
 
         $configurator->configure($this->Mail, 'smtp://localhost');
 
-        self::assertEquals($this->Mail->Mailer, 'smtp');
-        self::assertEquals($this->Mail->Host, 'localhost');
-        self::assertEquals($this->Mail->Port, SMTP::DEFAULT_PORT);
+        self::assertEquals('smtp', $this->Mail->Mailer);
+        self::assertEquals('localhost', $this->Mail->Host);
+        self::assertEquals(SMTP::DEFAULT_PORT, $this->Mail->Port);
     }
 
     /**
@@ -142,9 +142,9 @@ final class DSNConfiguratorTest extends TestCase
 
         $configurator->configure($this->Mail, 'smtp://localhost:2525');
 
-        self::assertEquals($this->Mail->Mailer, 'smtp');
-        self::assertEquals($this->Mail->Host, 'localhost');
-        self::assertEquals($this->Mail->Port, 2525);
+        self::assertEquals('smtp', $this->Mail->Mailer);
+        self::assertEquals('localhost', $this->Mail->Host);
+        self::assertEquals(2525, $this->Mail->Port);
     }
 
     /**
@@ -156,15 +156,15 @@ final class DSNConfiguratorTest extends TestCase
 
         $configurator->configure($this->Mail, 'smtps://user:pass@remotehost');
 
-        self::assertEquals($this->Mail->Mailer, 'smtp');
-        self::assertEquals($this->Mail->SMTPSecure, PHPMailer::ENCRYPTION_SMTPS);
+        self::assertEquals('smtp', $this->Mail->Mailer);
+        self::assertEquals(PHPMailer::ENCRYPTION_SMTPS, $this->Mail->SMTPSecure);
 
-        self::assertEquals($this->Mail->Host, 'remotehost');
-        self::assertEquals($this->Mail->Port, SMTP::DEFAULT_SECURE_PORT);
+        self::assertEquals('remotehost', $this->Mail->Host);
+        self::assertEquals(SMTP::DEFAULT_SECURE_PORT, $this->Mail->Port);
 
         self::assertTrue($this->Mail->SMTPAuth);
-        self::assertEquals($this->Mail->Username, 'user');
-        self::assertEquals($this->Mail->Password, 'pass');
+        self::assertEquals('user', $this->Mail->Username);
+        self::assertEquals('pass', $this->Mail->Password);
     }
 
     /**
@@ -192,31 +192,28 @@ final class DSNConfiguratorTest extends TestCase
             'sendmail://localhost?Sendmail=/usr/local/bin/sendmail&AllowEmpty=1&WordWrap=78'
         );
 
-        self::assertEquals($this->Mail->Mailer, 'sendmail');
-        self::assertEquals($this->Mail->Sendmail, '/usr/local/bin/sendmail');
-        self::assertEquals($this->Mail->AllowEmpty, true);
-        self::assertEquals($this->Mail->WordWrap, 78);
+        self::assertEquals('sendmail', $this->Mail->Mailer);
+        self::assertEquals('/usr/local/bin/sendmail', $this->Mail->Sendmail);
+        self::assertEquals(true, $this->Mail->AllowEmpty);
+        self::assertEquals(78, $this->Mail->WordWrap);
     }
 
-    /**
-     * Test shortcut.
-     */
     public function testShortcut()
     {
         $mailer = DSNConfigurator::mailer('smtps://user@gmail.com:secret@smtp.gmail.com?SMTPDebug=3&Timeout=1000');
 
-        self::assertEquals($mailer->Mailer, 'smtp');
-        self::assertEquals($mailer->SMTPSecure, PHPMailer::ENCRYPTION_SMTPS);
+        self::assertEquals('smtp', $mailer->Mailer);
+        self::assertEquals(PHPMailer::ENCRYPTION_SMTPS, $mailer->SMTPSecure);
 
-        self::assertEquals($mailer->Host, 'smtp.gmail.com');
-        self::assertEquals($mailer->Port, SMTP::DEFAULT_SECURE_PORT);
+        self::assertEquals('smtp.gmail.com', $mailer->Host);
+        self::assertEquals(SMTP::DEFAULT_SECURE_PORT, $mailer->Port);
 
         self::assertTrue($mailer->SMTPAuth);
-        self::assertEquals($mailer->Username, 'user@gmail.com');
-        self::assertEquals($mailer->Password, 'secret');
+        self::assertEquals('user@gmail.com', $mailer->Username);
+        self::assertEquals('secret', $mailer->Password);
 
-        self::assertEquals($mailer->SMTPDebug, 3);
-        self::assertEquals($mailer->Timeout, 1000);
+        self::assertEquals(3, $mailer->SMTPDebug);
+        self::assertEquals(1000, $mailer->Timeout);
     }
 
     /**
@@ -418,6 +415,37 @@ final class DSNConfiguratorTest extends TestCase
         }
 
         return $data;
+    }
+
+    /**
+     * Test that each integer option is set as an integer.
+     *
+     * @dataProvider dataIntegerOptions
+     *
+     * @param string $option Name of an option parsed as an integer.
+     */
+    public function testEachIntegerOptionIsParsedAsInteger($option)
+    {
+        $configurator = new DSNConfigurator();
+
+        $configurator->configure($this->Mail, 'smtp://localhost?' . $option . '=30');
+
+        self::assertSame(30, $this->Mail->$option, $option . '=30 was not parsed as an integer');
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataIntegerOptions()
+    {
+        return [
+            'Priority'  => ['Priority'],
+            'SMTPDebug' => ['SMTPDebug'],
+            'Timeout'   => ['Timeout'],
+            'WordWrap'  => ['WordWrap'],
+        ];
     }
 
     /**

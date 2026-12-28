@@ -95,7 +95,7 @@ final class SetWordWrapTest extends PreSendTestCase
     public function testNoWordWrap()
     {
         $this->Mail->WordWrap = 0;
-        $my_body = str_repeat('Irrelevant text, we\'re not wrapping', 10);
+        $my_body = str_repeat("Irrelevant text, we're not wrapping", 10);
         $nBodyLen = strlen($my_body);
         $my_body .= "\n\nLong unwrapped message: " . $nBodyLen;
 
@@ -113,7 +113,7 @@ final class SetWordWrapTest extends PreSendTestCase
             self::assertSame(
                 $originalLines[$i],
                 $line,
-                'Line ' . ($i + 1) . ' has been changed while it shouldn\'t have been'
+                'Line ' . ($i + 1) . " has been changed while it shouldn't have been"
                     . PHP_EOL . 'Line contents: "' . $originalLines[$i] . '"'
             );
         }

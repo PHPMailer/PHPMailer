@@ -21,8 +21,6 @@ use PHPMailer\Test\PreSendTestCase;
 final class ICalTest extends PreSendTestCase
 {
     /**
-     * Test ICal method.
-     *
      * @dataProvider dataICalMethod
      * @covers       \PHPMailer\PHPMailer\PHPMailer::createBody
      *

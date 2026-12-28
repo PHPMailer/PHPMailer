@@ -49,7 +49,7 @@ abstract class TestCase extends PolyfillTestCase
      */
     protected $propertyChanges = [
         'SMTPDebug'   => SMTP::DEBUG_CONNECTION, // Full debug output.
-        'Debugoutput' => ['PHPMailer\Test\DebugLogTestListener', 'debugLog'],
+        'Debugoutput' => [DebugLogTestListener::class, 'debugLog'],
     ];
 
     /**
@@ -150,7 +150,7 @@ abstract class TestCase extends PolyfillTestCase
 
         // Set initial property values.
         foreach ($this->propertyChanges as $key => $value) {
-            if ($key === 'to' || $key === 'cc' || $key === 'bcc' || $key === 'ReplyTo') {
+            if (in_array($key, ['to', 'cc', 'bcc', 'ReplyTo'], true)) {
                 if (is_array($value) && isset($value['address'], $value['name'])) {
                     $this->setAddress($value['address'], $value['name'], $key);
                 } elseif (is_string($value)) {
@@ -214,7 +214,7 @@ abstract class TestCase extends PolyfillTestCase
         if (PHP_VERSION_ID < 80100) {
             //setAccessible is only needed in PHP < 8.1
             $isPublic = $reflProp->isPublic();
-            if ($isPublic !== true) {
+            if (!$isPublic) {
                 $reflProp->setAccessible(true);
             }
         }
@@ -222,7 +222,7 @@ abstract class TestCase extends PolyfillTestCase
         $reflProp->setValue(null, $value);
 
         if (PHP_VERSION_ID < 80100) {
-            if ($isPublic !== true) {
+            if (!$isPublic) {
                 $reflProp->setAccessible(false);
             }
         }

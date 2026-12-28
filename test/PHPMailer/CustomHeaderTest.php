@@ -257,6 +257,29 @@ final class CustomHeaderTest extends TestCase
     }
 
     /**
+     * @covers \PHPMailer\PHPMailer\PHPMailer::clearCustomHeader
+     * @covers \PHPMailer\PHPMailer\PHPMailer::replaceCustomHeader
+     */
+    public function testNumericCustomHeadersAreComparedAsStrings()
+    {
+        $this->Mail->addCustomHeader('X-Order', '0012');
+        $this->Mail->addCustomHeader('X-Order', '12');
+        $this->Mail->clearCustomHeader('X-Order', '12');
+        self::assertSame([['X-Order', '0012']], array_values($this->Mail->getCustomHeaders()));
+
+        $this->Mail->addCustomHeader('01', 'keep');
+        $this->Mail->addCustomHeader('1', 'old');
+        $this->Mail->replaceCustomHeader('1', 'new');
+        self::assertSame(
+            [['X-Order', '0012'], ['01', 'keep'], ['1', 'new']],
+            array_values($this->Mail->getCustomHeaders())
+        );
+
+        $this->Mail->clearCustomHeader('1');
+        self::assertSame([['X-Order', '0012'], ['01', 'keep']], array_values($this->Mail->getCustomHeaders()));
+    }
+
+    /**
      * Test removing previously set custom headers.
      *
      * @covers \PHPMailer\PHPMailer\PHPMailer::clearCustomHeaders

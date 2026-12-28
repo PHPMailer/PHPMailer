@@ -283,7 +283,7 @@ final class ReplyToGetSetClearTest extends PreSendTestCase
 
         // Addresses with IDN are returned by get*Addresses() after preSend() call.
         $domain = $this->Mail->punyencodeAddress($domain);
-        $expected = array('test+replyto' . $domain, '');
+        $expected = ['test+replyto' . $domain, ''];
         $retrieved = $this->Mail->getReplyToAddresses();
         self::assertSame(
             $expected,
