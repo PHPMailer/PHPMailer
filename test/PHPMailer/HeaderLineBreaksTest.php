@@ -62,7 +62,7 @@ final class HeaderLineBreaksTest extends PreSendTestCase
         $encoded = $this->Mail->base64EncodeWrapMB($payload, "\n");
 
         self::assertNotSame('', $encoded, 'Encoded output must not be empty');
-        //Every line must be decodable base64 and fit in an encoded word.
+        //Every line must be independently decodable base64 and fit in an encoded word.
         $length = 75 - strlen('=?' . $charSet . '?B?') - 3;
         foreach (explode("\n", $encoded) as $line) {
             self::assertLessThanOrEqual(
@@ -70,10 +70,10 @@ final class HeaderLineBreaksTest extends PreSendTestCase
                 strlen($line),
                 'Encoded line exceeds the space available in an encoded word'
             );
+            //mb_substr() may normalise redundant ISO-2022 escape sequences, so the
+            //decoded result is not required to round-trip.
+            self::assertNotFalse(base64_decode($line, true), 'Encoded line must be valid base64');
         }
-        //The output must be decodable base64; mb_substr() may normalise redundant
-        //ISO-2022 escape sequences, so the result is not required to round-trip.
-        self::assertNotFalse(base64_decode($encoded), 'Encoded output must be valid base64');
     }
 
     /**
