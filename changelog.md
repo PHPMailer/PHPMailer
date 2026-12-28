@@ -1,7 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
-* **SECURITY**: Fixes [GHSA-p23h-7qxh-jj2j](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-p23h-7qxh-jj2j): Avoid an infinite loop DoS when using Korean and Japanese 8-bit charsets.
+* **SECURITY**: Fixes [GHSA-p23h-7qxh-jj2j](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-p23h-7qxh-jj2j): Avoid an infinite loop DoS when using Korean and Japanese ISO-2022 charsets.
 * Adding the same IDN address as both a recipient (`To`, `Cc`, or `Bcc`) and `Reply-To` no longer drops the recipient. Before, `preSend()` merged the address-keyed `RecipientsQueue` and `ReplyToQueue` arrays with `array_merge()`, so the `Reply-To` entry overwrote the recipient.
 * An attachment whose file name is `"0"` no longer loses its file name: the `name` and `filename` parameters were left out of its `Content-Type` and `Content-Disposition` headers.
 * A last body line longer than the maximum length is now detected even without a trailing line break, so it is re-encoded instead of sent as 8bit.
