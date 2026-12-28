@@ -44,6 +44,81 @@ final class HeaderLineBreaksTest extends PreSendTestCase
         self::assertDoesNotMatchRegularExpression('/^X-Injected:/m', $this->Mail->getSentMIMEMessage());
     }
 
+    /**
+     * Test that base64EncodeWrapMB() terminates and produces valid, decodable output
+     * for ISO-2022 payloads made of shift and escape sequences, where mb_strlen()
+     * counts far fewer characters than there are bytes, which previously made the
+     * chunk length estimate zero and the loop run forever (GHSA-p23h-7qxh-jj2j).
+     *
+     * @dataProvider dataBase64EncodeWrapMBProgress
+     *
+     * @param string $charSet The charset to encode in.
+     * @param string $payload The header value to encode.
+     */
+    public function testBase64EncodeWrapMBMakesProgress($charSet, $payload)
+    {
+        $this->Mail->CharSet = $charSet;
+
+        $encoded = $this->Mail->base64EncodeWrapMB($payload, "\n");
+
+        self::assertNotSame('', $encoded, 'Encoded output must not be empty');
+        //Every line must be decodable base64 and fit in an encoded word.
+        $length = 75 - strlen('=?' . $charSet . '?B?') - 3;
+        foreach (explode("\n", $encoded) as $line) {
+            self::assertLessThanOrEqual(
+                $length,
+                strlen($line),
+                'Encoded line exceeds the space available in an encoded word'
+            );
+        }
+        //The output must be decodable base64; mb_substr() may normalise redundant
+        //ISO-2022 escape sequences, so the result is not required to round-trip.
+        self::assertNotFalse(base64_decode($encoded), 'Encoded output must be valid base64');
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataBase64EncodeWrapMBProgress()
+    {
+        //Shift-in bytes followed by one character: mb_strlen() counts 1 for 42 bytes.
+        $si_payload = str_repeat("\x0e", 41) . 'A';
+        //Alternating ISO-2022 escape sequences and shift-in bytes drive the
+        //estimated average chunk length to zero: mb_strlen() counts 1 for 81 bytes.
+        $esc_si_payload = str_repeat("\x1b\$B\x0e", 20) . 'A';
+        //Redundant escape sequences: mb_strlen() counts 50 for 400 bytes.
+        $esc_payload = str_repeat("\x1b\$B", 100) . str_repeat('A', 100);
+
+        return [
+            'ISO-2022-JP: shift-in run' => [
+                'charSet' => 'ISO-2022-JP',
+                'payload' => $si_payload,
+            ],
+            'ISO-2022-JP: escape and shift-in run makes no progress' => [
+                'charSet' => 'ISO-2022-JP',
+                'payload' => $esc_si_payload,
+            ],
+            'ISO-2022-JP: redundant escape sequences' => [
+                'charSet' => 'ISO-2022-JP',
+                'payload' => $esc_payload,
+            ],
+            'ISO-2022-KR: shift-in run' => [
+                'charSet' => 'ISO-2022-KR',
+                'payload' => $si_payload,
+            ],
+            'ISO-2022-KR: escape and shift-in run' => [
+                'charSet' => 'ISO-2022-KR',
+                'payload' => $esc_si_payload,
+            ],
+            'ISO-2022-KR: redundant escape sequences' => [
+                'charSet' => 'ISO-2022-KR',
+                'payload' => $esc_payload,
+            ],
+        ];
+    }
+
     public function testCharSetInEncodedHeader()
     {
         $this->Mail->CharSet = PHPMailer::CHARSET_UTF8 . '?Q?x?=' . self::INJECTION . "\r\nX-Rest: =?utf-8";

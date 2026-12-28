@@ -4096,12 +4096,23 @@ class PHPMailer
         $ratio = $mb_length / strlen($str);
         //Base64 has a 4:3 ratio
         $avgLength = floor($length * $ratio * .75);
+        //ISO-2022 escape and shift sequences can make mb_strlen() much smaller than
+        //strlen(), which may drive the average chunk length to zero; never chunk
+        //less than a single character so that the loop below always makes progress.
+        if ($avgLength < 1) {
+            $avgLength = 1;
+        }
 
         $offset = 0;
         for ($i = 0; $i < $mb_length; $i += $offset) {
             $lookBack = 0;
             do {
                 $offset = $avgLength - $lookBack;
+                if ($offset < 1) {
+                    //Stop shrinking the chunk at one character; a single character
+                    //always fits after base64 encoding, so this terminates.
+                    $offset = 1;
+                }
                 $chunk = mb_substr($str, $i, $offset, $this->CharSet);
                 $chunk = base64_encode($chunk);
                 ++$lookBack;
