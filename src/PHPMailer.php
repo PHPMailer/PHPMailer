@@ -1664,7 +1664,11 @@ class PHPMailer
                 $charset = self::CHARSET_UTF8;
             }
             //Verify CharSet string is a valid one, and domain properly encoded in this CharSet.
-            if ($this->has8bitChars($domain) && @mb_check_encoding($domain, $charset)) {
+            if (
+                $this->has8bitChars($domain)
+                && self::mbstringSupportsCharset($charset)
+                && @mb_check_encoding($domain, $charset)
+            ) {
                 //Convert the domain from whatever charset it's in to UTF-8
                 $domain = mb_convert_encoding($domain, self::CHARSET_UTF8, $charset);
                 //Ignore IDE complaints about this line - method signature changed in PHP 5.4
@@ -3995,7 +3999,7 @@ class PHPMailer
         }
         // Detect the presence of any RFC2047 encoded-words
         $hasEncodedWord = (bool) preg_match('/=\?.*\?=/s', $value);
-        if ($hasEncodedWord && defined('MB_CASE_UPPER')) {
+        if ($hasEncodedWord && defined('MB_CASE_UPPER') && self::mbstringSupportsCharset($charset)) {
             $origCharset = mb_internal_encoding();
             // Always decode to UTF-8 to provide a consistent, modern output encoding.
             mb_internal_encoding($charset);
@@ -4024,12 +4028,34 @@ class PHPMailer
      */
     public function hasMultiBytes($str)
     {
-        if (function_exists('mb_strlen')) {
+        if (self::mbstringSupportsCharset($this->CharSet)) {
             return strlen($str) > mb_strlen($str, $this->CharSet);
         }
 
-        //Assume no multibytes (we can't handle without mbstring functions anyway)
+        //Assume no multibytes (we can't handle without mbstring support for the charset anyway)
         return false;
+    }
+
+    /**
+     * Is the mbstring extension available, and does it support this charset?
+     * It doesn't know a number of charsets used in email, such as windows-1250 or windows-1256,
+     * and given one of those its functions throw a ValueError, or before PHP 8 emit a warning and return false.
+     *
+     * @param string $charset
+     *
+     * @return bool
+     */
+    private static function mbstringSupportsCharset($charset)
+    {
+        if (!function_exists('mb_strlen')) {
+            return false;
+        }
+        try {
+            return false !== @mb_strlen('', $charset);
+            // phpcs:ignore PHPCompatibility.Classes.NewClasses.valueerrorFound -- Only thrown, and so matched, on PHP 8+.
+        } catch (\ValueError $e) {
+            return false;
+        }
     }
 
     /**

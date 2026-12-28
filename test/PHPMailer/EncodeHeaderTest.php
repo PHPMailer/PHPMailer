@@ -189,6 +189,12 @@ final class EncodeHeaderTest extends PreSendTestCase
                 'expected' => '=?us-ascii?Q?Joe=7FBloggs?=',
                 'charset'  => 'utf-8',
             ],
+            'Text in a charset that mbstring does not know is B-encoded' => [
+                //"Hello" in Hebrew, windows-1255
+                'input'    => "\xF9\xEC\xE5\xED",
+                'expected' => '=?windows-1255?B?+ezl7Q==?=',
+                'charset'  => 'windows-1255',
+            ],
         ];
     }
 

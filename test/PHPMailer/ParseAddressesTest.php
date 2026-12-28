@@ -367,6 +367,19 @@ final class ParseAddressesTest extends TestCase
     }
 
     /**
+     * Test that decodeHeader() returns the value as it is for a target charset that mbstring does not know.
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::decodeHeader
+     * @covers \PHPMailer\PHPMailer\PHPMailer::mbstringSupportsCharset
+     */
+    public function testDecodeHeaderToCharsetUnknownToMbstring()
+    {
+        $value = '=?windows-1255?B?+ezl7Q==?=';
+
+        self::assertSame($value, PHPMailer::decodeHeader($value, 'windows-1255'));
+    }
+
+    /**
      * Data provider for decodeHeader.
      *
      * @return array The array is expected to have an `addrstr` and an `expected` key.
