@@ -85,6 +85,9 @@ final class HeaderLineBreaksTest extends PreSendTestCase
     {
         //Shift-in bytes followed by one character: mb_strlen() counts 1 for 42 bytes.
         $si_payload = str_repeat("\x0e", 41) . 'A';
+        //Shift-in bytes only: mb_strlen() counts 0 characters, which must not make
+        //the encoder drop the content entirely.
+        $si_only_payload = str_repeat("\x0e", 41);
         //Alternating ISO-2022 escape sequences and shift-in bytes drive the
         //estimated average chunk length to zero: mb_strlen() counts 1 for 81 bytes.
         $esc_si_payload = str_repeat("\x1b\$B\x0e", 20) . 'A';
@@ -95,6 +98,10 @@ final class HeaderLineBreaksTest extends PreSendTestCase
             'ISO-2022-JP: shift-in run' => [
                 'charSet' => 'ISO-2022-JP',
                 'payload' => $si_payload,
+            ],
+            'ISO-2022-JP: shift-in only, mb_strlen() counts zero characters' => [
+                'charSet' => 'ISO-2022-JP',
+                'payload' => $si_only_payload,
             ],
             'ISO-2022-JP: escape and shift-in run makes no progress' => [
                 'charSet' => 'ISO-2022-JP',
@@ -107,6 +114,10 @@ final class HeaderLineBreaksTest extends PreSendTestCase
             'ISO-2022-KR: shift-in run' => [
                 'charSet' => 'ISO-2022-KR',
                 'payload' => $si_payload,
+            ],
+            'ISO-2022-KR: shift-in only, mb_strlen() counts zero characters' => [
+                'charSet' => 'ISO-2022-KR',
+                'payload' => $si_only_payload,
             ],
             'ISO-2022-KR: escape and shift-in run' => [
                 'charSet' => 'ISO-2022-KR',

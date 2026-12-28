@@ -4104,6 +4104,13 @@ class PHPMailer
         }
 
         $offset = 0;
+        //mbstring may count no characters at all for a non-empty string consisting
+        //only of escape or shift sequences, which would skip the loop below entirely
+        //and drop the content; fall back to byte-based chunking in that case.
+        $byteFallback = $mb_length < 1;
+        if ($byteFallback) {
+            $mb_length = strlen($str);
+        }
         for ($i = 0; $i < $mb_length; $i += $offset) {
             $lookBack = 0;
             do {
@@ -4114,6 +4121,11 @@ class PHPMailer
                     $offset = 1;
                 }
                 $chunk = mb_substr($str, $i, $offset, $this->CharSet);
+                if ($byteFallback && $chunk === '') {
+                    //mb_substr() found no character at this offset; take raw bytes instead
+                    //so that no content is lost.
+                    $chunk = substr($str, $i, $offset);
+                }
                 $chunk = base64_encode($chunk);
                 ++$lookBack;
             } while (strlen($chunk) > $length);
