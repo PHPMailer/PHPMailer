@@ -1390,7 +1390,33 @@ class PHPMailer
     protected static function parseSimplerAddresses($addrstr, $charset)
     {
         $addresses = [];
-        $list = explode(',', $addrstr);
+        //Split on commas that are not inside a quoted display name,
+        //e.g. '"Doe, John" <john@example.com>, jane@example.com'.
+        $list = [];
+        $current = '';
+        $quote = null;
+        $length = strlen($addrstr);
+        for ($i = 0; $i < $length; $i++) {
+            $char = $addrstr[$i];
+            if ($quote !== null) {
+                $current .= $char;
+                if ($char === '\\' && $i + 1 < $length) {
+                    $current .= $addrstr[++$i];
+                } elseif ($char === $quote) {
+                    $quote = null;
+                }
+                continue;
+            }
+            if ($char === '"' || ($char === "'" && trim($current) === '')) {
+                $quote = $char;
+            } elseif ($char === ',') {
+                $list[] = $current;
+                $current = '';
+                continue;
+            }
+            $current .= $char;
+        }
+        $list[] = $current;
         foreach ($list as $address) {
             $address = trim($address, self::TRIM_CHARACTERS);
             //Is there a separate name part?

@@ -173,6 +173,20 @@ final class ParseAddressesTest extends TestCase
                     ['name' => 'Jill User', 'address' => 'jill@example.net'],
                 ],
             ],
+            'Valid address: comma inside quoted name' => [
+                'addrstr'  => '"Doe, John" <john@example.com>, jane@example.com',
+                'expected' => [
+                    ['name' => 'Doe, John', 'address' => 'john@example.com'],
+                    ['name' => '', 'address' => 'jane@example.com'],
+                ],
+            ],
+            'Valid address: comma inside single-quoted name' => [
+                'addrstr'  => "'Doe, John' <john@example.com>, jane@example.com",
+                'expected' => [
+                    ['name' => 'Doe, John', 'address' => 'john@example.com'],
+                    ['name' => '', 'address' => 'jane@example.com'],
+                ],
+            ],
         ];
     }
 
