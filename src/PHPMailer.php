@@ -4038,7 +4038,20 @@ class PHPMailer
      */
     protected function is7bitStatefulCharset()
     {
-        return (bool) preg_match('/^(iso-2022-|utf-7|hz-gb-2312)/i', $this->CharSet);
+        return in_array(
+            strtolower($this->CharSet),
+            [
+                'iso-2022-jp', //RFC 1468
+                'iso-2022-jp-2', //RFC 1554
+                'iso-2022-jp-3', //RFC 5022
+                'iso-2022-cn', //RFC 1922
+                'iso-2022-cn-ext', //RFC 1922
+                'iso-2022-kr', //RFC 1557
+                'utf-7', //RFC 2152
+                'hz-gb-2312' //RFC 1843
+            ],
+            true
+        );
     }
 
     /**
