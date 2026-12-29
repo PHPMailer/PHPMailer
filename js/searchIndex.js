@@ -466,6 +466,11 @@ Search.appendIndex(
             "summary": "Check\u0020if\u0020a\u0020string\u0020contains\u0020multi\u002Dbyte\u0020characters.",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_hasMultiBytes"
         },                {
+            "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AmbstringSupportsCharset\u0028\u0029",
+            "name": "mbstringSupportsCharset",
+            "summary": "Is\u0020the\u0020mbstring\u0020extension\u0020available,\u0020and\u0020does\u0020it\u0020support\u0020this\u0020charset\u003F\nIt\u0020doesn\u0027t\u0020know\u0020a\u0020number\u0020of\u0020charsets\u0020used\u0020in\u0020email,\u0020such\u0020as\u0020windows\u002D1250\u0020or\u0020windows\u002D1256,\nand\u0020given\u0020one\u0020of\u0020those\u0020its\u0020functions\u0020throw\u0020a\u0020ValueError,\u0020or\u0020before\u0020PHP\u00208\u0020emit\u0020a\u0020warning\u0020and\u0020return\u0020false.",
+            "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_mbstringSupportsCharset"
+        },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003Ais7bitStatefulCharset\u0028\u0029",
             "name": "is7bitStatefulCharset",
             "summary": "Is\u0020the\u0020message\u0020charset\u0020a\u00207\u002Dbit\u0020charset\u0020such\u0020as\u0020ISO\u002D2022\u002DJP\u0020or\u0020UTF\u002D7,\u0020which\u0020writes\u0020non\u002DASCII\u0020text\nwith\u0020ASCII\u0020bytes\u0020and\u0020so\u0020can\u0027t\u0020be\u0020relabelled\u0020as\u0020us\u002Dascii\u003F",
