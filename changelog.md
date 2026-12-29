@@ -1,5 +1,8 @@
 # PHPMailer Change Log
 
+## WIP
+* `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.
+
 ## Version 7.5.2 (December 29th, 2026)
 * **SECURITY**: Fixes [GHSA-p23h-7qxh-jj2j](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-p23h-7qxh-jj2j): Avoid an infinite loop DoS when using Korean and Japanese ISO-2022 charsets.
 * Adding the same IDN address as both a recipient (`To`, `Cc`, or `Bcc`) and `Reply-To` no longer drops the recipient. Before, `preSend()` merged the address-keyed `RecipientsQueue` and `ReplyToQueue` arrays with `array_merge()`, so the `Reply-To` entry overwrote the recipient.
