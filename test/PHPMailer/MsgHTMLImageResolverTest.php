@@ -76,6 +76,30 @@ final class MsgHTMLImageResolverTest extends PreSendTestCase
     }
 
     /**
+     * The directory separator must be kept even for a single-letter directory.
+     */
+    public function testSingleLetterImageDirectory()
+    {
+        $base = sys_get_temp_dir() . '/phpmailer-' . uniqid();
+        $path = $base . '/i/logo.png';
+        self::assertTrue(mkdir($base . '/i', 0700, true));
+        try {
+            copy(__DIR__ . '/../../examples/images/phpmailer_mini.png', $path);
+            $this->Mail->msgHTML('<img src="i/logo.png">', $base);
+
+            self::assertStringContainsString('src="cid:', $this->Mail->Body);
+            self::assertSame($path, $this->Mail->getAttachments()[0][0]);
+            self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
+            $message = $this->Mail->getSentMIMEMessage();
+            self::assertStringContainsString('Content-Type: image/png; name=logo.png', $message);
+        } finally {
+            unlink($path);
+            rmdir($base . '/i');
+            rmdir($base);
+        }
+    }
+
+    /**
      * A string that happens to be the name of a function is still treated as a directory.
      */
     public function testFunctionNameIsNotACallable()

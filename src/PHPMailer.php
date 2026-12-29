@@ -5105,7 +5105,7 @@ class PHPMailer
                         if (strlen($basedir) > 1 && '/' !== substr($basedir, -1)) {
                             $basedir .= '/';
                         }
-                        if (strlen($directory) > 1 && '/' !== substr($directory, -1)) {
+                        if ('' !== $directory && '/' !== substr($directory, -1)) {
                             $directory .= '/';
                         }
                         $added = $this->addEmbeddedImage(
