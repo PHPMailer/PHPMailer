@@ -20,6 +20,8 @@ use PHPMailer\Test\TestCase;
  * Test HTML to text conversion functionality.
  *
  * @covers \PHPMailer\PHPMailer\PHPMailer::html2text
+ * @covers \PHPMailer\PHPMailer\PHPMailer::convertFromUtf8
+ * @covers \PHPMailer\PHPMailer\PHPMailer::mbstringSupportsCharset
  */
 final class Html2TextTest extends TestCase
 {
@@ -144,6 +146,68 @@ EOT
                     . '<a href="https://example.com/"><em>with</em></a> '
                     . '<span style="font-size: 36pt;"><strong>tags</strong></span></p>',
                 'expected' => 'Complex text <50%  with tags',
+            ],
+        ];
+    }
+
+    /**
+     * Test that entities are converted to a charset that `html_entity_decode()` does not know,
+     * instead of being written as UTF-8 with a warning.
+     *
+     * @dataProvider dataHtml2TextCharsetUnknownToPHP
+     *
+     * @param string $input    Arbitrary string, potentially containing HTML.
+     * @param string $expected The expected function return value.
+     * @param string $charset  Charset to use.
+     */
+    public function testHtml2TextCharsetUnknownToPHP($input, $expected, $charset)
+    {
+        if (0 === strpos($charset, 'windows-') && !function_exists('iconv')) {
+            self::markTestSkipped('mbstring does not know ' . $charset . ', so this needs iconv');
+        }
+
+        $this->Mail->CharSet = $charset;
+
+        self::assertSame($expected, $this->Mail->html2text($input));
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataHtml2TextCharsetUnknownToPHP()
+    {
+        return [
+            'windows-1250' => [
+                'input'    => '<p>Za&#380;&oacute;&#322;&#263;&nbsp;&amp;&#x20;&#39;&lt;b&gt;&#39;</p>',
+                'expected' => "Za\xBF\xF3\xB3\xE6\xA0& '<b>'",
+                'charset'  => 'windows-1250',
+            ],
+            'windows-1256, text already in the message charset' => [
+                'input'    => "<p>\xC7\xE1 &#1575;&#x644;&nbsp;&eacute;</p>",
+                'expected' => "\xC7\xE1 \xC7\xE1\xA0\xE9",
+                'charset'  => 'windows-1256',
+            ],
+            'iso-8859-2' => [
+                'input'    => '<p>Za&#380;&oacute;&#322;&#263;&nbsp;!</p>',
+                'expected' => "Za\xBF\xF3\xB3\xE6\xA0!",
+                'charset'  => 'iso-8859-2',
+            ],
+            'Entities without a character in the charset, and things that are no entities' => [
+                'input'    => 'A &ntilde; &#1575; &amp;eacute; &apos; &foo; &amp &',
+                'expected' => 'A &ntilde; &#1575; &eacute; &apos; &foo; &amp &',
+                'charset'  => 'iso-8859-2',
+            ],
+            'Charset without a non-breaking space' => [
+                'input'    => 'a&nbsp;b &eacute;',
+                'expected' => 'a b &eacute;',
+                'charset'  => 'us-ascii',
+            ],
+            'UTF-8 spelled without the hyphen' => [
+                'input'    => '&eacute;&#322;',
+                'expected' => "\xC3\xA9\xC5\x82",
+                'charset'  => 'UTF8',
             ],
         ];
     }

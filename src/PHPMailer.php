@@ -5182,11 +5182,61 @@ class PHPMailer
             $html = substr($html, 0, $bodyEnd);
         }
 
-        return html_entity_decode(
-            trim(strip_tags($html), self::TRIM_CHARACTERS),
-            ENT_QUOTES,
-            $this->CharSet
-        );
+        $text = trim(strip_tags($html), self::TRIM_CHARACTERS);
+        $charset = (string) $this->CharSet;
+
+        //html_entity_decode() doesn't know charsets such as windows-1250, iso-8859-2 or windows-1256:
+        //it warns and writes UTF-8 instead, so for those convert the characters here if we can
+        if (
+            '' !== $charset
+            && strtolower($charset) !== static::CHARSET_UTF8
+            //An é that comes out as two UTF-8 bytes shows that the charset is not known
+            && @html_entity_decode('&eacute;', ENT_QUOTES, $charset) === "\xC3\xA9"
+            //The charset has to keep ASCII as it is, as the characters are inserted into the existing text
+            && 'a' === self::convertFromUtf8('a', $charset)
+        ) {
+            return preg_replace_callback(
+                '/&#?[a-z0-9]++;/i',
+                static function ($match) use ($charset) {
+                    $char = html_entity_decode($match[0], ENT_QUOTES, self::CHARSET_UTF8);
+                    $converted = self::convertFromUtf8($char, $charset);
+                    if (false !== $converted) {
+                        return $converted;
+                    }
+
+                    //Keep an entity the charset has no character for, as html_entity_decode() does,
+                    //except that a non-breaking space can be an ordinary space in plain text
+                    return "\xC2\xA0" === $char ? ' ' : $match[0];
+                },
+                $text
+            );
+        }
+
+        return html_entity_decode($text, ENT_QUOTES, $charset);
+    }
+
+    /**
+     * Convert a UTF-8 string to another charset, using mbstring or iconv.
+     *
+     * @param string $str     UTF-8 text
+     * @param string $charset
+     *
+     * @return string|false False if it can't be converted without losing characters
+     */
+    private static function convertFromUtf8($str, $charset)
+    {
+        if (self::mbstringSupportsCharset($charset)) {
+            $converted = mb_convert_encoding($str, $charset, self::CHARSET_UTF8);
+            $restored = mb_convert_encoding($converted, self::CHARSET_UTF8, $charset);
+        } elseif (function_exists('iconv')) {
+            $converted = @iconv(self::CHARSET_UTF8, $charset, $str);
+            $restored = false === $converted ? false : @iconv($charset, self::CHARSET_UTF8, $converted);
+        } else {
+            return false;
+        }
+
+        //A character that the charset doesn't have gets dropped or replaced, so it doesn't come back
+        return $restored === $str ? $converted : false;
     }
 
     /**

@@ -1,5 +1,8 @@
 # PHPMailer Change Log
 
+## WIP
+* `html2text()`, and so the `AltBody` that `msgHTML()` creates, no longer writes HTML entities as UTF-8, with a PHP warning, into a message whose `CharSet` `html_entity_decode()` does not know, such as `windows-1250`, `iso-8859-2` or `windows-1256`. The characters are now converted to that charset with mbstring or iconv. As with other charsets, an entity for a character that the charset does not have is left as written, except that `&nbsp;` becomes a space.
+
 ## Version 7.5.3 (December 29th, 2026)
 * `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.
 * With the mbstring extension loaded, a `CharSet` that it does not know, such as `windows-1250`, `windows-1255` or `windows-1256`, no longer breaks sending: a header written mostly in non-ASCII characters threw a `ValueError` on PHP 8, and was sent empty before PHP 8. Such headers are now B-encoded, as they already were without mbstring. IDN addresses and `decodeHeader()` no longer throw a `ValueError` for such a charset either.
