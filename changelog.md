@@ -2,6 +2,7 @@
 
 ## WIP
 * `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.
+* With the mbstring extension loaded, a `CharSet` that it does not know, such as `windows-1250`, `windows-1255` or `windows-1256`, no longer breaks sending: a header written mostly in non-ASCII characters threw a `ValueError` on PHP 8, and was sent empty before PHP 8. Such headers are now B-encoded, as they already were without mbstring. IDN addresses and `decodeHeader()` no longer throw a `ValueError` for such a charset either.
 
 ## Version 7.5.2 (December 29th, 2026)
 * **SECURITY**: Fixes [GHSA-p23h-7qxh-jj2j](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-p23h-7qxh-jj2j): Avoid an infinite loop DoS when using Korean and Japanese ISO-2022 charsets.

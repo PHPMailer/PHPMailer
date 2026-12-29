@@ -151,6 +151,11 @@ final class PunyencodeAddressTest extends TestCase
                 'charset'  => '',
                 'expected' => 'test@fran&ccedil;ois.ch',
             ],
+            'Charset that mbstring does not know' => [
+                'input'    => 'test@fran&ccedil;ois.ch',
+                'charset'  => 'MacRoman',
+                'expected' => 'test@fran&ccedil;ois.ch',
+            ],
         ];
     }
 }
