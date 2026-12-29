@@ -51,6 +51,31 @@ final class MsgHTMLImageResolverTest extends PreSendTestCase
     }
 
     /**
+     * Protocol-relative URLs (//host/path) are left untouched by msgHTML().
+     */
+    public function testProtocolRelativeUrlIsIgnored()
+    {
+        $urls = [];
+        $html = '<img src="//cdn.example.com/a.png"><img src="https://example.com/b.png"><img src="images/c.png">';
+        $this->Mail->msgHTML(
+            $html,
+            static function ($url) use (&$urls) {
+                $urls[] = $url;
+
+                return null;
+            }
+        );
+
+        self::assertSame(['images/c.png'], $urls);
+        self::assertStringContainsString('src="//cdn.example.com/a.png"', $this->Mail->Body);
+        self::assertStringContainsString('src="https://example.com/b.png"', $this->Mail->Body);
+        self::assertStringContainsString('src="images/c.png"', $this->Mail->Body);
+
+        $this->Mail->msgHTML('<img src="//cdn.example.com/a.png">', __DIR__);
+        self::assertStringContainsString('src="//cdn.example.com/a.png"', $this->Mail->Body);
+    }
+
+    /**
      * A string that happens to be the name of a function is still treated as a directory.
      */
     public function testFunctionNameIsNotACallable()
