@@ -668,7 +668,7 @@ class PHPMailer
 
     /**
      * An array of names and addresses queued for validation.
-     * In send(), valid and non duplicate entries are moved to $all_recipients
+     * In send(), valid and non-duplicate entries are moved to $all_recipients
      * and one of $to, $cc, or $bcc.
      * This array is used only for addresses with IDN.
      *
@@ -683,7 +683,7 @@ class PHPMailer
 
     /**
      * An array of reply-to names and addresses queued for validation.
-     * In send(), valid and non duplicate entries are moved to $ReplyTo.
+     * In send(), valid and non-duplicate entries are moved to $ReplyTo.
      * This array is used only for addresses with IDN.
      *
      * @see PHPMailer::$ReplyTo
@@ -797,7 +797,7 @@ class PHPMailer
      *
      * @var string
      */
-    const VERSION = '7.5.2';
+    const VERSION = '7.5.3';
 
     /**
      * Error severity: message only, continue processing.

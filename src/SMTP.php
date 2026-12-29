@@ -36,7 +36,7 @@ class SMTP
      * @var string
      * @deprecated This constant will be removed in PHPMailer 8.0. Use `PHPMailer::VERSION` instead.
      */
-    const VERSION = '7.5.2';
+    const VERSION = '7.5.3';
 
     /**
      * SMTP line break constant.
