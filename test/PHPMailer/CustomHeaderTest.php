@@ -258,6 +258,33 @@ final class CustomHeaderTest extends TestCase
 
     /**
      * @covers \PHPMailer\PHPMailer\PHPMailer::clearCustomHeader
+     */
+    public function testClearCustomHeaderIgnoresCaseOnlyInName()
+    {
+        $this->Mail->addCustomHeader('X-Tag', 'Blue');
+        $this->Mail->addCustomHeader('x-tag', 'blue');
+
+        $this->Mail->clearCustomHeader('X-TAG: blue');
+        self::assertSame([['X-Tag', 'Blue']], $this->Mail->getCustomHeaders());
+
+        $this->Mail->clearCustomHeader('x-tag');
+        self::assertSame([], $this->Mail->getCustomHeaders());
+    }
+
+    /**
+     * @covers \PHPMailer\PHPMailer\PHPMailer::replaceCustomHeader
+     */
+    public function testReplaceCustomHeaderIgnoresCaseInName()
+    {
+        $this->Mail->addCustomHeader('X-Tag', 'first');
+        $this->Mail->addCustomHeader('x-tag', 'second');
+
+        $this->Mail->replaceCustomHeader('X-TAG', 'new');
+        self::assertSame([['X-TAG', 'new']], $this->Mail->getCustomHeaders());
+    }
+
+    /**
+     * @covers \PHPMailer\PHPMailer\PHPMailer::clearCustomHeader
      * @covers \PHPMailer\PHPMailer\PHPMailer::replaceCustomHeader
      */
     public function testNumericCustomHeadersAreComparedAsStrings()
