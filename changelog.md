@@ -1,5 +1,9 @@
 # PHPMailer Change Log
 
+## WIP
+* `msgHTML()` now remaps images only in exact `src` and `background` attributes.
+* When decoding headers, only decode `_` to spaces inside Q-encoded words, not anywhere else.
+
 ## Version 7.5.3 (December 29th, 2026)
 * `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.
 * With the mbstring extension loaded, a `CharSet` that it does not know, such as `windows-1250`, `windows-1255` or `windows-1256`, no longer breaks sending: a header written mostly in non-ASCII characters threw a `ValueError` on PHP 8, and was sent empty before PHP 8. Such headers are now B-encoded, as they already were without mbstring. IDN addresses and `decodeHeader()` no longer throw a `ValueError` for such a charset either.
