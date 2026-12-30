@@ -3521,12 +3521,22 @@ class PHPMailer
             }
         }
 
+        $ical = $this->Ical;
+        $encoding = $this->Encoding;
+        //If lines are too long, and we're not already using an encoding that will shorten them,
+        //change to quoted-printable transfer encoding for the calendar part only, as for the body parts
+        if (static::ENCODING_BASE64 !== $encoding && static::hasLineLongerThanMax($ical)) {
+            $encoding = static::ENCODING_QUOTED_PRINTABLE;
+            //Quoted-printable would encode bare line feeds instead of keeping them as line breaks
+            $ical = static::normalizeBreaks($ical, self::CRLF);
+        }
+
         return $this->getBoundary(
             $boundary,
             '',
             static::CONTENT_TYPE_TEXT_CALENDAR . '; method=' . $method,
-            ''
-        ) . $this->encodeString($this->Ical, $this->Encoding);
+            $encoding
+        ) . $this->encodeString($ical, $encoding);
     }
 
     /**
