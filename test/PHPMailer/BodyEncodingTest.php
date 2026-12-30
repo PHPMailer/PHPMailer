@@ -139,6 +139,55 @@ final class BodyEncodingTest extends PreSendTestCase
     }
 
     /**
+     * Quoted-printable text parts must keep their line breaks as line breaks (RFC 2045 section 6.7 rule 4),
+     * whichever line breaks were used in the body.
+     *
+     * @dataProvider dataQuotedPrintableLineBreaks
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::createBody
+     * @covers \PHPMailer\PHPMailer\PHPMailer::encodeText
+     *
+     * @param string $encoding The requested encoding.
+     * @param string $break    The line break used in the body.
+     * @param string $line     The last line of the body.
+     */
+    public function testQuotedPrintableKeepsLineBreaks($encoding, $break, $line)
+    {
+        $this->Mail->CharSet = PHPMailer::CHARSET_UTF8;
+        $this->Mail->Encoding = $encoding;
+        $this->Mail->isHTML();
+        $this->Mail->Body = '<p>One</p>' . $break . '<p>Two</p>' . $break . $line;
+        $this->Mail->AltBody = 'One' . $break . 'Two' . $break . $line;
+
+        self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
+        $message = $this->Mail->getSentMIMEMessage();
+        self::assertSame(2, substr_count($message, 'Content-Transfer-Encoding: quoted-printable'));
+        self::assertStringContainsString("\r\n\r\nOne\r\nTwo\r\n", $message, 'Line breaks lost in the plain-text part');
+        self::assertStringContainsString(
+            "\r\n\r\n<p>One</p>\r\n<p>Two</p>\r\n",
+            $message,
+            'Line breaks lost in the HTML part'
+        );
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataQuotedPrintableLineBreaks()
+    {
+        $long = str_repeat('A', PHPMailer::MAX_LINE_LENGTH + 5);
+
+        return [
+            'LF, encoding set by the user' => [PHPMailer::ENCODING_QUOTED_PRINTABLE, "\n", 'Three'],
+            'CR, encoding set by the user' => [PHPMailer::ENCODING_QUOTED_PRINTABLE, "\r", 'Three'],
+            'CRLF, encoding set by the user' => [PHPMailer::ENCODING_QUOTED_PRINTABLE, "\r\n", 'Three'],
+            'LF, encoding changed for a long line' => [PHPMailer::ENCODING_8BIT, "\n", $long],
+        ];
+    }
+
+    /**
      * The encoding chosen for one message must not carry over to the next message sent with the same instance.
      *
      * @covers \PHPMailer\PHPMailer\PHPMailer::preSend
