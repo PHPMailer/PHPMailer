@@ -4004,8 +4004,15 @@ class PHPMailer
             // Always decode to UTF-8 to provide a consistent, modern output encoding.
             mb_internal_encoding($charset);
             if (PHP_VERSION_ID < 80300) {
-                // Undo any RFC2047-encoded spaces-as-underscores.
-                $value = str_replace('_', '=20', $value);
+                // Undo any RFC2047-encoded spaces-as-underscores. This only applies inside
+                // Q-encoded words; underscores anywhere else are literal text.
+                $value = preg_replace_callback(
+                    '/=\?[^?]+\?[Qq]\?[^?]*\?=/',
+                    static function ($matches) {
+                        return str_replace('_', '=20', $matches[0]);
+                    },
+                    $value
+                );
             } else {
                 // PHP 8.3+ already interprets underscores as spaces. Remove additional
                 // linear whitespace between adjacent encoded words to avoid double spacing.

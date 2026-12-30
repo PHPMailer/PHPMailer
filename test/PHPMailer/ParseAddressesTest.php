@@ -419,6 +419,14 @@ final class ParseAddressesTest extends TestCase
                 . "\n =?UTF-8?B?0YLQtdGB0YIg0YLQtdGB0YI=?=",
                 'expected' => 'тест тест тест тест тест тест тест',
             ],
+            'Underscore outside a Q-encoded word' => [
+                'name'  => 'build_42 =?UTF-8?Q?r=C3=A9sum=C3=A9?=',
+                'expected' => 'build_42 résumé',
+            ],
+            'Underscore next to a B-encoded word' => [
+                'name'  => 'support_desk =?UTF-8?B?Q2Fmw6k=?=',
+                'expected' => 'support_desk Café',
+            ],
         ];
     }
 }
