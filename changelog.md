@@ -3,6 +3,7 @@
 ## WIP
 * `msgHTML()` now remaps images only in exact `src` and `background` attributes.
 * When decoding headers, only decode `_` to spaces inside Q-encoded words, not anywhere else.
+* When a connection is reused (`SMTPKeepAlive`, or `smtpConnect()` called before `send()`), the `SMTPUTF8` parameter of `MAIL FROM` is now set for each message. Before, all messages used the setting from when the connection was opened, so a later message to a Unicode address could be refused.
 
 ## Version 7.5.3 (December 29th, 2026)
 * `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.
