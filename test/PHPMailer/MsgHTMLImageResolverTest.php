@@ -20,6 +20,42 @@ use PHPMailer\Test\PreSendTestCase;
  */
 final class MsgHTMLImageResolverTest extends PreSendTestCase
 {
+    public function testOnlyExactImageAttributesAreResolved()
+    {
+        $other = ' data-src="logo.gif" my-src="logo.gif" lowsrc="logo.gif" src2="logo.gif" src=logo.gif';
+        $urls = [];
+        $html = $this->Mail->msgHTML(
+            '<img src="logo.gif"' . $other . "><img\nSRC = 'logo.gif'>",
+            static function ($url) use (&$urls) {
+                $urls[] = $url;
+
+                return ['data' => 'GIF89a'];
+            }
+        );
+
+        self::assertSame(['logo.gif', 'logo.gif'], $urls);
+        $cid = $this->Mail->getAttachments()[0][7];
+        self::assertSame(
+            '<img src="cid:' . $cid . '"' . $other . '><img' . $this->Mail->getLE() . 'SRC="cid:' . $cid . '">',
+            $html
+        );
+    }
+
+    public function testOnlyExactBackgroundAttributesAreRemapped()
+    {
+        $url = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+        $other = ' x-background="' . $url . '" background2="' . $url . '"';
+        $html = $this->Mail->msgHTML(
+            '<table background="' . $url . '"' . $other . "><tr\tBACKGROUND = \"" . $url . '"></tr></table>'
+        );
+
+        $cid = $this->Mail->getAttachments()[0][7];
+        self::assertSame(
+            '<table background="cid:' . $cid . '"' . $other . "><tr\t" . 'BACKGROUND="cid:' . $cid . '"></tr></table>',
+            $html
+        );
+    }
+
     /**
      * Images returned by the resolver are embedded; others are left untouched.
      */
