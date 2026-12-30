@@ -39,4 +39,4 @@ $PHPMAILER_LANG['smtp_error']           = 'SMTP sunucu hatası: ';
 $PHPMAILER_LANG['variable_set']         = 'Değişken ayarlanamadı ya da sıfırlanamadı: ';
 $PHPMAILER_LANG['no_smtputf8']          = 'Sunucu, Unicode adreslere gönderim için gereken SMTPUTF8 özelliğini desteklemiyor.';
 $PHPMAILER_LANG['imap_recommended']     = 'Basitleştirilmiş adres ayrıştırıcısını kullanmanız önerilmez. Tam RFC822 ayrıştırma için PHP IMAP eklentisini yükleyin.';
-$PHPMAILER_LANG['deprecated_argument']  = 'Kullanımdan kaldırılmış argüman: ';
+$PHPMAILER_LANG['deprecated_argument']  = 'Kullanımı artık önerilmeyen argüman: ';
