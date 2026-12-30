@@ -3514,9 +3514,32 @@ class PHPMailer
     protected function getIcalPart($boundary)
     {
         $method = static::ICAL_METHOD_REQUEST;
-        foreach (static::$IcalMethods as $imethod) {
-            if (stripos($this->Ical, 'METHOD:' . $imethod) !== false) {
-                $method = $imethod;
+        //Unfold content lines for inspection only (RFC 5545 section 3.1).
+        $unfolded = preg_replace('/\n[ \t]/', '', static::normalizeBreaks($this->Ical, "\n"));
+        if (0 === strncmp($unfolded, "\xEF\xBB\xBF", 3)) {
+            $unfolded = substr($unfolded, 3);
+        }
+        //A quoted parameter can contain a colon; only the property value identifies the method.
+        $paramValue = '(?:"[^"\x00-\x08\x0A-\x1F\x7F]*"|[^";:,\x00-\x08\x0A-\x1F\x7F]*)';
+        $methodPattern = '/^METHOD(?:;[a-z0-9-]+=' . $paramValue . '(?:,' . $paramValue . ')*)*:([a-z0-9-]+)$/iD';
+        $depth = 0;
+        foreach (explode("\n", $unfolded) as $line) {
+            if (0 === $depth) {
+                if (0 === strcasecmp($line, 'BEGIN:VCALENDAR')) {
+                    $depth = 1;
+                }
+            } elseif (0 === strncasecmp($line, 'BEGIN:', 6)) {
+                ++$depth;
+            } elseif (0 === strncasecmp($line, 'END:', 4)) {
+                --$depth;
+            } elseif (1 === $depth && preg_match($methodPattern, $line, $matches)) {
+                //Only use the calendar-level METHOD property, not text in other properties or components.
+                foreach (static::$IcalMethods as $imethod) {
+                    if (0 === strcasecmp($matches[1], $imethod)) {
+                        $method = $imethod;
+                        break;
+                    }
+                }
                 break;
             }
         }
