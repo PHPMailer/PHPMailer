@@ -13,6 +13,7 @@
 
 namespace PHPMailer\Test\PHPMailer;
 
+use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\Test\PreSendTestCase;
 
 /**
@@ -174,5 +175,38 @@ final class ICalTest extends PreSendTestCase
             'alt_inline'        => [true, false, 1],
             'alt_inline_attach' => [true, true, 2],
         ];
+    }
+
+    /**
+     * A calendar with a line that is too long for SMTP is sent as quoted-printable, like the body parts.
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::getIcalPart
+     */
+    public function testICalWithLongLineIsQuotedPrintable()
+    {
+        $this->Mail->CharSet = PHPMailer::CHARSET_UTF8;
+        $this->Mail->Body = '<p>Invitation</p>';
+        $this->Mail->AltBody = 'Invitation';
+        $ical = "BEGIN:VCALENDAR\nMETHOD:REQUEST\nDESCRIPTION:" . str_repeat('Привет ', 100) . "\nEND:VCALENDAR\n";
+        $this->Mail->Ical = $ical;
+
+        self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
+        $message = $this->Mail->getSentMIMEMessage();
+
+        self::assertFalse(PHPMailer::hasLineLongerThanMax($message), 'The message has a line that is too long');
+        self::assertSame(
+            1,
+            preg_match(
+                '/Content-Type: text\/calendar; method=REQUEST; charset=utf-8\r\n'
+                    . 'Content-Transfer-Encoding: quoted-printable\r\n\r\n(.*?END:VCALENDAR\r\n)/s',
+                $message,
+                $matches
+            ),
+            'The calendar part is not quoted-printable'
+        );
+        self::assertSame(
+            PHPMailer::normalizeBreaks($ical, "\r\n"),
+            quoted_printable_decode($matches[1])
+        );
     }
 }
