@@ -233,6 +233,28 @@ final class DKIMTest extends SendTestCase
     }
 
     /**
+     * Header names are not case-sensitive, so neither are the names in DKIM_extraHeaders.
+     *
+     * @requires extension openssl
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::DKIM_Add
+     */
+    public function testDKIMExtraHeadersInAnyCase()
+    {
+        $pk = $this->makeKey();
+        $this->exportKeyToFile($pk, self::PRIVATE_KEY_FILE);
+        $this->Mail->DKIM_private = self::PRIVATE_KEY_FILE;
+
+        $this->Mail->addCustomHeader('X-Tag', 'first');
+        $this->Mail->addCustomHeader('x-tag', 'second');
+        $this->Mail->DKIM_extraHeaders = ['X-TAG'];
+
+        $result = $this->Mail->DKIM_Add("From:from@example.com\r\nX-Tag:first\r\nx-tag:second\r\n", 'example', '');
+
+        self::assertStringContainsString('h=From:X-Tag:x-tag:Subject;', $result);
+    }
+
+    /**
      * DKIM Signing tests.
      *
      * @requires extension openssl
