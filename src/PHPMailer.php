@@ -2415,6 +2415,9 @@ class PHPMailer
             $options = $this->SMTPOptions;
         }
 
+        //This is decided for each message, so it must also be set when reusing an open connection
+        $this->smtp->setSMTPUTF8($this->UseSMTPUTF8);
+
         //Already connected?
         if ($this->smtp->connected()) {
             return true;
@@ -2424,7 +2427,6 @@ class PHPMailer
         $this->smtp->setDebugLevel($this->SMTPDebug);
         $this->smtp->setDebugOutput($this->Debugoutput);
         $this->smtp->setVerp($this->do_verp);
-        $this->smtp->setSMTPUTF8($this->UseSMTPUTF8);
         if ($this->Host === null) {
             $this->Host = 'localhost';
         }

@@ -15,6 +15,7 @@ namespace PHPMailer\Test\PHPMailer;
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\Test\PreSendTestCase;
+use PHPMailer\Test\SMTPScriptedServer;
 
 /**
  * Test that the need for SMTPUTF8 is decided for each message.
@@ -48,5 +49,68 @@ final class SMTPUTF8ReuseTest extends PreSendTestCase
 
         self::assertFalse($this->Mail->needsSMTPUTF8(), 'SMTPUTF8 was kept from the previous message');
         self::assertStringContainsString('Subject: =?utf-8?', $this->Mail->getSentMIMEMessage());
+    }
+
+    /**
+     * With SMTPKeepAlive, the SMTPUTF8 parameter of the MAIL command follows the message, not the connection.
+     *
+     * @dataProvider dataSMTPUTF8FollowsTheMessageWithKeepAlive
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::smtpConnect
+     *
+     * @param array $recipients The recipient of each message, in order.
+     * @param array $expected   The MAIL command expected for each message.
+     */
+    public function testSMTPUTF8FollowsTheMessageWithKeepAlive($recipients, $expected)
+    {
+        if (stripos(PHP_OS, 'WIN') === 0) {
+            self::markTestSkipped('Needs UNIX socket pairs');
+        }
+        $validator = PHPMailer::$validator;
+        $smtp = new SMTPScriptedServer();
+        $smtp->Timelimit = 2;
+        $smtp->closeAfterReplies = true;
+        $smtp->replies = "250-mail.example.com\r\n250 SMTPUTF8\r\n"
+            . str_repeat("250 OK\r\n250 OK\r\n354 Go ahead\r\n250 Queued\r\n250 Reset\r\n", count($recipients));
+        $this->Mail->isSMTP();
+        $this->Mail->setSMTPInstance($smtp);
+        $this->Mail->SMTPKeepAlive = true;
+        $this->Mail->CharSet = PHPMailer::CHARSET_UTF8;
+        $this->Mail->Subject = 'Test';
+        $this->Mail->Body = 'Test';
+
+        $sent = [];
+        foreach ($recipients as $recipient) {
+            $this->Mail->clearAllRecipients();
+            $this->Mail->addAddress($recipient);
+            $sent[] = $this->Mail->send();
+        }
+        PHPMailer::$validator = $validator;
+        preg_match_all('/^MAIL FROM:.*(?=\r$)/m', $smtp->received(), $commands);
+        $smtp->close();
+
+        self::assertSame([true, true], $sent, $this->Mail->ErrorInfo);
+        self::assertSame($expected, $commands[0]);
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataSMTPUTF8FollowsTheMessageWithKeepAlive()
+    {
+        $from = 'MAIL FROM:<unit_test@phpmailer.example.com>';
+
+        return [
+            'Only the second message needs SMTPUTF8' => [
+                ['jorg@example.com', 'jörg@example.com'],
+                [$from, $from . ' SMTPUTF8'],
+            ],
+            'Only the first message needs SMTPUTF8' => [
+                ['jörg@example.com', 'jorg@example.com'],
+                [$from . ' SMTPUTF8', $from],
+            ],
+        ];
     }
 }
