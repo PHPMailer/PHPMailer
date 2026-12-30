@@ -2388,7 +2388,7 @@ class PHPMailer
                     $errstr .= self::CRLF;
                 }
                 $errstr .= $bad['to'];
-                if ('' !== $bad['error']) {
+                if ('' !== (string) $bad['error']) {
                     $errstr .= ': ' . $bad['error'];
                 }
             }
