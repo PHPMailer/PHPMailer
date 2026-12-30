@@ -3085,7 +3085,10 @@ class PHPMailer
         switch ($this->message_type) {
             case 'inline':
                 $result .= $this->headerLine('Content-Type', static::CONTENT_TYPE_MULTIPART_RELATED . ';');
-                $result .= $this->textLine(' boundary="' . $this->boundary[1] . '"');
+                $result .= $this->textLine(' boundary="' . $this->boundary[1] . '";');
+                $result .= $this->textLine(
+                    ' type="' . $this->secureHeader(explode(';', $this->ContentType, 2)[0]) . '"'
+                );
                 break;
             case 'attach':
             case 'inline_attach':
