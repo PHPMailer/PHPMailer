@@ -22,7 +22,6 @@ use Yoast\PHPUnitPolyfills\TestCases\TestCase;
  * Test what happens to the SMTP connection when the server refuses a message.
  *
  * @covers \PHPMailer\PHPMailer\PHPMailer::postSend
- * @covers \PHPMailer\PHPMailer\SMTP::quit
  */
 final class SMTPFailedSendTest extends TestCase
 {
@@ -74,6 +73,8 @@ final class SMTPFailedSendTest extends TestCase
         self::assertFalse($mail->send());
         self::assertFalse($smtp->connected(), 'The connection was left open');
         self::assertStringContainsString('Refused', $mail->ErrorInfo);
+        self::assertStringContainsString('Refused', $smtp->getError()['detail']);
+        self::assertStringContainsString('Refused', $smtp->getLastReply());
 
         //These are only used for a new connection
         $smtp->replies = self::ACCEPTED;

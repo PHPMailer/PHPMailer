@@ -1930,7 +1930,12 @@ class PHPMailer
                     $this->smtp->reset();
                 } else {
                     //Don't leave a connection open, possibly part way through a transaction, for the next message
-                    $this->smtp->quit();
+                    if ('' !== $this->smtp->getLastReply()) {
+                        //Quit on a copy, as a failed QUIT would replace the error that is being reported
+                        $smtp = clone $this->smtp;
+                        $smtp->quit();
+                    }
+                    $this->smtp->close();
                 }
             }
             if ($this->exceptions) {
