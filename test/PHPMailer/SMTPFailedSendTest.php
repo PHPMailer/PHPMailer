@@ -104,6 +104,8 @@ final class SMTPFailedSendTest extends TestCase
 
     /**
      * A connection lost before the first RCPT reply leaves no server text to separate the addresses.
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::smtpSend
      */
     public function testFailedRecipientsAreSeparatedWithoutReplies()
     {
@@ -117,6 +119,8 @@ final class SMTPFailedSendTest extends TestCase
 
     /**
      * A complete RCPT reply already ends with a line break.
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::smtpSend
      */
     public function testFailedRecipientsKeepASingleLineBreakBetweenReplies()
     {
