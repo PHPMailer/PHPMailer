@@ -5035,18 +5035,22 @@ class PHPMailer
             $cid_domain = substr($this->From, strrpos($this->From, '@') + 1);
         }
 
-        preg_match_all('/(?<!-)(src|background)=["\'](.*)["\']/Ui', $message, $images);
-        if (array_key_exists(2, $images)) {
-            $resolver = null;
-            if (!is_string($basedir) && is_callable($basedir)) {
-                $resolver = $basedir;
-                $basedir = '';
-            }
-            if (strlen($basedir) > 1 && '/' !== substr($basedir, -1)) {
-                //Ensure $basedir has a trailing /
-                $basedir .= '/';
-            }
-            foreach ($images[2] as $imgindex => $url) {
+        $resolver = null;
+        if (!is_string($basedir) && is_callable($basedir)) {
+            $resolver = $basedir;
+            $basedir = '';
+        }
+        if (strlen($basedir) > 1 && '/' !== substr($basedir, -1)) {
+            //Ensure $basedir has a trailing /
+            $basedir .= '/';
+        }
+
+        $imgindex = -1;
+        $message = preg_replace_callback(
+            '/(?<=\s)(src|background)\s*=\s*("[^"\r\n]*"|\'[^\'\r\n]*\')/i',
+            function ($attribute) use ($basedir, $resolver, $cid_domain, &$imgindex) {
+                ++$imgindex;
+                $url = substr($attribute[2], 1, -1);
                 //Convert data URIs into embedded images
                 //e.g. "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
                 $match = [];
@@ -5057,7 +5061,7 @@ class PHPMailer
                         $data = rawurldecode($match[3]);
                     } else {
                         //Not recognised so leave it alone
-                        continue;
+                        return $attribute[0];
                     }
                     //Hash the decoded data, not the URL, so that the same data-URI image used in multiple places
                     //will only be embedded once, even if it used a different encoding
@@ -5072,14 +5076,7 @@ class PHPMailer
                             $match[1]
                         );
                     }
-                    $message = str_replace(
-                        $images[0][$imgindex],
-                        $images[1][$imgindex] . '="cid:' . $cid . '"',
-                        $message
-                    );
-                    continue;
-                }
-                if (
+                } elseif (
                     //Only process relative URLs if a basedir or resolver is provided (i.e. no absolute local paths)
                     (!empty($basedir) || null !== $resolver)
                     //Ignore URLs containing parent dir traversal (..)
@@ -5123,16 +5120,17 @@ class PHPMailer
                             static::_mime_types((string) static::mb_pathinfo($filename, PATHINFO_EXTENSION))
                         );
                     }
-                    if ($added) {
-                        $message = preg_replace(
-                            '/' . $images[1][$imgindex] . '=["\']' . preg_quote($url, '/') . '["\']/Ui',
-                            $images[1][$imgindex] . '="cid:' . $cid . '"',
-                            $message
-                        );
+                    if (!$added) {
+                        return $attribute[0];
                     }
+                } else {
+                    return $attribute[0];
                 }
-            }
-        }
+
+                return $attribute[1] . '="cid:' . $cid . '"';
+            },
+            $message
+        );
         $this->isHTML();
         //Convert all message body line breaks to LE, makes quoted-printable encoding work much better
         $this->Body = static::normalizeBreaks($message);

@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* `msgHTML()` now remaps images only in exact `src` and `background` attributes.
 * When decoding headers, only decode `_` to spaces inside Q-encoded words, not anywhere else.
 
 ## Version 7.5.3 (December 29th, 2026)
