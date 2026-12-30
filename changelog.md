@@ -8,6 +8,7 @@
 * When decoding headers, only decode `_` to spaces inside Q-encoded words, not anywhere else.
 * When a connection is reused (`SMTPKeepAlive`, or `smtpConnect()` called before `send()`), the `SMTPUTF8` parameter of `MAIL FROM` is now set for each message. Before, all messages used the setting from when the connection was opened, so a later message to a Unicode address could be refused.
 * `DKIM_extraHeaders` now matches header names case-insensitively. Before, a header listed there in a different case than in the message was silently left out of the signature.
+* With `SMTPKeepAlive`, a message sent after the server has closed the idle connection (typically with `421 timeout exceeded`) now goes over a new connection. Before, that message failed with `MAIL FROM command failed`, and only the one after it reconnected.
 
 ## Version 7.5.3 (December 29th, 2026)
 * `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.
