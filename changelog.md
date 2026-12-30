@@ -1,6 +1,9 @@
 # PHPMailer Change Log
 
 ## WIP
+* When the server refuses a message and `SMTPKeepAlive` is off, the SMTP connection is now closed. Before, it was left
+  open and the next message was sent over it: after a refused `DATA` command every later message failed with
+  `503 nested MAIL command`, and a changed `Host`, `Port` or `Username` was ignored.
 * `msgHTML()` now remaps images only in exact `src` and `background` attributes.
 * When decoding headers, only decode `_` to spaces inside Q-encoded words, not anywhere else.
 
