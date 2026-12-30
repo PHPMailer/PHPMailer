@@ -2384,7 +2384,13 @@ class PHPMailer
         if (count($bad_rcpt) > 0) {
             $errstr = '';
             foreach ($bad_rcpt as $bad) {
-                $errstr .= $bad['to'] . ': ' . $bad['error'];
+                if ('' !== $errstr && "\n" !== substr($errstr, -1)) {
+                    $errstr .= self::CRLF;
+                }
+                $errstr .= $bad['to'];
+                if ('' !== $bad['error']) {
+                    $errstr .= ': ' . $bad['error'];
+                }
             }
             throw new Exception(self::lang('recipients_failed') . $errstr, self::STOP_CONTINUE);
         }

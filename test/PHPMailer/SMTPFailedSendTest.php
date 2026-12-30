@@ -103,6 +103,36 @@ final class SMTPFailedSendTest extends TestCase
     }
 
     /**
+     * A connection lost before the first RCPT reply leaves no server text to separate the addresses.
+     */
+    public function testFailedRecipientsAreSeparatedWithoutReplies()
+    {
+        list($mail, $smtp) = $this->mailerWithServer("250 mail.example.com\r\n250 OK\r\n");
+        $smtp->closeAfterReplies = true;
+        $mail->addAddress('other@example.com');
+
+        self::assertFalse($mail->send());
+        self::assertStringContainsString("to@example.com\r\nother@example.com", $mail->ErrorInfo);
+    }
+
+    /**
+     * A complete RCPT reply already ends with a line break.
+     */
+    public function testFailedRecipientsKeepASingleLineBreakBetweenReplies()
+    {
+        list($mail) = $this->mailerWithServer(
+            "250 mail.example.com\r\n250 OK\r\n550 Unknown user\r\n550 Mailbox unavailable\r\n221 Bye\r\n"
+        );
+        $mail->addAddress('other@example.com');
+
+        self::assertFalse($mail->send());
+        self::assertStringContainsString(
+            "to@example.com: Unknown user\r\nother@example.com: Mailbox unavailable",
+            $mail->ErrorInfo
+        );
+    }
+
+    /**
      * With keepalive, the connection stays open and the transaction is reset.
      */
     public function testKeepAliveConnectionIsReset()
