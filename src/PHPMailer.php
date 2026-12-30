@@ -5725,6 +5725,8 @@ class PHPMailer
         $copiedHeaders = [];
         $headersToSignKeys = [];
         $headersToSign = [];
+        //Header names are not case-sensitive
+        $extraHeaders = array_map('strtolower', $this->DKIM_extraHeaders);
         foreach ($parsedHeaders as $header) {
             //Is this header one that must be included in the DKIM signature?
             if (in_array(strtolower($header['label']), $autoSignHeaders, true)) {
@@ -5737,7 +5739,7 @@ class PHPMailer
                 continue;
             }
             //Is this an extra custom header we've been asked to sign?
-            if (in_array($header['label'], $this->DKIM_extraHeaders, true)) {
+            if (in_array(strtolower($header['label']), $extraHeaders, true)) {
                 //Find its value in custom headers
                 foreach ($this->CustomHeader as $customHeader) {
                     if ($customHeader[0] === $header['label']) {
