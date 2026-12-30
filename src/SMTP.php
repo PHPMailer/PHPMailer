@@ -1079,17 +1079,23 @@ class SMTP
      */
     public function quit($close_on_error = true)
     {
+        $err = $this->error; //Save any error from an earlier command
         if ($this->state === 'DATA') {
             //The server would take QUIT as part of an unfinished message, so just close the connection
             $noerror = true;
+        } elseif ($this->last_reply === '') {
+            //The server did not reply to the last command, so don't wait for it to reply to QUIT
+            $noerror = false;
         } else {
             $noerror = $this->sendCommand('QUIT', 'QUIT', 221);
         }
-        $err = $this->error; //Save any error
+        if (empty($err['error'])) {
+            $err = $this->error; //Nothing had failed before, so save any error from the quit command
+        }
         if ($noerror || $close_on_error) {
             $this->close();
-            $this->error = $err; //Restore any error from the quit command
         }
+        $this->error = $err; //Restore the saved error
 
         return $noerror;
     }

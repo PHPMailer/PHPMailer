@@ -1925,8 +1925,13 @@ class PHPMailer
         } catch (Exception $exc) {
             $this->setError($exc->getMessage());
             $this->edebug($exc->getMessage());
-            if ($this->Mailer === 'smtp' && $this->SMTPKeepAlive == true && $this->smtp->connected()) {
-                $this->smtp->reset();
+            if ($this->Mailer === 'smtp' && null !== $this->smtp && $this->smtp->connected()) {
+                if ($this->SMTPKeepAlive) {
+                    $this->smtp->reset();
+                } else {
+                    //Don't leave a connection open, possibly part way through a transaction, for the next message
+                    $this->smtp->quit();
+                }
             }
             if ($this->exceptions) {
                 throw $exc;

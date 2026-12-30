@@ -1,5 +1,9 @@
 # PHPMailer Change Log
 
+## WIP
+* When the server refuses a message and `SMTPKeepAlive` is off, the SMTP connection is now closed. Before, it was left open and the next message was sent over it: after a refused `DATA` command every later message failed with `503 nested MAIL command`, and a changed `Host`, `Port` or `Username` was ignored.
+* `SMTP::quit()` no longer replaces the error from an earlier command, and does not send `QUIT` to a server that did not reply to the previous command.
+
 ## Version 7.5.3 (December 29th, 2026)
 * `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.
 * With the mbstring extension loaded, a `CharSet` that it does not know, such as `windows-1250`, `windows-1255` or `windows-1256`, no longer breaks sending: a header written mostly in non-ASCII characters threw a `ValueError` on PHP 8, and was sent empty before PHP 8. Such headers are now B-encoded, as they already were without mbstring. IDN addresses and `decodeHeader()` no longer throw a `ValueError` for such a charset either.
