@@ -2600,6 +2600,7 @@ class PHPMailer
      */
     public static function setLanguage($langcode = 'en', $lang_path = '')
     {
+        $langcode = strtolower($langcode);
         //Backwards compatibility for renamed language codes
         $renamed_langcodes = [
             'br' => 'pt_br',
@@ -2658,7 +2659,6 @@ class PHPMailer
 
         //Validate $langcode
         $foundlang = true;
-        $langcode  = strtolower($langcode);
         if (
             !preg_match('/^(?P<lang>[a-z]{2})(?P<script>_[a-z]{4})?(?P<country>_[a-z]{2})?$/', $langcode, $matches)
             && $langcode !== 'en'

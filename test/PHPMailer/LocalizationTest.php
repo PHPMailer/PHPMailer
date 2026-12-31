@@ -80,6 +80,14 @@ final class LocalizationTest extends TestCase
                 'phrase'   => 'Meddelelsen er uden indhold',
                 'langCode' => 'dk',
             ],
+            'Renamed language (DK => da) (uppercase)' => [
+                'phrase'   => 'Meddelelsen er uden indhold',
+                'langCode' => 'DK',
+            ],
+            'Renamed language (Br => pt_br) (mixed case)' => [
+                'phrase'   => 'Mensagem vazia',
+                'langCode' => 'Br',
+            ],
             'Available language: "nl"' => [
                 'phrase'   => 'Berichttekst is leeg',
                 'langCode' => 'nl',
