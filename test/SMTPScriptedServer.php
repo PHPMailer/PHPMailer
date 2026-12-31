@@ -40,9 +40,19 @@ class SMTPScriptedServer extends SMTP
     public $messageReplies = [];
 
     /**
+     * @var string A reply that is given while the client is still sending its message data.
+     */
+    public $dataReply = '';
+
+    /**
      * @var resource The server's end of the socket pair.
      */
     private $server;
+
+    /**
+     * @var string What the server read when it started reading again after the client could not send any more.
+     */
+    private $read = '';
 
     public function connect($host, $port = null, $timeout = 30, $options = [])
     {
@@ -66,7 +76,18 @@ class SMTPScriptedServer extends SMTP
             fwrite($this->server, array_shift($this->messageReplies));
         }
 
-        return parent::client_send($data, $command);
+        if ('DATA' === $command && "DATA\r\n" !== $data && '' !== $this->dataReply) {
+            fwrite($this->server, $this->dataReply);
+            $this->dataReply = '';
+        }
+
+        $sent = parent::client_send($data, $command);
+        if (strlen($data) !== $sent) {
+            //The client gave up waiting for the server, which now carries on reading
+            $this->read = $this->received();
+        }
+
+        return $sent;
     }
 
     /**
@@ -89,6 +110,6 @@ class SMTPScriptedServer extends SMTP
     {
         stream_set_blocking($this->server, false);
 
-        return (string) stream_get_contents($this->server);
+        return $this->read . stream_get_contents($this->server);
     }
 }

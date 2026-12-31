@@ -186,4 +186,50 @@ final class SMTPFailedSendTest extends TestCase
         self::assertFalse($smtp->connected(), 'The connection was left open');
         self::assertStringEndsWith("MAIL FROM:<from@example.com>\r\n", $smtp->received());
     }
+
+    /**
+     * When the server stops reading part way through a message, the message is not completed,
+     * as the server would then accept it with a part missing.
+     *
+     * @dataProvider dataIncompleteMessage
+     *
+     * @param string $reply  What the server says before it stops reading, if anything.
+     * @param string $detail The expected error detail.
+     * @param mixed  $code   The expected SMTP code.
+     *
+     * @covers \PHPMailer\PHPMailer\SMTP::data
+     */
+    public function testIncompleteMessageIsNotCompleted($reply, $detail, $code)
+    {
+        list($mail, $smtp) = $this->mailerWithServer(
+            "250 mail.example.com\r\n250 OK\r\n250 OK\r\n354 Go ahead\r\n"
+        );
+        $smtp->dataReply = $reply;
+        //The connection must be closed even with keepalive
+        $mail->SMTPKeepAlive = true;
+        //More than fits in the socket's buffers
+        $mail->Body = str_repeat(str_repeat('a', 70) . "\r\n", 3000);
+        $mail->Timeout = 1;
+
+        self::assertFalse($mail->send());
+        self::assertFalse($smtp->connected(), 'The connection was left open');
+        self::assertStringEndsNotWith("\r\n.\r\n", $smtp->received());
+        $error = $smtp->getError();
+        self::assertSame('Message data could not be sent completely', $error['error']);
+        self::assertStringContainsString($detail, $error['detail']);
+        self::assertSame($code, $error['smtp_code']);
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public static function dataIncompleteMessage()
+    {
+        return [
+            'No reply' => ['', '', ''],
+            'Refused' => ["552 5.3.4 Message too big\r\n", 'Message too big', 552],
+        ];
+    }
 }
