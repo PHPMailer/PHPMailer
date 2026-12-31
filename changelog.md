@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* `msgHTML()` with a `$basedir` or a resolver now leaves data URIs that it can't convert, such as `image/webp` and `image/svg+xml`, alone. Before, it looked for a file with that name, and threw a `Could not access file` exception if exceptions were enabled.
 * When the server refuses a message and `SMTPKeepAlive` is off, the SMTP connection is now closed. Before, it was left
   open and the next message was sent over it: after a refused `DATA` command every later message failed with
   `503 nested MAIL command`, and a changed `Host`, `Port` or `Username` was ignored.
@@ -8,7 +9,14 @@
 * When decoding headers, only decode `_` to spaces inside Q-encoded words, not anywhere else.
 * When a connection is reused (`SMTPKeepAlive`, or `smtpConnect()` called before `send()`), the `SMTPUTF8` parameter of `MAIL FROM` is now set for each message. Before, all messages used the setting from when the connection was opened, so a later message to a Unicode address could be refused.
 * `DKIM_extraHeaders` now matches header names case-insensitively. Before, a header listed there in a different case than in the message was silently left out of the signature.
+* With `SMTPKeepAlive`, a message sent after the server has closed the idle connection (typically with `421 timeout exceeded`) now goes over a new connection. Before, that message failed with `MAIL FROM command failed`, and only the one after it reconnected.
 * An `Ical` calendar with a line longer than 998 characters is now sent as quoted-printable, as `Body` and `AltBody` already were. Before, the long line was split while sending over SMTP, which damaged the calendar.
+* A line longer than 998 characters that follows a bare CR in `Body`, `AltBody` or `Ical` is now detected, so that part is sent as quoted-printable. Before, it was sent as it was and split while sending over SMTP, which changed the text and broke its DKIM signature.
+* `Body` and `AltBody` now keep their line breaks when sent as quoted-printable, whether they use CRLF, LF or CR. Before, bare LF and CR characters were encoded as `=0A` and `=0D`, so the encoded text had no line breaks at all.
+* A message with embedded images but no `AltBody` or attachments now has the `type` parameter that RFC 2387 requires in its `multipart/related` header.
+* With exceptions disabled, `send()` and `preSend()` now return `false` when the message body can't be created: when an attached file has gone, S/MIME signing fails, or an address with an IDN turns out to be invalid. Before, an empty message was sent and `send()` returned `true`.
+* `getSentMIMEMessage()` now returns the `To` and `Subject` headers of an S/MIME signed message sent with `mail()` along with its other headers. Before, a blank line put them at the start of the message body.
+* POP-before-SMTP now reads server responses of up to 512 bytes, as RFC 1939 allows. Before, the rest of a response longer than 127 bytes, such as a long greeting, was taken as the response to the next command, so `POP3::authorise()` failed.
 
 ## Version 7.5.3 (December 29th, 2026)
 * `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.

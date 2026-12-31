@@ -69,9 +69,12 @@ final class SMTPUTF8ReuseTest extends PreSendTestCase
         $validator = PHPMailer::$validator;
         $smtp = new SMTPScriptedServer();
         $smtp->Timelimit = 2;
-        $smtp->closeAfterReplies = true;
-        $smtp->replies = "250-mail.example.com\r\n250 SMTPUTF8\r\n"
-            . str_repeat("250 OK\r\n250 OK\r\n354 Go ahead\r\n250 Queued\r\n250 Reset\r\n", count($recipients));
+        $smtp->replies = "250-mail.example.com\r\n250 SMTPUTF8\r\n";
+        $smtp->messageReplies = array_fill(
+            0,
+            count($recipients),
+            "250 OK\r\n250 OK\r\n354 Go ahead\r\n250 Queued\r\n250 Reset\r\n"
+        );
         $this->Mail->isSMTP();
         $this->Mail->setSMTPInstance($smtp);
         $this->Mail->SMTPKeepAlive = true;

@@ -371,12 +371,13 @@ class POP3
 
     /**
      * Get a response from the POP3 server.
+     * RFC 1939 section 3 allows responses of up to 512 bytes, including the line break.
      *
-     * @param int $size The maximum number of bytes to retrieve
+     * @param int $size The maximum number of bytes to retrieve, plus one, as for fgets()
      *
      * @return string
      */
-    protected function getResponse($size = 128)
+    protected function getResponse($size = 513)
     {
         $response = fgets($this->pop_conn, $size);
         if ($this->do_debug >= self::DEBUG_SERVER) {
