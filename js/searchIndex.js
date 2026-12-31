@@ -1581,6 +1581,11 @@ Search.appendIndex(
             "summary": "Check\u0020connection\u0020state.",
             "url": "classes/PHPMailer-PHPMailer-SMTP.html#method_connected"
         },                {
+            "fqsen": "\\PHPMailer\\PHPMailer\\SMTP\u003A\u003AendedByServer\u0028\u0029",
+            "name": "endedByServer",
+            "summary": "Check\u0020whether\u0020the\u0020server\u0020has\u0020ended\u0020an\u0020idle\u0020session,\u0020for\u0020example\u0020because\u0020it\u0020timed\u0020out.",
+            "url": "classes/PHPMailer-PHPMailer-SMTP.html#method_endedByServer"
+        },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\SMTP\u003A\u003Aclose\u0028\u0029",
             "name": "close",
             "summary": "Close\u0020the\u0020socket\u0020and\u0020clean\u0020up\u0020the\u0020state\u0020of\u0020the\u0020class.",
