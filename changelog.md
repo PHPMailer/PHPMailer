@@ -9,6 +9,7 @@
 * When a connection is reused (`SMTPKeepAlive`, or `smtpConnect()` called before `send()`), the `SMTPUTF8` parameter of `MAIL FROM` is now set for each message. Before, all messages used the setting from when the connection was opened, so a later message to a Unicode address could be refused.
 * `DKIM_extraHeaders` now matches header names case-insensitively. Before, a header listed there in a different case than in the message was silently left out of the signature.
 * An `Ical` calendar with a line longer than 998 characters is now sent as quoted-printable, as `Body` and `AltBody` already were. Before, the long line was split while sending over SMTP, which damaged the calendar.
+* With exceptions disabled, `send()` and `preSend()` now return `false` when the message body can't be created: when an attached file has gone, S/MIME signing fails, or an address with an IDN turns out to be invalid. Before, an empty message was sent and `send()` returned `true`.
 
 ## Version 7.5.3 (December 29th, 2026)
 * `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.

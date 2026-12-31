@@ -1836,6 +1836,10 @@ class PHPMailer
             $encoding = $this->Encoding;
             try {
                 $this->MIMEBody = $this->createBody();
+                if ($this->isError()) {
+                    //The body could not be created, so don't send the message without its content
+                    return false;
+                }
                 //createBody may have added some headers, so retain them
                 $tempheaders = $this->MIMEHeader;
                 $this->MIMEHeader = $this->createHeader();
@@ -3444,6 +3448,7 @@ class PHPMailer
                 }
             } catch (Exception $exc) {
                 $body = '';
+                $this->setError($exc->getMessage());
                 if ($this->exceptions) {
                     throw $exc;
                 }
