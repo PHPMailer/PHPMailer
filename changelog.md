@@ -10,6 +10,8 @@
 * `DKIM_extraHeaders` now matches header names case-insensitively. Before, a header listed there in a different case than in the message was silently left out of the signature.
 * An `Ical` calendar with a line longer than 998 characters is now sent as quoted-printable, as `Body` and `AltBody` already were. Before, the long line was split while sending over SMTP, which damaged the calendar.
 * A line longer than 998 characters that follows a bare CR in `Body`, `AltBody` or `Ical` is now detected, so that part is sent as quoted-printable. Before, it was sent as it was and split while sending over SMTP, which changed the text and broke its DKIM signature.
+* `Body` and `AltBody` now keep their line breaks when sent as quoted-printable, whether they use CRLF, LF or CR. Before, bare LF and CR characters were encoded as `=0A` and `=0D`, so the encoded text had no line breaks at all.
+* A message with embedded images but no `AltBody` or attachments now has the `type` parameter that RFC 2387 requires in its `multipart/related` header.
 * With exceptions disabled, `send()` and `preSend()` now return `false` when the message body can't be created: when an attached file has gone, S/MIME signing fails, or an address with an IDN turns out to be invalid. Before, an empty message was sent and `send()` returned `true`.
 
 ## Version 7.5.3 (December 29th, 2026)

@@ -3089,7 +3089,10 @@ class PHPMailer
         switch ($this->message_type) {
             case 'inline':
                 $result .= $this->headerLine('Content-Type', static::CONTENT_TYPE_MULTIPART_RELATED . ';');
-                $result .= $this->textLine(' boundary="' . $this->boundary[1] . '"');
+                $result .= $this->textLine(' boundary="' . $this->boundary[1] . '";');
+                $result .= $this->textLine(
+                    ' type="' . $this->secureHeader(explode(';', $this->ContentType, 2)[0]) . '"'
+                );
                 break;
             case 'attach':
             case 'inline_attach':
@@ -3243,14 +3246,14 @@ class PHPMailer
             case 'inline':
                 $body .= $mimepre;
                 $body .= $this->getBoundary($this->boundary[1], $bodyCharSet, '', $bodyEncoding);
-                $body .= $this->encodeString($this->Body, $bodyEncoding);
+                $body .= $this->encodeText($this->Body, $bodyEncoding);
                 $body .= static::$LE;
                 $body .= $this->attachAll('inline', $this->boundary[1]);
                 break;
             case 'attach':
                 $body .= $mimepre;
                 $body .= $this->getBoundary($this->boundary[1], $bodyCharSet, '', $bodyEncoding);
-                $body .= $this->encodeString($this->Body, $bodyEncoding);
+                $body .= $this->encodeText($this->Body, $bodyEncoding);
                 $body .= static::$LE;
                 $body .= $this->attachAll('attachment', $this->boundary[1]);
                 break;
@@ -3262,7 +3265,7 @@ class PHPMailer
                 $body .= $this->textLine(' type="' . static::CONTENT_TYPE_TEXT_HTML . '"');
                 $body .= static::$LE;
                 $body .= $this->getBoundary($this->boundary[2], $bodyCharSet, '', $bodyEncoding);
-                $body .= $this->encodeString($this->Body, $bodyEncoding);
+                $body .= $this->encodeText($this->Body, $bodyEncoding);
                 $body .= static::$LE;
                 $body .= $this->attachAll('inline', $this->boundary[2]);
                 $body .= static::$LE;
@@ -3276,7 +3279,7 @@ class PHPMailer
                     static::CONTENT_TYPE_PLAINTEXT,
                     $altBodyEncoding
                 );
-                $body .= $this->encodeString($this->AltBody, $altBodyEncoding);
+                $body .= $this->encodeText($this->AltBody, $altBodyEncoding);
                 $body .= static::$LE;
                 $body .= $this->getBoundary(
                     $this->boundary[1],
@@ -3284,7 +3287,7 @@ class PHPMailer
                     static::CONTENT_TYPE_TEXT_HTML,
                     $bodyEncoding
                 );
-                $body .= $this->encodeString($this->Body, $bodyEncoding);
+                $body .= $this->encodeText($this->Body, $bodyEncoding);
                 $body .= static::$LE;
                 if (!empty($this->Ical)) {
                     $body .= $this->getIcalPart($this->boundary[1]);
@@ -3300,7 +3303,7 @@ class PHPMailer
                     static::CONTENT_TYPE_PLAINTEXT,
                     $altBodyEncoding
                 );
-                $body .= $this->encodeString($this->AltBody, $altBodyEncoding);
+                $body .= $this->encodeText($this->AltBody, $altBodyEncoding);
                 $body .= static::$LE;
                 $body .= $this->textLine('--' . $this->boundary[1]);
                 $body .= $this->headerLine('Content-Type', static::CONTENT_TYPE_MULTIPART_RELATED . ';');
@@ -3313,7 +3316,7 @@ class PHPMailer
                     static::CONTENT_TYPE_TEXT_HTML,
                     $bodyEncoding
                 );
-                $body .= $this->encodeString($this->Body, $bodyEncoding);
+                $body .= $this->encodeText($this->Body, $bodyEncoding);
                 $body .= static::$LE;
                 $body .= $this->attachAll('inline', $this->boundary[2]);
                 $body .= static::$LE;
@@ -3335,7 +3338,7 @@ class PHPMailer
                     static::CONTENT_TYPE_PLAINTEXT,
                     $altBodyEncoding
                 );
-                $body .= $this->encodeString($this->AltBody, $altBodyEncoding);
+                $body .= $this->encodeText($this->AltBody, $altBodyEncoding);
                 $body .= static::$LE;
                 $body .= $this->getBoundary(
                     $this->boundary[2],
@@ -3343,7 +3346,7 @@ class PHPMailer
                     static::CONTENT_TYPE_TEXT_HTML,
                     $bodyEncoding
                 );
-                $body .= $this->encodeString($this->Body, $bodyEncoding);
+                $body .= $this->encodeText($this->Body, $bodyEncoding);
                 $body .= static::$LE;
                 if (!empty($this->Ical)) {
                     $body .= $this->getIcalPart($this->boundary[2]);
@@ -3364,7 +3367,7 @@ class PHPMailer
                     static::CONTENT_TYPE_PLAINTEXT,
                     $altBodyEncoding
                 );
-                $body .= $this->encodeString($this->AltBody, $altBodyEncoding);
+                $body .= $this->encodeText($this->AltBody, $altBodyEncoding);
                 $body .= static::$LE;
                 $body .= $this->textLine('--' . $this->boundary[2]);
                 $body .= $this->headerLine('Content-Type', static::CONTENT_TYPE_MULTIPART_RELATED . ';');
@@ -3377,7 +3380,7 @@ class PHPMailer
                     static::CONTENT_TYPE_TEXT_HTML,
                     $bodyEncoding
                 );
-                $body .= $this->encodeString($this->Body, $bodyEncoding);
+                $body .= $this->encodeText($this->Body, $bodyEncoding);
                 $body .= static::$LE;
                 $body .= $this->attachAll('inline', $this->boundary[3]);
                 $body .= static::$LE;
@@ -3393,7 +3396,7 @@ class PHPMailer
                 //Catch case 'plain' and case '', applies to simple `text/plain` and `text/html` body content types
                 //Reset the `Encoding` property in case we changed it for line length reasons
                 $this->Encoding = $bodyEncoding;
-                $body .= $this->encodeString($this->Body, $this->Encoding);
+                $body .= $this->encodeText($this->Body, $this->Encoding);
                 break;
         }
 
@@ -3526,14 +3529,11 @@ class PHPMailer
             }
         }
 
-        $ical = $this->Ical;
         $encoding = $this->Encoding;
         //If lines are too long, and we're not already using an encoding that will shorten them,
         //change to quoted-printable transfer encoding for the calendar part only, as for the body parts
-        if (static::ENCODING_BASE64 !== $encoding && static::hasLineLongerThanMax($ical)) {
+        if (static::ENCODING_BASE64 !== $encoding && static::hasLineLongerThanMax($this->Ical)) {
             $encoding = static::ENCODING_QUOTED_PRINTABLE;
-            //Quoted-printable would encode bare line feeds instead of keeping them as line breaks
-            $ical = static::normalizeBreaks($ical, self::CRLF);
         }
 
         return $this->getBoundary(
@@ -3541,7 +3541,7 @@ class PHPMailer
             '',
             static::CONTENT_TYPE_TEXT_CALENDAR . '; method=' . $method,
             $encoding
-        ) . $this->encodeString($ical, $encoding);
+        ) . $this->encodeText($this->Ical, $encoding);
     }
 
     /**
@@ -3873,6 +3873,27 @@ class PHPMailer
         }
 
         return $encoded;
+    }
+
+    /**
+     * Encode the content of a text part, such as a message body, using the given encoding.
+     * Unlike attachments, text can have its line breaks normalized.
+     *
+     * @param string $text     The text to encode
+     * @param string $encoding The encoding to use; one of 'base64', '7bit', '8bit', 'binary', 'quoted-printable'
+     *
+     * @throws Exception
+     *
+     * @return string
+     */
+    private function encodeText($text, $encoding)
+    {
+        if (static::ENCODING_QUOTED_PRINTABLE === strtolower($encoding)) {
+            //Quoted-printable would encode bare CRs and LFs instead of keeping them as line breaks
+            $text = static::normalizeBreaks($text, self::CRLF);
+        }
+
+        return $this->encodeString($text, $encoding);
     }
 
     /**
