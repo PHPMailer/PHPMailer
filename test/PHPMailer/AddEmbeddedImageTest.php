@@ -94,6 +94,55 @@ final class AddEmbeddedImageTest extends PreSendTestCase
     }
 
     /**
+     * Test that the multipart/related header declares the root part's media type.
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::getMailMIME
+     * @dataProvider dataRelatedRootType
+     * @param string $contentType Content type to set on the message.
+     * @param string $mediaType   Expected media type of the root part.
+     */
+    public function testRelatedRootType($contentType, $mediaType)
+    {
+        $this->Mail->isSMTP();
+        $this->Mail->ContentType = $contentType;
+        $this->Mail->Encoding = PHPMailer::ENCODING_7BIT;
+        $this->Mail->Body = 'Message with an embedded image.';
+        $pathToFile = realpath(\PHPMAILER_INCLUDE_DIR . '/examples/images/phpmailer.png');
+        self::assertTrue($this->Mail->addEmbeddedImage($pathToFile, 'my-attach'), $this->Mail->ErrorInfo);
+        self::assertTrue($this->Mail->preSend(), $this->Mail->ErrorInfo);
+
+        $boundary = $this->Mail->getBoundaries()[1];
+        $LE = PHPMailer::getLE();
+        $sentMessage = $this->Mail->getSentMIMEMessage();
+
+        self::assertStringContainsString(
+            $LE . 'Content-Type: multipart/related;' . $LE .
+            ' boundary="' . $boundary . '";' . $LE .
+            ' type="' . $mediaType . '"' . $LE . $LE,
+            $sentMessage,
+            'Multipart/related Content-Type header incorrect.'
+        );
+        self::assertStringContainsString(
+            $LE . $LE . '--' . $boundary . $LE . 'Content-Type: ' . $contentType . '; charset=',
+            $sentMessage,
+            'Root part Content-Type header incorrect.'
+        );
+    }
+
+    /**
+     * Data provider.
+     * @return array
+     */
+    public static function dataRelatedRootType()
+    {
+        return [
+            'HTML' => ['text/html', 'text/html'],
+            'Plain text' => ['text/plain', 'text/plain'],
+            'HTML with charset' => ['text/html ; charset=utf-8', 'text/html'],
+        ];
+    }
+
+    /**
      * Test adding an image without explicitly adding a name for the image will set the name as the existing file name.
      */
     public function testAddingImageWithoutExplicitName()
