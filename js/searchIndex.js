@@ -446,6 +446,11 @@ Search.appendIndex(
             "summary": "Encode\u0020a\u0020string\u0020in\u0020requested\u0020format.",
             "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_encodeString"
         },                {
+            "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AencodeText\u0028\u0029",
+            "name": "encodeText",
+            "summary": "Encode\u0020the\u0020content\u0020of\u0020a\u0020text\u0020part,\u0020such\u0020as\u0020a\u0020message\u0020body,\u0020using\u0020the\u0020given\u0020encoding.",
+            "url": "classes/PHPMailer-PHPMailer-PHPMailer.html#method_encodeText"
+        },                {
             "fqsen": "\\PHPMailer\\PHPMailer\\PHPMailer\u003A\u003AquotePhrase\u0028\u0029",
             "name": "quotePhrase",
             "summary": "Quote\u0020and\u0020escape\u0020a\u0020string\u0020for\u0020use\u0020as\u0020an\u0020RFC\u00205322\u0020phrase\u0020\u0028for\u0020example,\nan\u0020address\u0020display\u0020name\u0029,\u0020without\u0020encoding\u0020it.",
