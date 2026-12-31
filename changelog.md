@@ -8,6 +8,7 @@
 * When decoding headers, only decode `_` to spaces inside Q-encoded words, not anywhere else.
 * When a connection is reused (`SMTPKeepAlive`, or `smtpConnect()` called before `send()`), the `SMTPUTF8` parameter of `MAIL FROM` is now set for each message. Before, all messages used the setting from when the connection was opened, so a later message to a Unicode address could be refused.
 * `DKIM_extraHeaders` now matches header names case-insensitively. Before, a header listed there in a different case than in the message was silently left out of the signature.
+* With `SMTPKeepAlive`, a message sent after the server has closed the idle connection (typically with `421 timeout exceeded`) now goes over a new connection. Before, that message failed with `MAIL FROM command failed`, and only the one after it reconnected.
 * An `Ical` calendar with a line longer than 998 characters is now sent as quoted-printable, as `Body` and `AltBody` already were. Before, the long line was split while sending over SMTP, which damaged the calendar.
 * A line longer than 998 characters that follows a bare CR in `Body`, `AltBody` or `Ical` is now detected, so that part is sent as quoted-printable. Before, it was sent as it was and split while sending over SMTP, which changed the text and broke its DKIM signature.
 * `Body` and `AltBody` now keep their line breaks when sent as quoted-printable, whether they use CRLF, LF or CR. Before, bare LF and CR characters were encoded as `=0A` and `=0D`, so the encoded text had no line breaks at all.
