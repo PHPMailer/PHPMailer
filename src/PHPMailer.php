@@ -5135,6 +5135,8 @@ class PHPMailer
                     && (strpos($url, '..') === false)
                     //Do not change urls that are already inline images
                     && 0 !== strpos($url, 'cid:')
+                    //Do not look for a file for data URIs that were not converted above
+                    && 0 !== stripos($url, 'data:')
                     //Do not change absolute URLs, including anonymous protocol
                     && !preg_match('#^(?:[a-z][a-z0-9+.-]*:)?//#i', $url)
                 ) {

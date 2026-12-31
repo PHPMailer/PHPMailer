@@ -1,6 +1,7 @@
 # PHPMailer Change Log
 
 ## WIP
+* `msgHTML()` with a `$basedir` or a resolver now leaves data URIs that it can't convert, such as `image/webp` and `image/svg+xml`, alone. Before, it looked for a file with that name, and threw a `Could not access file` exception if exceptions were enabled.
 * When the server refuses a message and `SMTPKeepAlive` is off, the SMTP connection is now closed. Before, it was left
   open and the next message was sent over it: after a refused `DATA` command every later message failed with
   `503 nested MAIL command`, and a changed `Host`, `Port` or `Username` was ignored.
