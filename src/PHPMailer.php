@@ -1836,6 +1836,10 @@ class PHPMailer
             $encoding = $this->Encoding;
             try {
                 $this->MIMEBody = $this->createBody();
+                if ($this->isError()) {
+                    //The body could not be created, so don't send the message without its content
+                    return false;
+                }
                 //createBody may have added some headers, so retain them
                 $tempheaders = $this->MIMEHeader;
                 $this->MIMEHeader = $this->createHeader();
@@ -3085,7 +3089,10 @@ class PHPMailer
         switch ($this->message_type) {
             case 'inline':
                 $result .= $this->headerLine('Content-Type', static::CONTENT_TYPE_MULTIPART_RELATED . ';');
-                $result .= $this->textLine(' boundary="' . $this->boundary[1] . '"');
+                $result .= $this->textLine(' boundary="' . $this->boundary[1] . '";');
+                $result .= $this->textLine(
+                    ' type="' . $this->secureHeader(explode(';', $this->ContentType, 2)[0]) . '"'
+                );
                 break;
             case 'attach':
             case 'inline_attach':
@@ -3444,6 +3451,7 @@ class PHPMailer
                 }
             } catch (Exception $exc) {
                 $body = '';
+                $this->setError($exc->getMessage());
                 if ($this->exceptions) {
                     throw $exc;
                 }
