@@ -42,6 +42,9 @@ final class HasLineLongerThanMaxTest extends PreSendTestCase
             'line without trailing break' => [$line],
             'line with trailing break' => [$line . PHPMailer::getLE()],
             'line after earlier break' => ['text' . PHPMailer::getLE() . $line],
+            'line after a bare LF' => ["text\n" . $line],
+            'line after a bare CR' => ["text\r" . $line],
+            'line between bare CRs' => ["text\r" . $line . "\rtext"],
         ];
     }
 
@@ -66,6 +69,9 @@ final class HasLineLongerThanMaxTest extends PreSendTestCase
             'line without trailing break' => [$line],
             'line with trailing break' => [$line . PHPMailer::getLE()],
             'line after earlier break' => ['text' . PHPMailer::getLE() . $line],
+            'line after a bare LF' => ["text\n" . $line],
+            'line after a bare CR' => ["text\r" . $line],
+            'line between bare CRs' => ["text\r" . $line . "\rtext"],
         ];
     }
 
@@ -86,6 +92,33 @@ final class HasLineLongerThanMaxTest extends PreSendTestCase
             'Content-Transfer-Encoding: quoted-printable',
             $message,
             'Long last line did not cause transfer encoding switch.'
+        );
+        self::assertFalse(
+            PHPMailer::hasLineLongerThanMax($message),
+            'Long line not corrected (Max: ' . PHPMailer::MAX_LINE_LENGTH . ' chars)'
+        );
+    }
+
+    /**
+     * Test that a long line after a bare CR, which is normalized to a line break when sending,
+     * causes a transfer encoding switch in both the body and the plain-text alternative.
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::hasLineLongerThanMax
+     */
+    public function testLongLineAfterBareCRSwitchesEncoding()
+    {
+        $line = str_repeat('1', PHPMailer::MAX_LINE_LENGTH + 1);
+        $this->Mail->isHTML();
+        $this->Mail->Body = "<p>html</p>\r" . $line;
+        $this->Mail->AltBody = "text\r" . $line;
+        $this->Mail->Encoding = '8bit';
+        $this->Mail->preSend();
+        $message = $this->Mail->getSentMIMEMessage();
+
+        self::assertSame(
+            2,
+            substr_count($message, 'Content-Transfer-Encoding: quoted-printable'),
+            'Long line after a bare CR did not cause transfer encoding switch.'
         );
         self::assertFalse(
             PHPMailer::hasLineLongerThanMax($message),

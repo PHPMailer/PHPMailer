@@ -5890,7 +5890,8 @@ class PHPMailer
     {
         // The negated CR/LF class counts line content without its terminator.
         // MAX_LINE_LENGTH + 1 starts the match at the first over-limit character.
-        return (bool) preg_match('/^[^\r\n]{' . (self::MAX_LINE_LENGTH + 1) . ',}/m', $str);
+        // (*ANYCRLF) makes ^ match after a bare CR too, as those are normalized to line breaks before sending.
+        return (bool) preg_match('/(*ANYCRLF)^[^\r\n]{' . (self::MAX_LINE_LENGTH + 1) . ',}/m', $str);
     }
 
     /**
