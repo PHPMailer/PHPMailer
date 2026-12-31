@@ -5195,8 +5195,21 @@ class PHPMailer
                         if ('' !== $directory && '/' !== substr($directory, -1)) {
                             $directory .= '/';
                         }
+                        $path = $directory . $filename;
+                        if (!static::fileIsAccessible($basedir . $path)) {
+                            //The URL may be percent-encoded, e.g. "my%20logo.png" for the file "my logo.png"
+                            $decoded = rawurldecode($path);
+                            //Check for parent dir traversal again, as it could have been encoded
+                            if (
+                                !preg_match('/\.\.|\0/', $decoded)
+                                && static::fileIsAccessible($basedir . $decoded)
+                            ) {
+                                $path = $decoded;
+                                $filename = static::mb_pathinfo($path, PATHINFO_BASENAME);
+                            }
+                        }
                         $added = $this->addEmbeddedImage(
-                            $basedir . $directory . $filename,
+                            $basedir . $path,
                             $cid,
                             $filename,
                             static::ENCODING_BASE64,
