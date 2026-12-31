@@ -34,6 +34,12 @@ class SMTPScriptedServer extends SMTP
     public $closeAfterReplies = false;
 
     /**
+     * @var string[] Further replies, one entry for each MAIL command, that are only given once it is received.
+     *               A server that has something to say before that has ended the session.
+     */
+    public $messageReplies = [];
+
+    /**
      * @var resource The server's end of the socket pair.
      */
     private $server;
@@ -52,6 +58,26 @@ class SMTPScriptedServer extends SMTP
         }
 
         return true;
+    }
+
+    public function client_send($data, $command = '')
+    {
+        if ('MAIL FROM' === $command && [] !== $this->messageReplies) {
+            fwrite($this->server, array_shift($this->messageReplies));
+        }
+
+        return parent::client_send($data, $command);
+    }
+
+    /**
+     * End the session, as a server does when the connection has been idle for too long.
+     *
+     * @param string $reply What the server says before it closes the connection, if anything.
+     */
+    public function endSession($reply = '')
+    {
+        fwrite($this->server, $reply);
+        stream_socket_shutdown($this->server, STREAM_SHUT_WR);
     }
 
     /**

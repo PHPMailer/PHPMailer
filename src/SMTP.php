@@ -788,6 +788,27 @@ class SMTP
     }
 
     /**
+     * Check whether the server has ended an idle session, for example because it timed out.
+     * A server says nothing between commands, so anything waiting to be read
+     * is either a closing 421 reply (RFC 5321 section 3.8) or the end of the connection.
+     * Don't call this while a reply is expected.
+     *
+     * @return bool True if the connection can't be used for another message
+     */
+    public function endedByServer()
+    {
+        //A subclass with a transport of its own may be connected without using this
+        if (!is_resource($this->smtp_conn)) {
+            return false;
+        }
+        $read = [$this->smtp_conn];
+        $write = null;
+        $except = null;
+
+        return (bool) @stream_select($read, $write, $except, 0);
+    }
+
+    /**
      * Close the socket and clean up the state of the class.
      * Don't use this function without first trying to use QUIT.
      *

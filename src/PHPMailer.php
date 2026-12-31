@@ -2424,7 +2424,11 @@ class PHPMailer
 
         //Already connected?
         if ($this->smtp->connected()) {
-            return true;
+            if (!$this->smtp->endedByServer()) {
+                return true;
+            }
+            $this->edebug('The server ended the idle SMTP session, reconnecting');
+            $this->smtp->close();
         }
 
         $this->smtp->setTimeout($this->Timeout);
