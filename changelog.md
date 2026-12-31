@@ -9,6 +9,7 @@
 * When a connection is reused (`SMTPKeepAlive`, or `smtpConnect()` called before `send()`), the `SMTPUTF8` parameter of `MAIL FROM` is now set for each message. Before, all messages used the setting from when the connection was opened, so a later message to a Unicode address could be refused.
 * `DKIM_extraHeaders` now matches header names case-insensitively. Before, a header listed there in a different case than in the message was silently left out of the signature.
 * An `Ical` calendar with a line longer than 998 characters is now sent as quoted-printable, as `Body` and `AltBody` already were. Before, the long line was split while sending over SMTP, which damaged the calendar.
+* `msgHTML()` with a `$basedir` or a resolver now leaves data URIs that it can't convert, such as `image/webp` and `image/svg+xml`, alone. Before, it looked for a file with that name, and threw a `Could not access file` exception if exceptions were enabled.
 
 ## Version 7.5.3 (December 29th, 2026)
 * `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.

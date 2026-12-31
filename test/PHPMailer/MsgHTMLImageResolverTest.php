@@ -112,6 +112,45 @@ final class MsgHTMLImageResolverTest extends PreSendTestCase
     }
 
     /**
+     * Data URIs of a type that msgHTML() doesn't convert are left untouched, not treated as file names.
+     *
+     * @dataProvider dataUnconvertedDataUris
+     *
+     * @param string $url The data URI.
+     */
+    public function testUnconvertedDataUriIsIgnored($url)
+    {
+        $html = '<img src="' . $url . '">';
+        self::assertSame($html, $this->Mail->msgHTML($html, __DIR__));
+        self::assertFalse($this->Mail->isError(), $this->Mail->ErrorInfo);
+
+        $urls = [];
+        $this->Mail->msgHTML(
+            $html,
+            static function ($url) use (&$urls) {
+                $urls[] = $url;
+
+                return null;
+            }
+        );
+        self::assertSame([], $urls);
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public function dataUnconvertedDataUris()
+    {
+        return [
+            'WebP'             => ['data:image/webp;base64,UklGRhIAAABXRUJQVlA4TAYAAAAvQWxvAGs='],
+            'SVG'              => ['data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E'],
+            'Upper-case parts' => ['DATA:image/GIF;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='],
+        ];
+    }
+
+    /**
      * The directory separator must be kept even for a single-letter directory.
      */
     public function testSingleLetterImageDirectory()
