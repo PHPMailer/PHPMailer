@@ -18,6 +18,7 @@
 * `getSentMIMEMessage()` now returns the `To` and `Subject` headers of an S/MIME signed message sent with `mail()` along with its other headers. Before, a blank line put them at the start of the message body.
 * POP-before-SMTP now reads server responses of up to 512 bytes, as RFC 1939 allows. Before, the rest of a response longer than 127 bytes, such as a long greeting, was taken as the response to the next command, so `POP3::authorise()` failed.
 * `setLanguage()` now accepts the old codes `br`, `cz`, `dk`, `no`, `se`, `rs`, `tg` and `am` in any case, like all other codes. Before, `setLanguage('BR')` returned `false` and the messages were in English.
+* A line of 512 bytes or more in an SMTP server's reply is now read completely. Before, it was cut off in the error message, and the rest was taken for the reply to the next command, so with `SMTPKeepAlive` later messages could be reported as failed too.
 
 ## Version 7.5.3 (December 29th, 2026)
 * `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.

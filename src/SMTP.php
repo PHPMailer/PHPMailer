@@ -1534,7 +1534,9 @@ class SMTP
             }
 
             //Deliberate noise suppression - errors are handled afterwards
-            $str = @fgets($this->smtp_conn, self::MAX_REPLY_LENGTH);
+            //Read the whole line, even if a server ignores MAX_REPLY_LENGTH,
+            //otherwise the rest of it would be taken for the reply to the next command
+            $str = @fgets($this->smtp_conn);
             $this->edebug('SMTP INBOUND: "' . trim($str, PHPMailer::TRIM_CHARACTERS) . '"', self::DEBUG_LOWLEVEL);
             $data .= $str;
             //If response is only 3 chars (not valid, but RFC5321 S4.2 says it must be handled),

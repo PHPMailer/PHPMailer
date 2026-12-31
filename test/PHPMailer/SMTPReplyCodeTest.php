@@ -52,6 +52,46 @@ final class SMTPReplyCodeTest extends TestCase
     }
 
     /**
+     * A long reply line is read up to its end, so the next command gets its own reply.
+     *
+     * @dataProvider dataReplyLengths
+     *
+     * @param int $length The length of the reply line, including its line break.
+     */
+    public function testLongReplyIsReadCompletely($length)
+    {
+        if (stripos(PHP_OS, 'WIN') === 0) {
+            self::markTestSkipped('Needs UNIX socket pairs');
+        }
+        $detail = str_repeat('x', $length - 6) . "\r\n";
+        $smtp = new SMTPScriptedServer();
+        $smtp->Timelimit = 2;
+        $smtp->replies = '550 ' . $detail . "250 Reset OK\r\n";
+        if (!$smtp->connect('mail.example.com')) {
+            self::markTestSkipped('Could not create a socket pair');
+        }
+
+        self::assertFalse($smtp->mail('sender@example.com'));
+        self::assertSame($detail, $smtp->getError()['detail']);
+        self::assertTrue($smtp->reset());
+        self::assertSame("250 Reset OK\r\n", $smtp->getLastReply());
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public function dataReplyLengths()
+    {
+        return [
+            'Below the limit in RFC 5321' => [511],
+            'At the limit in RFC 5321'    => [512],
+            'Above the limit in RFC 5321' => [2000],
+        ];
+    }
+
+    /**
      * Data provider.
      *
      * @return array
