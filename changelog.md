@@ -13,6 +13,7 @@
 * `Body` and `AltBody` now keep their line breaks when sent as quoted-printable, whether they use CRLF, LF or CR. Before, bare LF and CR characters were encoded as `=0A` and `=0D`, so the encoded text had no line breaks at all.
 * A message with embedded images but no `AltBody` or attachments now has the `type` parameter that RFC 2387 requires in its `multipart/related` header.
 * With exceptions disabled, `send()` and `preSend()` now return `false` when the message body can't be created: when an attached file has gone, S/MIME signing fails, or an address with an IDN turns out to be invalid. Before, an empty message was sent and `send()` returned `true`.
+* POP-before-SMTP now reads server responses of up to 512 bytes, as RFC 1939 allows. Before, the rest of a response longer than 127 bytes, such as a long greeting, was taken as the response to the next command, so `POP3::authorise()` failed.
 
 ## Version 7.5.3 (December 29th, 2026)
 * `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.
