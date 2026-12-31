@@ -1048,6 +1048,40 @@ EOT;
     }
 
     /**
+     * Test that the To and Subject headers of a signed message are kept with the other headers
+     * when using mail(), which adds them itself, so they are only in the copy from getSentMIMEMessage().
+     *
+     * @covers \PHPMailer\PHPMailer\PHPMailer::getSentMIMEMessage
+     *
+     * @requires extension openssl
+     */
+    public function testSigningWithMailTransport()
+    {
+        $certfile = 'certfile.pem';
+        $keyfile = 'keyfile.pem';
+        $pk = $this->makeKey();
+        $cert = $this->signCsr($this->makeCsr(['commonName' => 'PHPMailer Test'], $pk), null, $pk, 1);
+        openssl_x509_export($cert, $certout);
+        file_put_contents($certfile, $certout);
+        $this->exportKeyToFile($pk, $keyfile);
+
+        $this->Mail->isMail();
+        $this->Mail->Subject = 'Signed message';
+        $this->Mail->Body = 'This message is S/MIME signed.';
+        $this->Mail->sign($certfile, $keyfile, '');
+        $result = $this->Mail->preSend();
+        unlink($certfile);
+        unlink($keyfile);
+        self::assertTrue($result, $this->Mail->ErrorInfo);
+
+        $LE = PHPMailer::getLE();
+        $headers = explode($LE . $LE, $this->Mail->getSentMIMEMessage(), 2)[0];
+        self::assertStringContainsString($LE . 'Content-Type: multipart/signed;', $headers);
+        self::assertStringContainsString($LE . 'To: ', $headers);
+        self::assertStringContainsString($LE . 'Subject: Signed message', $headers);
+    }
+
+    /**
      * Test line break reformatting.
      */
     public function testLineBreaks()

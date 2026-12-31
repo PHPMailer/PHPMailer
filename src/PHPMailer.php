@@ -3447,7 +3447,7 @@ class PHPMailer
                     //The message returned by openssl contains both headers and body, so need to split them up
                     $parts = explode("\n\n", $body, 2);
                     //openssl emits bare LF breaks, which SMTP servers may reject
-                    $this->MIMEHeader .= static::normalizeBreaks($parts[0]) . static::$LE . static::$LE;
+                    $this->MIMEHeader .= static::normalizeBreaks($parts[0]) . static::$LE;
                     $body = static::normalizeBreaks($parts[1]);
                 } else {
                     @unlink($signed);
