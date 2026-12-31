@@ -926,7 +926,12 @@ class SMTP
                 if (!empty($line_out) && $line_out[0] === '.') {
                     $line_out = '.' . $line_out;
                 }
-                $this->client_send($line_out . static::LE, 'DATA');
+                $line_out .= static::LE;
+                if ($this->client_send($line_out, 'DATA') !== strlen($line_out)) {
+                    $this->abortData();
+
+                    return false;
+                }
             }
         }
 
@@ -940,6 +945,32 @@ class SMTP
         $this->Timelimit = $savetimelimit;
 
         return $result;
+    }
+
+    /**
+     * Give up on a message that could not be sent completely.
+     * The connection has to be closed, as anything sent after the gap,
+     * including the end of data marker, would make the server accept a damaged message.
+     */
+    private function abortData()
+    {
+        $error = $this->getError();
+        //The server may have said why it stopped reading, but don't wait for that
+        $savetimelimit = $this->Timelimit;
+        $this->Timelimit = 0;
+        $reply = $this->get_lines();
+        $this->Timelimit = $savetimelimit;
+        if ('' !== $reply) {
+            $this->last_reply = $reply;
+            $this->edebug('SERVER -> CLIENT: ' . $reply, self::DEBUG_SERVER);
+        }
+        $this->setError(
+            'Message data could not be sent completely',
+            '' !== $reply ? substr($reply, 4) : $error['detail'],
+            '' !== $reply ? (int) substr($reply, 0, 3) : ''
+        );
+        $this->edebug('SMTP ERROR: ' . $this->error['error'], self::DEBUG_CLIENT);
+        $this->close();
     }
 
     /**
