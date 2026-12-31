@@ -17,6 +17,7 @@
 * With exceptions disabled, `send()` and `preSend()` now return `false` when the message body can't be created: when an attached file has gone, S/MIME signing fails, or an address with an IDN turns out to be invalid. Before, an empty message was sent and `send()` returned `true`.
 * `getSentMIMEMessage()` now returns the `To` and `Subject` headers of an S/MIME signed message sent with `mail()` along with its other headers. Before, a blank line put them at the start of the message body.
 * POP-before-SMTP now reads server responses of up to 512 bytes, as RFC 1939 allows. Before, the rest of a response longer than 127 bytes, such as a long greeting, was taken as the response to the next command, so `POP3::authorise()` failed.
+* `setLanguage()` now accepts the old codes `br`, `cz`, `dk`, `no`, `se`, `rs`, `tg` and `am` in any case, like all other codes. Before, `setLanguage('BR')` returned `false` and the messages were in English.
 
 ## Version 7.5.3 (December 29th, 2026)
 * `clearCustomHeader()` and `replaceCustomHeader()` now match header names case-insensitively. Header values still match exactly.
