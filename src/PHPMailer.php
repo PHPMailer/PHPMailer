@@ -1746,16 +1746,6 @@ class PHPMailer
             //Maintain backward compatibility with legacy Linux command line mailers
             static::setLE(PHP_EOL);
         }
-        //Check for buggy PHP versions that add a header with an incorrect line break
-        if (
-            'mail' === $this->Mailer
-            && ((\PHP_VERSION_ID >= 70000 && \PHP_VERSION_ID < 70017)
-                || (\PHP_VERSION_ID >= 70100 && \PHP_VERSION_ID < 70103))
-            && ini_get('mail.add_x_header') === '1'
-            && stripos(PHP_OS, 'WIN') === 0
-        ) {
-            trigger_error(self::lang('buggy_php'), E_USER_WARNING);
-        }
 
         try {
             $this->error_count = 0; //Reset errors
@@ -4689,7 +4679,7 @@ class PHPMailer
     {
         if (null === $value && strpos($name, ':') !== false) {
             //Value passed in as name:value
-            list($name, $value) = explode(':', $name, 2);
+            [$name, $value] = explode(':', $name, 2);
         }
         $name = trim($name, self::TRIM_CHARACTERS);
         $value = (null === $value) ? null : trim($value, self::TRIM_CHARACTERS);
@@ -4721,7 +4711,7 @@ class PHPMailer
     {
         if (null === $value && strpos($name, ':') !== false) {
             //Value passed in as name:value
-            list($name, $value) = explode(':', $name, 2);
+            [$name, $value] = explode(':', $name, 2);
         }
         $name = trim($name, self::TRIM_CHARACTERS);
         $value = (null === $value) ? '' : trim($value, self::TRIM_CHARACTERS);
@@ -5053,7 +5043,7 @@ class PHPMailer
     {
         if (null === $value && strpos($name, ':') !== false) {
             //Value passed in as name:value
-            list($name, $value) = explode(':', $name, 2);
+            [$name, $value] = explode(':', $name, 2);
         }
         $name = trim($name, self::TRIM_CHARACTERS);
         $value = (null === $value) ? '' : trim($value, self::TRIM_CHARACTERS);
@@ -5708,7 +5698,7 @@ class PHPMailer
             if (strpos($line, ':') === false) {
                 continue;
             }
-            list($heading, $value) = explode(':', $line, 2);
+            [$heading, $value] = explode(':', $line, 2);
             //Lower-case header name
             $heading = strtolower($heading);
             //Collapse white space within the value, also convert WSP to space

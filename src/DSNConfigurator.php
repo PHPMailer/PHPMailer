@@ -235,7 +235,7 @@ class DSNConfigurator
 
     /**
      * Parse a URL.
-     * Wrapper for the built-in parse_url function to work around a bug in PHP 5.5.
+     * Wrapper for the built-in parse_url function.
      *
      * @param string $url URL
      *
@@ -243,16 +243,6 @@ class DSNConfigurator
      */
     protected function parseUrl($url)
     {
-        if (\PHP_VERSION_ID >= 50600 || false === strpos($url, '?')) {
-            return parse_url($url);
-        }
-
-        $chunks = explode('?', $url);
-        $result = parse_url($chunks[0]);
-        if (is_array($result)) {
-            $result['query'] = $chunks[1];
-        }
-
-        return $result;
+        return parse_url($url);
     }
 }

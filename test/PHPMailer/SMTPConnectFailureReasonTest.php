@@ -62,7 +62,7 @@ final class SMTPConnectFailureReasonTest extends TestCase
      */
     public function testRejectedPasswordIsReported()
     {
-        list($mail, $smtp) = $this->mailerWithServer(
+        [$mail, $smtp] = $this->mailerWithServer(
             "250-mail.example.com\r\n250 AUTH LOGIN\r\n" .
             "334 VXNlcm5hbWU6\r\n" .
             "334 UGFzc3dvcmQ6\r\n" .
@@ -86,7 +86,7 @@ final class SMTPConnectFailureReasonTest extends TestCase
         if (!defined('OPENSSL_ALGO_SHA256')) {
             self::markTestSkipped('Needs the OpenSSL extension');
         }
-        list($mail, $smtp) = $this->mailerWithServer(
+        [$mail, $smtp] = $this->mailerWithServer(
             "250-mail.example.com\r\n250 STARTTLS\r\n" .
             "220 Ready to start TLS\r\n"
         );
@@ -103,7 +103,7 @@ final class SMTPConnectFailureReasonTest extends TestCase
      */
     public function testRejectedGreetingFailsTheConnection()
     {
-        list($mail) = $this->mailerWithServer("421 4.3.2 Service not available\r\n");
+        [$mail] = $this->mailerWithServer("421 4.3.2 Service not available\r\n");
         $mail->SMTPAuth = false;
 
         self::assertFalse($mail->smtpConnect());
