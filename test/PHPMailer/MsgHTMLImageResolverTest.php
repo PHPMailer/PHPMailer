@@ -175,6 +175,60 @@ final class MsgHTMLImageResolverTest extends PreSendTestCase
     }
 
     /**
+     * Percent-encoded URLs are decoded to find the file, unless there is a file with exactly that name.
+     *
+     * @dataProvider dataEncodedImageUrls
+     *
+     * @param string      $url      The image URL.
+     * @param string|null $expected The name of the embedded file, or null if the image should be left alone.
+     */
+    public function testEncodedImageUrls($url, $expected)
+    {
+        $base = sys_get_temp_dir() . '/phpmailer-' . uniqid();
+        $files = ['/my images/my logo.png', '/my images/100%25.png', '/my images/100%.png', '/secret.png'];
+        self::assertTrue(mkdir($base . '/my images', 0700, true));
+        try {
+            foreach ($files as $file) {
+                copy(__DIR__ . '/../../examples/images/phpmailer_mini.png', $base . $file);
+            }
+            $this->Mail->msgHTML('<img src="' . $url . '">', $base . '/my images');
+
+            $attachments = $this->Mail->getAttachments();
+            if ($expected === null) {
+                self::assertSame([], $attachments);
+                self::assertSame('<img src="' . $url . '">', $this->Mail->Body);
+            } else {
+                self::assertSame($base . '/my images/' . $expected, $attachments[0][0]);
+                self::assertSame($expected, $attachments[0][2]);
+                self::assertSame('<img src="cid:' . $attachments[0][7] . '">', $this->Mail->Body);
+            }
+        } finally {
+            foreach ($files as $file) {
+                unlink($base . $file);
+            }
+            rmdir($base . '/my images');
+            rmdir($base);
+        }
+    }
+
+    /**
+     * Data provider.
+     *
+     * @return array
+     */
+    public function dataEncodedImageUrls()
+    {
+        return [
+            'Not encoded'              => ['my logo.png', 'my logo.png'],
+            'Encoded space'            => ['my%20logo.png', 'my logo.png'],
+            'File with that name'      => ['100%25.png', '100%25.png'],
+            'Encoded parent directory' => ['%2e%2e/secret.png', null],
+            'Encoded null byte'        => ['my%20logo.png%00', null],
+            'Missing file'             => ['no%20logo.png', null],
+        ];
+    }
+
+    /**
      * A string that happens to be the name of a function is still treated as a directory.
      */
     public function testFunctionNameIsNotACallable()
