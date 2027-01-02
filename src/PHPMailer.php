@@ -5163,7 +5163,7 @@ class PHPMailer
                     //Ignore URLs containing parent dir traversal (..)
                     && (strpos($url, '..') === false)
                     //Do not change urls that are already inline images
-                    && 0 !== strpos($url, 'cid:')
+                    && 0 !== stripos($url, 'cid:')
                     //Do not look for a file for data URIs that were not converted above
                     && 0 !== stripos($url, 'data:')
                     //Do not change absolute URLs, including anonymous protocol

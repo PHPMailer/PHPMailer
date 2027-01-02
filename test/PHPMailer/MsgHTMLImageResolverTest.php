@@ -87,6 +87,22 @@ final class MsgHTMLImageResolverTest extends PreSendTestCase
     }
 
     /**
+     * URI schemes are case-insensitive (RFC 3986 section 3.1).
+     */
+    public function testCidSchemeIsIgnoredRegardlessOfCase()
+    {
+        $html = '<img src="cid:a@example.com"><img src="CID:Logo@example.com"><table background="Cid:b@example.com">';
+        $this->Mail->msgHTML(
+            $html,
+            static function ($url) {
+                self::fail('Unexpected image resolver call for ' . $url);
+            }
+        );
+
+        self::assertSame($html, $this->Mail->Body);
+    }
+
+    /**
      * Protocol-relative URLs (//host/path) are left untouched by msgHTML().
      */
     public function testProtocolRelativeUrlIsIgnored()
